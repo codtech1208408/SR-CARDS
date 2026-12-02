@@ -29,9 +29,19 @@ export default function TemplatePreviewModal({ template, onClose }) {
         </button>
 
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2 items-center">
-          {/* Enlarged Mockup */}
-          <div className="rounded-2xl bg-[#F0FDF4] border border-[#DCFCE7] p-6 flex items-center justify-center">
-            <IDCardMockup template={template} />
+          {/* Enlarged Mockup or Photorealistic Card Image */}
+          <div className="rounded-2xl bg-[#F0FDF4] border border-[#DCFCE7] overflow-hidden flex items-center justify-center">
+            {template.cardImage ? (
+              <img
+                src={template.cardImage}
+                alt={`${template.name} preview`}
+                className="w-full h-64 sm:h-72 object-cover"
+              />
+            ) : (
+              <div className="p-6">
+                <IDCardMockup template={template} />
+              </div>
+            )}
           </div>
 
           {/* Template Details */}

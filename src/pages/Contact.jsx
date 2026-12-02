@@ -3,6 +3,7 @@ import { Phone, Mail, MapPin, Send, CheckCircle2 } from 'lucide-react';
 import { usePageSEO } from '../utils/seo';
 import { contactInfo } from '../data/navigationData';
 import { validateContactForm } from '../utils/validation';
+import { useAdmin } from '../context/AdminContext';
 import PageHeader from '../components/PageHeader';
 
 const INITIAL_FORM = {
@@ -21,6 +22,7 @@ export default function Contact() {
     path: '/contact',
   });
 
+  const { addEnquiry, cmsContent } = useAdmin();
   const [values, setValues] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
@@ -40,6 +42,7 @@ export default function Contact() {
       setErrors(validationErrors);
       return;
     }
+    addEnquiry(values);
     setErrors({});
     setSubmitted(true);
     setValues(INITIAL_FORM);
@@ -74,7 +77,7 @@ export default function Contact() {
                         Phone Number
                       </p>
                       <p className="text-sm font-semibold text-[#172B20] mt-0.5">
-                        {contactInfo.phone}
+                        {cmsContent.contactPhone || contactInfo.phone}
                       </p>
                     </div>
                   </div>
@@ -88,7 +91,7 @@ export default function Contact() {
                         Email Address
                       </p>
                       <p className="text-sm font-semibold text-[#172B20] mt-0.5">
-                        {contactInfo.email}
+                        {cmsContent.contactEmail || contactInfo.email}
                       </p>
                     </div>
                   </div>
@@ -102,7 +105,7 @@ export default function Contact() {
                         Company Address
                       </p>
                       <p className="text-sm font-semibold text-[#172B20] mt-0.5">
-                        {contactInfo.address}
+                        {cmsContent.contactAddress || contactInfo.address}
                       </p>
                     </div>
                   </div>

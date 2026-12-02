@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import WhatsAppButton from '../components/WhatsAppButton';
+import BackNavigationBar from '../components/BackNavigationBar';
 
 const sidebarItems = [
   { label: 'Dashboard Overview', path: '/dashboard', icon: LayoutDashboard, end: true },
@@ -55,6 +56,10 @@ export default function DashboardLayout() {
     .slice(0, 2)
     .join('')
     .toUpperCase();
+
+  const activeDashboardNav = sidebarItems.find((item) =>
+    item.end ? pathname === item.path : pathname.startsWith(item.path)
+  );
 
   return (
     <div className="min-h-screen w-full overflow-x-clip flex flex-col bg-[#F8FAFC] text-[#172B20]">
@@ -247,6 +252,14 @@ export default function DashboardLayout() {
         <div className="flex-1 min-w-0 lg:pl-64">
           <main className="p-4 sm:p-6 lg:p-8">
             <div className="mx-auto max-w-6xl">
+              {pathname !== '/dashboard' && (
+                <BackNavigationBar
+                  fallbackPath="/dashboard"
+                  sectionLabel="Dashboard"
+                  currentLabel={activeDashboardNav?.label || ''}
+                  className="mb-4 sm:mb-5"
+                />
+              )}
               <Outlet />
             </div>
           </main>

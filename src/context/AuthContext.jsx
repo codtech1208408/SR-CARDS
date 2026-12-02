@@ -42,7 +42,7 @@ export function AuthProvider({ children }) {
   const [savedCards, setSavedCards] = useState(() =>
     readStorage(STORAGE_KEYS.SAVED_CARDS, DEFAULT_SAVED_CARDS)
   );
-  const [orders] = useState(() => readStorage(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS));
+  const [orders, setOrders] = useState(() => readStorage(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS));
   const [activities, setActivities] = useState(() =>
     readStorage(STORAGE_KEYS.ACTIVITIES, DEFAULT_ACTIVITIES)
   );
@@ -53,6 +53,15 @@ export function AuthProvider({ children }) {
       whatsappAlerts: true,
     })
   );
+
+  useEffect(() => {
+    const syncFromStorage = () => {
+      setUsers(readStorage(STORAGE_KEYS.USERS, [DEFAULT_DEMO_USER]));
+      setOrders(readStorage(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS));
+    };
+    window.addEventListener('storage', syncFromStorage);
+    return () => window.removeEventListener('storage', syncFromStorage);
+  }, []);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
@@ -139,6 +148,9 @@ export function AuthProvider({ children }) {
 
     if (!found) {
       return { ok: false, error: 'No account found with that email or mobile number.' };
+    }
+    if (found.status === 'Blocked') {
+      return { ok: false, error: 'This account has been blocked. Please contact support.' };
     }
     if (found.password !== password) {
       return { ok: false, error: 'Incorrect password. Please try again.' };

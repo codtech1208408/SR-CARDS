@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { usePageSEO } from '../utils/seo';
-import { templatesData } from '../data/templatesData';
+import { useAdmin } from '../context/AdminContext';
 import PageHeader from '../components/PageHeader';
 import TemplateCard from '../components/TemplateCard';
 import TemplatePreviewModal from '../components/TemplatePreviewModal';
@@ -15,13 +15,15 @@ export default function Templates() {
     path: '/templates',
   });
 
+  const { templates, templateStatus } = useAdmin();
   const [activeFilter, setActiveFilter] = useState('All');
   const [selectedTemplate, setSelectedTemplate] = useState(null);
 
+  const enabledTemplates = templates.filter((tpl) => templateStatus[tpl.id] !== false);
   const filteredTemplates =
     activeFilter === 'All'
-      ? templatesData
-      : templatesData.filter((tpl) => tpl.orientation === activeFilter);
+      ? enabledTemplates
+      : enabledTemplates.filter((tpl) => tpl.orientation === activeFilter);
 
   return (
     <>

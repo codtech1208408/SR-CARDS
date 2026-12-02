@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, X, CheckCircle2 } from 'lucide-react';
+import { Eye, X, CheckCircle2, Truck, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { ORDER_STAGES } from '../../data/accountSampleData';
 import { usePageSEO } from '../../utils/seo';
@@ -205,6 +205,35 @@ export default function MyOrders() {
               <p className="font-bold text-[#172B20]">Delivery Address</p>
               <p>{selectedOrder.deliveryAddress}</p>
             </div>
+
+            {selectedOrder.courierName && (
+              <div className="mt-4 rounded-xl bg-[#F0FDF4] border border-[#DCFCE7] p-4 text-xs text-[#14532D] space-y-1.5">
+                <p className="font-bold flex items-center gap-1.5">
+                  <Truck className="h-4 w-4 text-[#15803D]" />
+                  Dispatch &amp; Courier Tracking
+                </p>
+                <p>
+                  <span className="font-semibold">Courier Service:</span> {selectedOrder.courierName}
+                </p>
+                <p>
+                  <span className="font-semibold">Tracking Number:</span>{' '}
+                  {selectedOrder.trackingNumber}
+                </p>
+                <p>
+                  <span className="font-semibold">Dispatch Date:</span> {selectedOrder.dispatchDate}
+                </p>
+                {selectedOrder.trackingUrl && (
+                  <a
+                    href={selectedOrder.trackingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-bold text-[#15803D] underline pt-1"
+                  >
+                    Track Shipment <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

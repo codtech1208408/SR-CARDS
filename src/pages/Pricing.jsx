@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Info, ArrowRight } from 'lucide-react';
 import { usePageSEO } from '../utils/seo';
-import { pricingData } from '../data/pricingData';
+import { useAdmin } from '../context/AdminContext';
 import PageHeader from '../components/PageHeader';
 
 export default function Pricing() {
@@ -11,6 +11,8 @@ export default function Pricing() {
       'View transparent quantity-based ID card printing pricing for individual and bulk orders at SR CARDS.',
     path: '/pricing',
   });
+
+  const { pricingConfig: pricingData } = useAdmin();
 
   return (
     <>

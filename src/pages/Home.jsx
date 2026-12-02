@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Smartphone, Download } from 'lucide-react';
 import { usePageSEO } from '../utils/seo';
-import { servicesData } from '../data/servicesData';
-import { templatesData } from '../data/templatesData';
 import { contactInfo } from '../data/navigationData';
+import { useAdmin } from '../context/AdminContext';
 import BannerCarousel from '../components/BannerCarousel';
 import FeatureCard from '../components/FeatureCard';
 import ServiceCard from '../components/ServiceCard';
@@ -77,9 +76,11 @@ export default function Home() {
     path: '/',
   });
 
+  const { services, templates, templateStatus, cmsContent } = useAdmin();
   const [selectedTemplate, setSelectedTemplate] = useState(null);
-  const homeServices = servicesData.filter((s) => s.featuredOnHome).slice(0, 4);
-  const homeTemplates = templatesData.filter((t) => t.featuredOnHome).slice(0, 6);
+  const homeServices = services.filter((s) => s.featuredOnHome).slice(0, 4);
+  const enabledTemplates = templates.filter((t) => templateStatus[t.id] !== false);
+  const homeTemplates = enabledTemplates.filter((t) => t.featuredOnHome).slice(0, 6);
 
   return (
     <>
@@ -120,7 +121,7 @@ export default function Home() {
                 Our Services
               </span>
               <h2 className="mt-3 text-3xl font-extrabold text-[#172B20] sm:text-4xl">
-                ID Card Solutions for Everyone
+                {cmsContent.servicesHeading}
               </h2>
               <p className="mt-2 max-w-2xl text-base text-[#64748B]">
                 Professional identity card solutions for educational institutions, businesses and
@@ -165,7 +166,7 @@ export default function Home() {
                 Ready-Made Designs
               </span>
               <h2 className="mt-3 text-3xl font-extrabold text-[#172B20] sm:text-4xl">
-                Choose from 15 Ready-Made Templates
+                {cmsContent.templatesHeading}
               </h2>
               <p className="mt-2 max-w-2xl text-base text-[#64748B]">
                 Find the perfect horizontal or vertical ID card design for your institution or
