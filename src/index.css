@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: #172B20;
+    touch-action: pan-y;
+    -ms-touch-action: pan-y;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+    max-width: 100%;
+  }
+
+  body,
+  #root {
+    touch-action: pan-y;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+    max-width: 100%;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  }
+}
+
+/* Custom subtle shadows and card utilities */
+.card-shadow {
+  box-shadow: 0 10px 30px -10px rgba(20, 83, 45, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04);
+}
+
+.card-shadow-hover {
+  box-shadow: 0 20px 40px -12px rgba(20, 83, 45, 0.14), 0 8px 16px -6px rgba(15, 23, 42, 0.06);
+}
+
+.pvc-card-shadow {
+  box-shadow: 0 25px 50px -12px rgba(20, 83, 45, 0.25), 0 10px 20px -8px rgba(0, 0, 0, 0.12);
+}
