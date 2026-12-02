@@ -1,7 +1,12 @@
+import { useNavigate } from 'react-router-dom';
 import { X, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { IDCardMockup } from './TemplateCard';
 
-export default function TemplatePreviewModal({ template, onClose, onGetStarted }) {
+export default function TemplatePreviewModal({ template, onClose }) {
+  const navigate = useNavigate();
+  const { currentUser } = useAuth();
+
   if (!template) return null;
 
   const { sampleData } = template;
@@ -69,7 +74,7 @@ export default function TemplatePreviewModal({ template, onClose, onGetStarted }
                 type="button"
                 onClick={() => {
                   onClose();
-                  onGetStarted('login');
+                  navigate(currentUser ? '/dashboard' : '/register');
                 }}
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#15803D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#14532D] transition-colors shadow-sm"
               >

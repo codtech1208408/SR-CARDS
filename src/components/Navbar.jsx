@@ -1,10 +1,19 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Menu, X, User } from 'lucide-react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Menu, X, User, LayoutDashboard, LogOut } from 'lucide-react';
 import { navigationLinks } from '../data/navigationData';
+import { useAuth } from '../context/AuthContext';
 
-export default function Navbar({ onOpenAuth }) {
+export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { currentUser, logoutUser } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logoutUser();
+    setMobileOpen(false);
+    navigate('/');
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]">
@@ -41,23 +50,43 @@ export default function Navbar({ onOpenAuth }) {
           ))}
         </nav>
 
-        {/* Desktop Auth Buttons */}
+        {/* Desktop Auth / Dashboard Buttons */}
         <div className="hidden lg:flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => onOpenAuth('login')}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] px-4 py-2 text-sm font-semibold text-[#172B20] hover:border-[#15803D] hover:text-[#15803D] transition-colors"
-          >
-            <User className="h-4 w-4" />
-            Login
-          </button>
-          <button
-            type="button"
-            onClick={() => onOpenAuth('signup')}
-            className="rounded-xl bg-[#15803D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14532D] transition-colors shadow-sm"
-          >
-            Sign Up
-          </button>
+          {currentUser ? (
+            <>
+              <Link
+                to="/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#15803D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14532D] transition-colors shadow-sm"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] px-3.5 py-2 text-sm font-semibold text-[#172B20] hover:border-red-300 hover:text-red-600 transition-colors"
+              >
+                <LogOut className="h-4 w-4" />
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] px-4 py-2 text-sm font-semibold text-[#172B20] hover:border-[#15803D] hover:text-[#15803D] transition-colors"
+              >
+                <User className="h-4 w-4" />
+                Login
+              </Link>
+              <Link
+                to="/register"
+                className="rounded-xl bg-[#15803D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#14532D] transition-colors shadow-sm"
+              >
+                Sign Up
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Hamburger */}
@@ -95,26 +124,41 @@ export default function Navbar({ onOpenAuth }) {
             ))}
           </nav>
           <div className="pt-3 border-t border-[#E2E8F0] flex flex-col sm:flex-row gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenAuth('login');
-              }}
-              className="w-full rounded-xl border border-[#E2E8F0] px-4 py-2.5 text-sm font-semibold text-[#172B20] hover:border-[#15803D] hover:text-[#15803D] transition-colors"
-            >
-              Login
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onOpenAuth('signup');
-              }}
-              className="w-full rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#14532D] transition-colors"
-            >
-              Sign Up
-            </button>
+            {currentUser ? (
+              <>
+                <Link
+                  to="/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full text-center rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#14532D] transition-colors"
+                >
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full rounded-xl border border-[#E2E8F0] px-4 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors"
+                >
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full text-center rounded-xl border border-[#E2E8F0] px-4 py-2.5 text-sm font-semibold text-[#172B20] hover:border-[#15803D] hover:text-[#15803D] transition-colors"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="w-full text-center rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#14532D] transition-colors"
+                >
+                  Sign Up
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}

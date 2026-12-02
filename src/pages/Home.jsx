@@ -69,7 +69,7 @@ const whyChooseUs = [
   },
 ];
 
-export default function Home({ onOpenAuth }) {
+export default function Home() {
   usePageSEO({
     title: 'SR CARDS | Professional ID Card Design and Ordering',
     description:
@@ -312,7 +312,6 @@ export default function Home({ onOpenAuth }) {
       <TemplatePreviewModal
         template={selectedTemplate}
         onClose={() => setSelectedTemplate(null)}
-        onGetStarted={onOpenAuth}
       />
     </>
   );

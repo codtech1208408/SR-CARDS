@@ -7,7 +7,7 @@ import TemplatePreviewModal from '../components/TemplatePreviewModal';
 
 const FILTERS = ['All', 'Horizontal', 'Vertical'];
 
-export default function Templates({ onOpenAuth }) {
+export default function Templates() {
   usePageSEO({
     title: 'Explore 15 ID Card Templates | SR CARDS',
     description:
@@ -82,7 +82,6 @@ export default function Templates({ onOpenAuth }) {
       <TemplatePreviewModal
         template={selectedTemplate}
         onClose={() => setSelectedTemplate(null)}
-        onGetStarted={onOpenAuth}
       />
     </>
   );

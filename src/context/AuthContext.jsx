@@ -1,0 +1,285 @@
+import { createContext, useContext, useState, useEffect } from 'react';
+import {
+  DEFAULT_DEMO_USER,
+  DEFAULT_INSTITUTION,
+  DEFAULT_ADDRESSES,
+  DEFAULT_SAVED_CARDS,
+  DEFAULT_ORDERS,
+  DEFAULT_ACTIVITIES,
+} from '../data/accountSampleData';
+
+const AuthContext = createContext(null);
+
+const STORAGE_KEYS = {
+  USERS: 'srcards_users_v1',
+  SESSION: 'srcards_session_v1',
+  INSTITUTION: 'srcards_institution_v1',
+  ADDRESSES: 'srcards_addresses_v1',
+  SAVED_CARDS: 'srcards_saved_cards_v1',
+  ORDERS: 'srcards_orders_v1',
+  ACTIVITIES: 'srcards_activities_v1',
+  SETTINGS: 'srcards_settings_v1',
+};
+
+function readStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function AuthProvider({ children }) {
+  const [users, setUsers] = useState(() => readStorage(STORAGE_KEYS.USERS, [DEFAULT_DEMO_USER]));
+  const [currentUser, setCurrentUser] = useState(() => readStorage(STORAGE_KEYS.SESSION, null));
+  const [institution, setInstitution] = useState(() =>
+    readStorage(STORAGE_KEYS.INSTITUTION, DEFAULT_INSTITUTION)
+  );
+  const [addresses, setAddresses] = useState(() =>
+    readStorage(STORAGE_KEYS.ADDRESSES, DEFAULT_ADDRESSES)
+  );
+  const [savedCards, setSavedCards] = useState(() =>
+    readStorage(STORAGE_KEYS.SAVED_CARDS, DEFAULT_SAVED_CARDS)
+  );
+  const [orders] = useState(() => readStorage(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS));
+  const [activities, setActivities] = useState(() =>
+    readStorage(STORAGE_KEYS.ACTIVITIES, DEFAULT_ACTIVITIES)
+  );
+  const [settings, setSettings] = useState(() =>
+    readStorage(STORAGE_KEYS.SETTINGS, {
+      emailAlerts: true,
+      smsAlerts: true,
+      whatsappAlerts: true,
+    })
+  );
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+  }, [users]);
+
+  useEffect(() => {
+    if (currentUser) {
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(currentUser));
+    } else {
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.INSTITUTION, JSON.stringify(institution));
+  }, [institution]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.ADDRESSES, JSON.stringify(addresses));
+  }, [addresses]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.SAVED_CARDS, JSON.stringify(savedCards));
+  }, [savedCards]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.ACTIVITIES, JSON.stringify(activities));
+  }, [activities]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+  }, [settings]);
+
+  const addActivity = (title, type = 'general') => {
+    const newItem = {
+      id: `act-${Date.now()}`,
+      title,
+      time: 'Just now',
+      type,
+    };
+    setActivities((prev) => [newItem, ...prev.slice(0, 9)]);
+  };
+
+  const normalizeMobile = (val) => val.replace(/[^0-9]/g, '');
+
+  const registerUser = ({ fullName, email, mobile, password }) => {
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanMobile = normalizeMobile(mobile);
+
+    const exists = users.find(
+      (u) =>
+        (cleanEmail && u.email.toLowerCase() === cleanEmail) ||
+        (cleanMobile && normalizeMobile(u.mobile) === cleanMobile)
+    );
+    if (exists) {
+      return { ok: false, error: 'An account with this email or mobile number already exists.' };
+    }
+
+    const newUser = {
+      id: `usr-${Date.now()}`,
+      fullName: fullName.trim(),
+      email: cleanEmail,
+      mobile: cleanMobile,
+      password,
+      role: 'Institution Member',
+      bio: 'Using SR CARDS for organisation ID card management.',
+    };
+
+    setUsers((prev) => [...prev, newUser]);
+    setCurrentUser(newUser);
+    addActivity(`Registered account for ${newUser.fullName}`, 'profile');
+    return { ok: true, user: newUser };
+  };
+
+  const loginUser = ({ identifier, password }) => {
+    const cleanId = identifier.trim().toLowerCase();
+    const cleanPhone = normalizeMobile(identifier);
+
+    const found = users.find(
+      (u) =>
+        (cleanId && u.email.toLowerCase() === cleanId) ||
+        (cleanPhone && normalizeMobile(u.mobile) === cleanPhone)
+    );
+
+    if (!found) {
+      return { ok: false, error: 'No account found with that email or mobile number.' };
+    }
+    if (found.password !== password) {
+      return { ok: false, error: 'Incorrect password. Please try again.' };
+    }
+
+    setCurrentUser(found);
+    addActivity('Signed in to SR CARDS dashboard', 'profile');
+    return { ok: true, user: found };
+  };
+
+  const logoutUser = () => {
+    setCurrentUser(null);
+  };
+
+  const findAccountByIdentifier = (identifier) => {
+    const cleanId = identifier.trim().toLowerCase();
+    const cleanPhone = normalizeMobile(identifier);
+    return users.find(
+      (u) =>
+        (cleanId && u.email.toLowerCase() === cleanId) ||
+        (cleanPhone && normalizeMobile(u.mobile) === cleanPhone)
+    );
+  };
+
+  const resetUserPassword = (identifier, newPassword) => {
+    const cleanId = identifier.trim().toLowerCase();
+    const cleanPhone = normalizeMobile(identifier);
+    let updated = false;
+
+    setUsers((prev) =>
+      prev.map((u) => {
+        if (
+          (cleanId && u.email.toLowerCase() === cleanId) ||
+          (cleanPhone && normalizeMobile(u.mobile) === cleanPhone)
+        ) {
+          updated = true;
+          return { ...u, password: newPassword };
+        }
+        return u;
+      })
+    );
+
+    if (
+      currentUser &&
+      ((cleanId && currentUser.email.toLowerCase() === cleanId) ||
+        (cleanPhone && normalizeMobile(currentUser.mobile) === cleanPhone))
+    ) {
+      setCurrentUser((prev) => ({ ...prev, password: newPassword }));
+    }
+
+    return updated;
+  };
+
+  const updateProfile = (updates) => {
+    if (!currentUser) return;
+    const updatedUser = { ...currentUser, ...updates };
+    setCurrentUser(updatedUser);
+    setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
+    addActivity('Updated personal profile information', 'profile');
+  };
+
+  const updateInstitution = (updates) => {
+    setInstitution((prev) => ({ ...prev, ...updates }));
+    addActivity(`Updated institution details (${updates.name || institution.name})`, 'institution');
+  };
+
+  const addAddress = (addr) => {
+    const newAddr = {
+      ...addr,
+      id: `addr-${Date.now()}`,
+      isSelected: addresses.length === 0,
+    };
+    setAddresses((prev) => [...prev, newAddr]);
+    addActivity(`Added delivery address for ${addr.recipientName}`, 'address');
+  };
+
+  const updateAddress = (id, updates) => {
+    setAddresses((prev) => prev.map((a) => (a.id === id ? { ...a, ...updates } : a)));
+    addActivity('Updated delivery address', 'address');
+  };
+
+  const deleteAddress = (id) => {
+    setAddresses((prev) => {
+      const remaining = prev.filter((a) => a.id !== id);
+      if (remaining.length > 0 && !remaining.some((a) => a.isSelected)) {
+        remaining[0] = { ...remaining[0], isSelected: true };
+      }
+      return remaining;
+    });
+    addActivity('Removed a delivery address', 'address');
+  };
+
+  const selectAddress = (id) => {
+    setAddresses((prev) => prev.map((a) => ({ ...a, isSelected: a.id === id })));
+    addActivity('Selected default delivery address', 'address');
+  };
+
+  const deleteSavedCard = (id) => {
+    setSavedCards((prev) => prev.filter((c) => c.id !== id));
+    addActivity('Removed a saved ID card draft', 'card');
+  };
+
+  const updateSettings = (updates) => {
+    setSettings((prev) => ({ ...prev, ...updates }));
+    addActivity('Updated account notification settings', 'profile');
+  };
+
+  return (
+    <AuthContext.Provider
+      value={{
+        currentUser,
+        institution,
+        addresses,
+        savedCards,
+        orders,
+        activities,
+        settings,
+        registerUser,
+        loginUser,
+        logoutUser,
+        findAccountByIdentifier,
+        resetUserPassword,
+        updateProfile,
+        updateInstitution,
+        addAddress,
+        updateAddress,
+        deleteAddress,
+        selectAddress,
+        deleteSavedCard,
+        updateSettings,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth must be used inside AuthProvider');
+  }
+  return ctx;
+}
