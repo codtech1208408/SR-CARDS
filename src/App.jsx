@@ -26,8 +26,8 @@ import ForgotPassword from './pages/ForgotPassword';
 
 import DashboardOverview from './pages/dashboard/DashboardOverview';
 import MyProfile from './pages/dashboard/MyProfile';
-import InstitutionDetails from './pages/dashboard/InstitutionDetails';
 import SavedCards from './pages/dashboard/SavedCards';
+import GenerateIDCards from './pages/dashboard/GenerateIDCards';
 import MyOrders from './pages/dashboard/MyOrders';
 import DeliveryAddresses from './pages/dashboard/DeliveryAddresses';
 import AccountSettings from './pages/dashboard/AccountSettings';
@@ -132,8 +132,8 @@ export default function App() {
             >
               <Route index element={<DashboardOverview />} />
               <Route path="profile" element={<MyProfile />} />
-              <Route path="institution" element={<InstitutionDetails />} />
               <Route path="saved-cards" element={<SavedCards />} />
+              <Route path="generate" element={<GenerateIDCards />} />
               <Route path="orders" element={<MyOrders />} />
               <Route path="addresses" element={<DeliveryAddresses />} />
               <Route path="settings" element={<AccountSettings />} />

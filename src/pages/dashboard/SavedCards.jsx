@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Eye, Edit3, Trash2, Plus, X, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Eye, Edit3, Trash2, Plus, X, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePageSEO } from '../../utils/seo';
 import { IDCardMockup } from '../../components/TemplateCard';
@@ -12,9 +12,9 @@ export default function SavedCards() {
     path: '/dashboard/saved-cards',
   });
 
+  const navigate = useNavigate();
   const { savedCards, deleteSavedCard } = useAuth();
   const [previewCard, setPreviewCard] = useState(null);
-  const [reopenNotice, setReopenNotice] = useState('');
 
   const toMockupTemplate = (card) => ({
     id: card.templateId,
@@ -27,9 +27,7 @@ export default function SavedCards() {
   });
 
   const handleReopen = (card) => {
-    setReopenNotice(
-      `"${card.sampleData.personName}" (${card.templateName}) is queued to open in the ID Card Generator module once Phase 2 editor integration is connected.`
-    );
+    navigate('/dashboard/generate', { state: { card } });
   };
 
   return (
@@ -42,42 +40,25 @@ export default function SavedCards() {
           </p>
         </div>
         <Link
-          to="/templates"
+          to="/dashboard/generate"
           className="inline-flex items-center gap-2 self-start rounded-xl bg-[#15803D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#14532D] transition-colors shadow-sm"
         >
           <Plus className="h-4 w-4" />
-          Choose New Template
+          Generate ID Cards
         </Link>
       </div>
-
-      {reopenNotice && (
-        <div className="flex items-start justify-between gap-3 rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] px-4 py-3 text-sm text-[#14532D]">
-          <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="h-5 w-5 text-[#15803D] shrink-0" />
-            <span>{reopenNotice}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setReopenNotice('')}
-            aria-label="Dismiss notice"
-            className="text-[#64748B] hover:text-[#14532D]"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-      )}
 
       {savedCards.length === 0 ? (
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-10 text-center card-shadow">
           <p className="text-lg font-bold text-[#172B20]">No Saved ID Cards Yet</p>
           <p className="mt-1 text-sm text-[#64748B]">
-            Explore our 15 ready-made templates to create your first ID card.
+            Click Generate ID Cards to design and customise your first ID card.
           </p>
           <Link
-            to="/templates"
+            to="/dashboard/generate"
             className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#14532D]"
           >
-            Explore Templates
+            Generate ID Cards
           </Link>
         </div>
       ) : (

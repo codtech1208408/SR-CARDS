@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useNavigate, useLocation } from 'react-router-do
 import {
   LayoutDashboard,
   User,
-  Building2,
   CreditCard,
   ClipboardList,
   MapPin,
@@ -22,7 +21,6 @@ import BackNavigationBar from '../components/BackNavigationBar';
 const sidebarItems = [
   { label: 'Dashboard Overview', path: '/dashboard', icon: LayoutDashboard, end: true },
   { label: 'My Profile', path: '/dashboard/profile', icon: User },
-  { label: 'Institution Details', path: '/dashboard/institution', icon: Building2 },
   { label: 'Saved ID Cards', path: '/dashboard/saved-cards', icon: CreditCard },
   { label: 'My Orders', path: '/dashboard/orders', icon: ClipboardList },
   { label: 'Delivery Addresses', path: '/dashboard/addresses', icon: MapPin },
@@ -254,9 +252,15 @@ export default function DashboardLayout() {
             <div className="mx-auto max-w-6xl">
               {pathname !== '/dashboard' && (
                 <BackNavigationBar
-                  fallbackPath="/dashboard"
+                  fallbackPath={
+                    pathname === '/dashboard/generate' ? '/dashboard/saved-cards' : '/dashboard'
+                  }
                   sectionLabel="Dashboard"
-                  currentLabel={activeDashboardNav?.label || ''}
+                  currentLabel={
+                    pathname === '/dashboard/generate'
+                      ? 'Generate ID Cards'
+                      : activeDashboardNav?.label || ''
+                  }
                   className="mb-4 sm:mb-5"
                 />
               )}

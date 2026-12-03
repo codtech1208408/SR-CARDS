@@ -1,104 +1,90 @@
 import { useState } from 'react';
 import {
-  Printer,
+  CreditCard,
   Download,
-  FileSpreadsheet,
-  FileText,
-  Eye,
+  Printer,
   CheckCircle2,
   X,
-  GraduationCap,
 } from 'lucide-react';
 import { useAdmin } from '../../context/AdminContext';
 import { usePageSEO } from '../../utils/seo';
 import OrderStatusBadge from '../../components/OrderStatusBadge';
-import { downloadCSV, downloadHTMLDocument, openPrintableReport } from '../../utils/exportUtils';
+import {
+  ID_CARD_PRINT_SPECS,
+  buildExactPrintCardsHtml,
+  openRawHtmlWindow,
+  downloadRawHtmlFile,
+} from '../../utils/exportUtils';
+
+function resolveOrderOrientation(order) {
+  if (order.orientation === 'Vertical' || order.orientation === 'Horizontal') {
+    return order.orientation;
+  }
+  return order.templateName?.toLowerCase().includes('vertical') ? 'Vertical' : 'Horizontal';
+}
 
 export default function PrintingManagement() {
   usePageSEO({
     title: 'Printing Management | SR CARDS Admin',
-    description: 'Access print-ready ID card files, logos, signatures, photos and CSV card data.',
+    description:
+      'Print bulk A4 sheets (10 cards per sheet) or individual ID cards at exact 8.56cm × 5.4cm / 5.4cm × 8.56cm dimensions.',
     path: '/admin/printing',
   });
 
-  const { orders, updateOrder } = useAdmin();
+  const { orders } = useAdmin();
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [notice, setNotice] = useState('');
 
-  const buildCardsHtml = (order) => {
-    const cardsMarkup = (order.cardsData || [])
-      .map(
-        (c) => `
-      <div class="card">
-        <div class="card-hdr">${order.institutionName}</div>
-        <div class="card-body">
-          <strong>${c.name}</strong><br/>
-          ID No: ${c.idNo}<br/>
-          Details: ${c.detail}<br/>
-          Blood Group: ${c.bloodGroup}
-        </div>
-        <div class="card-ftr">${order.templateName} • Auth. Sign</div>
-      </div>`
-      )
-      .join('');
+  const handleDownloadBulkA4 = (order) => {
+    const orientation = resolveOrderOrientation(order);
+    const spec = ID_CARD_PRINT_SPECS[orientation];
+    const htmlDoc = buildExactPrintCardsHtml({
+      title: `Bulk A4 Print — ${order.orderId}`,
+      order,
+      cards: order.cardsData || [],
+      orientation,
+      mode: 'bulk',
+    });
 
-    return `<h1>Print-Ready ID Cards — ${order.orderId}</h1>
-      <p class="meta">Institution: ${order.institutionName} | Customer: ${order.customerName} | Total Cards: ${order.cardCount}</p>
-      <div class="grid">${cardsMarkup}</div>`;
+    downloadRawHtmlFile(`${order.orderId}-bulk-a4-10-per-sheet.html`, htmlDoc);
+    setNotice(
+      `Downloaded Bulk A4 print sheet for ${order.orderId} (10 cards/sheet • ${orientation} ${spec.widthCm}cm × ${spec.heightCm}cm).`
+    );
   };
 
-  const handleDownloadCardData = (order) => {
-    downloadCSV(
-      `${order.orderId}-card-data.csv`,
-      ['Order ID', 'Institution', 'Template', 'Cardholder Name', 'ID Number', 'Class/Role', 'Blood Group'],
-      (order.cardsData || []).map((c) => [
-        order.orderId,
-        order.institutionName,
-        order.templateName,
-        c.name,
-        c.idNo,
-        c.detail,
-        c.bloodGroup,
-      ])
+  const handleIndividualPrint = (order, card) => {
+    const orientation = resolveOrderOrientation(order);
+    const spec = ID_CARD_PRINT_SPECS[orientation];
+    const htmlDoc = buildExactPrintCardsHtml({
+      title: `ID Card — ${card.name} (${card.idNo})`,
+      order,
+      cards: [card],
+      orientation,
+      mode: 'individual',
+    });
+    const opened = openRawHtmlWindow(htmlDoc);
+    if (!opened) {
+      downloadRawHtmlFile(`${order.orderId}-${card.idNo}.html`, htmlDoc);
+    }
+    setNotice(
+      `Opened individual print card for ${card.name} (${orientation}: ${spec.widthCm}cm × ${spec.heightCm}cm).`
     );
-    setNotice(`Downloaded card data CSV for ${order.orderId}.`);
   };
 
   const handleDownloadIndividualFile = (order, card) => {
-    const html = `<h1>Print-Ready Individual ID Card</h1>
-      <p class="meta">Order: ${order.orderId} | Institution: ${order.institutionName}</p>
-      <div class="grid">
-        <div class="card">
-          <div class="card-hdr">${order.institutionName}</div>
-          <div class="card-body">
-            <strong>${card.name}</strong><br/>
-            ID No: ${card.idNo}<br/>
-            Details: ${card.detail}<br/>
-            Blood Group: ${card.bloodGroup}
-          </div>
-          <div class="card-ftr">${order.templateName}</div>
-        </div>
-      </div>`;
-    downloadHTMLDocument(`${order.orderId}-${card.idNo}.html`, `ID Card ${card.idNo}`, html);
-    setNotice(`Downloaded individual print-ready file for ${card.name} (${card.idNo}).`);
-  };
-
-  const handleDownloadBulk = (order) => {
-    downloadHTMLDocument(
-      `${order.orderId}-bulk-print-cards.html`,
-      `Bulk Print ${order.orderId}`,
-      buildCardsHtml(order)
+    const orientation = resolveOrderOrientation(order);
+    const spec = ID_CARD_PRINT_SPECS[orientation];
+    const htmlDoc = buildExactPrintCardsHtml({
+      title: `ID Card — ${card.name} (${card.idNo})`,
+      order,
+      cards: [card],
+      orientation,
+      mode: 'individual',
+    });
+    downloadRawHtmlFile(`${order.orderId}-${card.idNo}.html`, htmlDoc);
+    setNotice(
+      `Downloaded individual card for ${card.name} (${card.idNo}) • ${spec.widthCm}cm × ${spec.heightCm}cm.`
     );
-    setNotice(`Downloaded bulk print-ready package for ${order.orderId}.`);
-  };
-
-  const handleDownloadPDF = (order) => {
-    openPrintableReport(`Print-Ready PDF - ${order.orderId}`, buildCardsHtml(order));
-  };
-
-  const handleMarkPrinting = (order) => {
-    updateOrder(order.orderId, { orderStatus: 'In Process (Printing)' });
-    setNotice(`Order ${order.orderId} status updated to In Process (Printing).`);
   };
 
   return (
@@ -108,93 +94,74 @@ export default function PrintingManagement() {
           Printing File Management
         </h1>
         <p className="text-sm text-[#64748B] mt-1">
-          View uploaded logos, signatures and photos, download print-ready files, and move orders
-          into printing.
+          Download bulk print-ready card sheets or open Individual Cards to print or download single
+          ID card files.
         </p>
       </div>
 
       {notice && (
-        <div className="flex items-center justify-between rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] px-4 py-3 text-sm text-[#14532D]">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] px-4 py-3 text-sm text-[#14532D]">
           <span className="flex items-center gap-2 font-medium">
-            <CheckCircle2 className="h-4 w-4 text-[#15803D]" />
+            <CheckCircle2 className="h-4 w-4 text-[#15803D] shrink-0" />
             {notice}
           </span>
-          <button type="button" onClick={() => setNotice('')} className="text-xs underline">
+          <button type="button" onClick={() => setNotice('')} className="text-xs underline shrink-0">
             Dismiss
           </button>
         </div>
       )}
 
       <div className="space-y-4">
-        {orders.map((order) => (
-          <div
-            key={order.orderId}
-            className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 card-shadow"
-          >
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-              <div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <h2 className="text-lg font-extrabold text-[#172B20]">{order.orderId}</h2>
-                  <OrderStatusBadge status={order.orderStatus} />
-                  <span className="rounded-full bg-[#F0FDF4] border border-[#DCFCE7] px-2.5 py-0.5 text-xs font-semibold text-[#14532D]">
-                    {order.cardCount} Cards • {order.templateName}
-                  </span>
+        {orders.map((order) => {
+          const orientation = resolveOrderOrientation(order);
+          const spec = ID_CARD_PRINT_SPECS[orientation];
+          return (
+            <div
+              key={order.orderId}
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 card-shadow"
+            >
+              <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-lg font-extrabold text-[#172B20]">{order.orderId}</h2>
+                    <OrderStatusBadge status={order.orderStatus} />
+                    <span className="rounded-full bg-[#F0FDF4] border border-[#DCFCE7] px-2.5 py-0.5 text-xs font-semibold text-[#14532D]">
+                      {order.cardCount} Cards • {order.templateName}
+                    </span>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-[#334155]">
+                      {orientation} ({spec.widthCm}cm × {spec.heightCm}cm)
+                    </span>
+                  </div>
+                  <p className="text-xs text-[#64748B] mt-1">
+                    {order.institutionName} ({order.customerName}) • Ordered {order.orderDate}
+                  </p>
                 </div>
-                <p className="text-xs text-[#64748B] mt-1">
-                  {order.institutionName} ({order.customerName}) • Ordered {order.orderDate}
-                </p>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSelectedOrder(order)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] px-3.5 py-2 text-xs font-semibold text-[#172B20] hover:border-[#15803D]"
-                >
-                  <Eye className="h-3.5 w-3.5 text-[#15803D]" />
-                  Files &amp; Assets
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDownloadCardData(order)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] px-3.5 py-2 text-xs font-semibold text-[#172B20] hover:border-[#15803D]"
-                >
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-[#15803D]" />
-                  Card Data (CSV)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDownloadPDF(order)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#E2E8F0] px-3.5 py-2 text-xs font-semibold text-[#172B20] hover:border-[#15803D]"
-                >
-                  <FileText className="h-3.5 w-3.5 text-[#15803D]" />
-                  Print-Ready PDF
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDownloadBulk(order)}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#DCFCE7] px-3.5 py-2 text-xs font-bold text-[#14532D] hover:bg-[#BBF7D0]"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Bulk Cards
-                </button>
-                {order.orderStatus !== 'In Process (Printing)' && (
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => handleMarkPrinting(order)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#15803D] px-4 py-2 text-xs font-bold text-white hover:bg-[#14532D]"
+                    onClick={() => handleDownloadBulkA4(order)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#DCFCE7] px-3.5 py-2 text-xs sm:text-sm font-bold text-[#14532D] hover:bg-[#BBF7D0] transition-colors"
                   >
-                    <Printer className="h-3.5 w-3.5" />
-                    In Process (Printing)
+                    <Download className="h-4 w-4" />
+                    Bulk Cards
                   </button>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedOrder(order)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#15803D] px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-[#14532D] transition-colors"
+                  >
+                    <CreditCard className="h-4 w-4" />
+                    Individual Cards
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* Printing Files, Logos, Signatures & Individual Cards Modal */}
+      {/* Individual Cards Modal */}
       {selectedOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4">
           <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-[#E2E8F0]">
@@ -208,67 +175,61 @@ export default function PrintingManagement() {
             </button>
 
             <h2 className="text-xl font-extrabold text-[#172B20]">
-              Printing Assets — {selectedOrder.orderId}
+              Individual Cards — {selectedOrder.orderId}
             </h2>
-            <p className="text-xs text-[#64748B] mt-1">{selectedOrder.institutionName}</p>
+            {(() => {
+              const ordOrientation = resolveOrderOrientation(selectedOrder);
+              const ordSpec = ID_CARD_PRINT_SPECS[ordOrientation];
+              return (
+                <p className="text-xs text-[#64748B] mt-1">
+                  {selectedOrder.institutionName} • {selectedOrder.templateName} •{' '}
+                  <strong className="text-[#14532D]">
+                    {ordOrientation} Size: {ordSpec.widthCm}cm (W) × {ordSpec.heightCm}cm (H)
+                  </strong>
+                </p>
+              );
+            })()}
 
-            <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-              <div className="rounded-xl bg-[#F0FDF4] p-4 text-center border border-[#DCFCE7]">
-                <div className="mx-auto h-14 w-14 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center">
-                  <GraduationCap className="h-7 w-7 text-[#15803D]" />
+            <div className="mt-5 space-y-2.5">
+              {(selectedOrder.cardsData || []).length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#CBD5E1] p-6 text-center text-xs text-[#64748B]">
+                  No individual card records available for this order.
                 </div>
-                <p className="mt-2 font-bold text-[#14532D]">Institution Logo</p>
-              </div>
-              <div className="rounded-xl bg-[#F0FDF4] p-4 text-center border border-[#DCFCE7]">
-                <div className="mx-auto h-14 w-28 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center italic font-bold text-[#14532D]">
-                  Auth. Signature
-                </div>
-                <p className="mt-2 font-bold text-[#14532D]">Authorised Signature</p>
-              </div>
-              <div className="rounded-xl bg-[#F0FDF4] p-4 text-center border border-[#DCFCE7]">
-                <div className="flex justify-center -space-x-2">
-                  <img
-                    src="/images/portraits/student-boy-1.jpg"
-                    alt="Photo 1"
-                    className="h-14 w-11 rounded-lg object-cover border-2 border-white"
-                  />
-                  <img
-                    src="/images/portraits/student-girl-2.jpg"
-                    alt="Photo 2"
-                    className="h-14 w-11 rounded-lg object-cover border-2 border-white"
-                  />
-                </div>
-                <p className="mt-2 font-bold text-[#14532D]">Uploaded Photographs</p>
-              </div>
-            </div>
-
-            <div className="mt-6 space-y-2.5">
-              <p className="text-xs font-bold uppercase text-[#172B20]">
-                Individual Print-Ready Card Files
-              </p>
-              {(selectedOrder.cardsData || []).map((c) => (
-                <div
-                  key={c.idNo}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] p-3 text-xs"
-                >
-                  <div>
-                    <p className="font-bold text-[#172B20]">
-                      {c.name} ({c.idNo})
-                    </p>
-                    <p className="text-[#64748B]">
-                      {c.detail} • Blood Group: {c.bloodGroup}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadIndividualFile(selectedOrder, c)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#DCFCE7] px-3 py-1.5 font-semibold text-[#14532D] hover:bg-[#BBF7D0]"
+              ) : (
+                (selectedOrder.cardsData || []).map((c) => (
+                  <div
+                    key={c.idNo}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E8F0] p-3.5 text-xs hover:border-[#BBF7D0] transition-colors"
                   >
-                    <Download className="h-3.5 w-3.5" />
-                    Download Card
-                  </button>
-                </div>
-              ))}
+                    <div>
+                      <p className="font-bold text-[#172B20] text-sm">
+                        {c.name} <span className="text-[#15803D] font-semibold">({c.idNo})</span>
+                      </p>
+                      <p className="text-[#64748B] mt-0.5">
+                        {c.detail} • Blood Group: {c.bloodGroup}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleIndividualPrint(selectedOrder, c)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#15803D] px-3.5 py-2 font-semibold text-white hover:bg-[#14532D] transition-colors"
+                      >
+                        <Printer className="h-3.5 w-3.5" />
+                        Print Card
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadIndividualFile(selectedOrder, c)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-[#DCFCE7] px-3.5 py-2 font-semibold text-[#14532D] hover:bg-[#BBF7D0] transition-colors"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Download
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

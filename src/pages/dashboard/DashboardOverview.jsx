@@ -7,7 +7,6 @@ import {
   ArrowRight,
   Building2,
   Activity,
-  LayoutTemplate,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePageSEO } from '../../utils/seo';
@@ -74,17 +73,10 @@ export default function DashboardOverview() {
 
         <div className="flex flex-wrap gap-3 shrink-0">
           <Link
-            to="/templates"
+            to="/dashboard/generate"
             className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#14532D] hover:bg-[#F0FDF4] transition-colors"
           >
-            <LayoutTemplate className="h-4 w-4" />
-            Browse Templates
-          </Link>
-          <Link
-            to="/dashboard/institution"
-            className="inline-flex items-center gap-2 rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white hover:bg-white/20 transition-colors"
-          >
-            Institution Setup
+            Generate ID Cards
           </Link>
         </div>
       </div>

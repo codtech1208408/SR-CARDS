@@ -248,6 +248,27 @@ export function AuthProvider({ children }) {
     addActivity('Selected default delivery address', 'address');
   };
 
+  const addSavedCard = (card) => {
+    const newCard = {
+      ...card,
+      id: card.id || `saved-${Date.now()}`,
+      updatedAt: new Date().toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }),
+    };
+    setSavedCards((prev) => {
+      const exists = prev.some((c) => c.id === newCard.id);
+      return exists ? prev.map((c) => (c.id === newCard.id ? newCard : c)) : [newCard, ...prev];
+    });
+    addActivity(
+      `Saved ID card draft for ${card.sampleData?.personName || 'New Card'}`,
+      'card'
+    );
+    return newCard;
+  };
+
   const deleteSavedCard = (id) => {
     setSavedCards((prev) => prev.filter((c) => c.id !== id));
     addActivity('Removed a saved ID card draft', 'card');
@@ -279,6 +300,7 @@ export function AuthProvider({ children }) {
         updateAddress,
         deleteAddress,
         selectAddress,
+        addSavedCard,
         deleteSavedCard,
         updateSettings,
       }}
