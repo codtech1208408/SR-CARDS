@@ -66,7 +66,56 @@ export default function EnquiryManagement() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white card-shadow">
+      {/* Mobile Card List */}
+      <div className="space-y-3 md:hidden">
+        {filtered.length === 0 ? (
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center text-sm text-[#64748B] card-shadow">
+            No enquiries found.
+          </div>
+        ) : (
+          filtered.map((item) => (
+            <div
+              key={item.id}
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-4 card-shadow space-y-2.5"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-bold text-[#172B20]">{item.fullName}</p>
+                  <p className="text-xs text-[#64748B]">{item.institutionName}</p>
+                </div>
+                <span className="text-[11px] text-[#64748B] shrink-0">{item.date}</span>
+              </div>
+              <div className="text-xs text-[#64748B] space-y-0.5">
+                <p>{item.email}</p>
+                <p>{item.phone}</p>
+              </div>
+              <p className="text-xs text-[#475569] line-clamp-2">{item.message}</p>
+              <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9]">
+                <select
+                  value={item.status}
+                  onChange={(e) => updateEnquiryStatus(item.id, e.target.value)}
+                  className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-semibold text-[#172B20] focus:border-[#15803D] focus:outline-none"
+                >
+                  <option value="New">New</option>
+                  <option value="Reviewed">Reviewed</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setSelected(item)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-semibold text-[#15803D] hover:bg-[#F0FDF4]"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  Details
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white card-shadow">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[800px] text-left border-collapse">
             <thead>

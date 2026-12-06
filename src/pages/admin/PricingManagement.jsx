@@ -105,8 +105,69 @@ export default function PricingManagement() {
           </div>
         </div>
 
-        {/* Quantity Slabs Table */}
-        <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white card-shadow">
+        {/* Quantity Slabs Mobile Card List */}
+        <div className="space-y-3 md:hidden">
+          {tiers.map((tier, idx) => (
+            <div
+              key={tier.id}
+              className="rounded-2xl border border-[#E2E8F0] bg-white p-4 card-shadow space-y-3"
+            >
+              <p className="text-sm font-bold text-[#14532D] border-b border-[#F1F5F9] pb-2">
+                {tier.quantity}
+              </p>
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label className="block text-[#64748B] mb-1">Price / Card</label>
+                  <input
+                    type="text"
+                    value={tier.pricePerCard}
+                    onChange={(e) => handleTierChange(idx, 'pricePerCard', e.target.value)}
+                    className="w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 font-semibold text-[#15803D]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[#64748B] mb-1">Subtotal</label>
+                  <input
+                    type="text"
+                    value={tier.subtotal}
+                    onChange={(e) => handleTierChange(idx, 'subtotal', e.target.value)}
+                    className="w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[#64748B] mb-1">Taxes</label>
+                  <input
+                    type="text"
+                    value={tier.taxes}
+                    onChange={(e) => handleTierChange(idx, 'taxes', e.target.value)}
+                    className="w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[#64748B] mb-1">Delivery</label>
+                  <input
+                    type="text"
+                    value={tier.delivery}
+                    onChange={(e) => handleTierChange(idx, 'delivery', e.target.value)}
+                    className="w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5"
+                  />
+                </div>
+                <div className="col-span-2">
+                  <label className="block text-[#64748B] mb-1">Total Amount</label>
+                  <input
+                    type="text"
+                    value={tier.total}
+                    onChange={(e) => handleTierChange(idx, 'total', e.target.value)}
+                    className="w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 font-bold text-[#172B20]"
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Quantity Slabs Desktop Table */}
+        <div className="hidden md:block overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white card-shadow">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] text-left border-collapse">
               <thead>

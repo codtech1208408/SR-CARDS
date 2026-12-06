@@ -254,7 +254,27 @@ export default function SalesReports() {
               Orders in Selected View ({filteredOrders.length})
             </h2>
           </div>
-          <table className="w-full min-w-[520px] text-left border-collapse text-xs sm:text-sm">
+          {/* Mobile Card List */}
+          <div className="space-y-2.5 md:hidden">
+            {filteredOrders.map((o) => (
+              <div
+                key={o.orderId}
+                className="rounded-xl border border-[#E2E8F0] p-3 space-y-1.5 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-[#172B20]">{o.orderId}</span>
+                  <span className="font-semibold text-[#15803D]">{o.orderStatus}</span>
+                </div>
+                <p className="text-[#475569]">{o.institutionName}</p>
+                <div className="flex items-center justify-between text-[#64748B] pt-1 border-t border-[#F1F5F9]">
+                  <span>{o.orderDate}</span>
+                  <span className="font-bold text-[#14532D] text-sm">{o.amount}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <table className="hidden md:table w-full min-w-[520px] text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr className="bg-[#F0FDF4] text-[#14532D]">
                 <th className="px-4 py-2.5 font-bold">Order ID</th>

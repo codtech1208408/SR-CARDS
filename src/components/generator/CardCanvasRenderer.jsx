@@ -36,6 +36,22 @@ const FONT_MAP = {
   'roboto-mono': '"Roboto Mono", monospace',
   'jetbrains-mono': '"JetBrains Mono", monospace',
   'space-mono': '"Space Mono", monospace',
+  arial: 'Arial, Helvetica, sans-serif',
+  calibri: 'Calibri, "Segoe UI", sans-serif',
+  'times-new-roman': '"Times New Roman", Times, serif',
+  cambria: 'Cambria, Georgia, serif',
+  tahoma: 'Tahoma, Verdana, sans-serif',
+  verdana: 'Verdana, Geneva, sans-serif',
+  trebuchet: '"Trebuchet MS", Helvetica, sans-serif',
+  'segoe-ui': '"Segoe UI", Tahoma, sans-serif',
+  garamond: 'Garamond, "Times New Roman", serif',
+  'century-gothic': '"Century Gothic", "Trebuchet MS", sans-serif',
+  'arial-black': '"Arial Black", Impact, sans-serif',
+  impact: 'Impact, "Arial Black", sans-serif',
+  'comic-sans': '"Comic Sans MS", cursive, sans-serif',
+  'book-antiqua': '"Book Antiqua", Palatino, serif',
+  'courier-new': '"Courier New", Courier, monospace',
+  consolas: 'Consolas, "Courier New", monospace',
 };
 
 const RADIUS_MAP = {

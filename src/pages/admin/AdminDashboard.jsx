@@ -193,7 +193,49 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card List */}
+        <div className="space-y-3 md:hidden">
+          {filteredOrders.slice(0, 5).map((order) => (
+            <div
+              key={order.orderId}
+              className="rounded-xl border border-[#E2E8F0] p-3.5 space-y-2 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-bold text-[#172B20]">{order.orderId}</p>
+                  <p className="font-semibold text-[#172B20] mt-0.5">{order.customerName}</p>
+                  <p className="text-[#64748B]">{order.institutionName}</p>
+                </div>
+                <OrderStatusBadge status={order.orderStatus} />
+              </div>
+              <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9]">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-[#172B20]">{order.cardCount} cards</span>
+                  <span className="font-bold text-[#14532D] text-sm">{order.amount}</span>
+                  <span
+                    className={`inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      order.paymentStatus === 'Paid'
+                        ? 'bg-[#DCFCE7] text-[#14532D]'
+                        : order.paymentStatus === 'Pending'
+                        ? 'bg-amber-50 text-amber-700'
+                        : 'bg-red-50 text-red-700'
+                    }`}
+                  >
+                    {order.paymentStatus}
+                  </span>
+                </div>
+                <Link
+                  to="/admin/orders"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] px-2.5 py-1 text-xs font-semibold text-[#15803D] hover:bg-[#F0FDF4]"
+                >
+                  View
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[760px] text-left border-collapse">
             <thead>
               <tr className="bg-[#DCFCE7]/70 text-[#14532D] text-xs font-bold uppercase tracking-wider">

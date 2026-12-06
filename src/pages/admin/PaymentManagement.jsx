@@ -91,7 +91,60 @@ export default function PaymentManagement() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white card-shadow">
+      {/* Mobile Card List */}
+      <div className="space-y-3 md:hidden">
+        {filtered.map((o) => (
+          <div
+            key={o.orderId}
+            className="rounded-2xl border border-[#E2E8F0] bg-white p-4 card-shadow space-y-2.5"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-sm font-bold text-[#172B20]">{o.orderId}</p>
+                <p className="text-xs text-[#64748B]">{o.paymentDate || o.orderDate}</p>
+              </div>
+              <span
+                className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  o.paymentStatus === 'Paid'
+                    ? 'bg-[#DCFCE7] text-[#14532D]'
+                    : o.paymentStatus === 'Pending'
+                    ? 'bg-amber-50 text-amber-700'
+                    : 'bg-red-50 text-red-700'
+                }`}
+              >
+                {o.paymentStatus}
+              </span>
+            </div>
+            <div className="text-xs space-y-1 text-[#475569]">
+              <p>
+                <span className="font-semibold text-[#172B20]">Customer:</span> {o.customerName}
+              </p>
+              <p>
+                <span className="font-semibold text-[#172B20]">Method:</span> {o.paymentMethod}
+              </p>
+              {o.transactionId && (
+                <p className="font-mono text-[11px] break-all">
+                  <span className="font-sans font-semibold text-[#172B20]">Txn:</span> {o.transactionId}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center justify-between pt-2 border-t border-[#F1F5F9]">
+              <span className="text-sm font-bold text-[#14532D]">{o.amount}</span>
+              <button
+                type="button"
+                onClick={() => setSelected(o)}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-semibold text-[#15803D] hover:bg-[#F0FDF4]"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                Inspect
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white card-shadow">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left border-collapse">
             <thead>

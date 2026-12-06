@@ -12,18 +12,17 @@ import { useAdmin } from '../context/AdminContext';
 export default function BannerCarousel() {
   const { cmsContent, banners } = useAdmin();
   const [current, setCurrent] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   const totalSlides = 1 + banners.length;
   const safeCurrent = current >= totalSlides ? 0 : current;
 
   useEffect(() => {
-    if (paused || totalSlides <= 1) return undefined;
+    if (totalSlides <= 1) return undefined;
     const timer = setInterval(() => {
       setCurrent((prev) => (prev + 1) % totalSlides);
     }, 3000);
     return () => clearInterval(timer);
-  }, [paused, totalSlides]);
+  }, [totalSlides]);
 
   const goPrev = () => {
     setCurrent((prev) => (prev - 1 + totalSlides) % totalSlides);
@@ -37,12 +36,10 @@ export default function BannerCarousel() {
     <section
       className="relative w-full overflow-hidden border-b border-[#E2E8F0] select-none"
       aria-label="SR CARDS Hero Banners"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
       {/* Full-Width Sliding Track */}
       <div
-        className="flex transition-transform duration-500 ease-out"
+        className="flex transition-transform duration-700 ease-in-out"
         style={{ transform: `translateX(-${safeCurrent * 100}%)` }}
       >
         {/* Slide 1: Design. Print. Deliver. Hero Banner */}
@@ -156,7 +153,7 @@ export default function BannerCarousel() {
             type="button"
             onClick={goPrev}
             aria-label="Previous banner"
-            className="absolute left-3 sm:left-5 bottom-2.5 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-30 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/95 text-[#14532D] border border-[#E2E8F0] shadow-lg hover:bg-[#F0FDF4] transition-colors"
+            className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-30 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/95 text-[#14532D] border border-[#E2E8F0] shadow-lg hover:bg-[#F0FDF4] transition-colors"
           >
             <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>
@@ -164,7 +161,7 @@ export default function BannerCarousel() {
             type="button"
             onClick={goNext}
             aria-label="Next banner"
-            className="absolute right-3 sm:right-5 bottom-2.5 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 z-30 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/95 text-[#14532D] border border-[#E2E8F0] shadow-lg hover:bg-[#F0FDF4] transition-colors"
+            className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-30 flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-white/95 text-[#14532D] border border-[#E2E8F0] shadow-lg hover:bg-[#F0FDF4] transition-colors"
           >
             <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
           </button>

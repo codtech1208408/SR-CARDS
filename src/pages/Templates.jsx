@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { usePageSEO } from '../utils/seo';
 import { useAdmin } from '../context/AdminContext';
 import PageHeader from '../components/PageHeader';
@@ -18,6 +18,17 @@ export default function Templates() {
   const { templates, templateStatus } = useAdmin();
   const [activeFilter, setActiveFilter] = useState('All');
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+
+  useEffect(() => {
+    if (selectedTemplate) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [selectedTemplate]);
 
   const enabledTemplates = templates.filter((tpl) => templateStatus[tpl.id] !== false);
   const filteredTemplates =

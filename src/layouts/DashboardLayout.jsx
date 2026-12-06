@@ -16,6 +16,7 @@ import {
   Sparkles,
   LayoutTemplate,
   Truck,
+  Home,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import WhatsAppButton from '../components/WhatsAppButton';
@@ -31,9 +32,10 @@ const sidebarItems = [
 ];
 
 const bottomNavItems = [
+  { label: 'Home', path: '/dashboard', icon: Home, end: true },
   { label: 'Saved Cards', path: '/dashboard/saved-cards', icon: CreditCard },
   { label: 'Generate ID', path: '/dashboard/generate', icon: Sparkles },
-  { label: 'Templates', path: '/templates', icon: LayoutTemplate },
+  { label: 'Templates', path: '/dashboard/templates', icon: LayoutTemplate },
   { label: 'Track Order', path: '/dashboard/orders', icon: Truck },
 ];
 
@@ -282,9 +284,9 @@ export default function DashboardLayout() {
 
       {/* Mobile Bottom Nav Bar */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white border-t border-[#E2E8F0] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
-        <div className="grid grid-cols-4 h-16">
-          {bottomNavItems.map(({ label, path, icon: Icon }) => {
-            const isActive = pathname === path || pathname.startsWith(path + '/');
+        <div className="grid grid-cols-5 h-16">
+          {bottomNavItems.map(({ label, path, icon: Icon, end }) => {
+            const isActive = end ? pathname === path : pathname === path || pathname.startsWith(path + '/');
             return (
               <Link
                 key={path}

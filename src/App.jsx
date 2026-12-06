@@ -134,6 +134,7 @@ export default function App() {
               <Route path="profile" element={<MyProfile />} />
               <Route path="saved-cards" element={<SavedCards />} />
               <Route path="generate" element={<GenerateIDCards />} />
+              <Route path="templates" element={<Templates />} />
               <Route path="orders" element={<MyOrders />} />
               <Route path="addresses" element={<DeliveryAddresses />} />
               <Route path="settings" element={<AccountSettings />} />

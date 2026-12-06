@@ -962,6 +962,13 @@ export default function GenerateIDCards() {
                         <option value="raleway">Raleway</option>
                         <option value="dm-sans">DM Sans</option>
                         <option value="work-sans">Work Sans</option>
+                        <option value="calibri">Calibri</option>
+                        <option value="arial">Arial</option>
+                        <option value="segoe-ui">Segoe UI</option>
+                        <option value="tahoma">Tahoma</option>
+                        <option value="verdana">Verdana</option>
+                        <option value="trebuchet">Trebuchet MS</option>
+                        <option value="century-gothic">Century Gothic</option>
                       </optgroup>
                       <optgroup label="Display & Bold Headings">
                         <option value="oswald">Oswald</option>
@@ -970,6 +977,8 @@ export default function GenerateIDCards() {
                         <option value="archivo-black">Archivo Black</option>
                         <option value="righteous">Righteous</option>
                         <option value="cinzel">Cinzel</option>
+                        <option value="arial-black">Arial Black</option>
+                        <option value="impact">Impact</option>
                       </optgroup>
                       <optgroup label="Serif (Classic & Formal)">
                         <option value="serif">Georgia Classic</option>
@@ -979,6 +988,10 @@ export default function GenerateIDCards() {
                         <option value="pt-serif">PT Serif</option>
                         <option value="libre-baskerville">Libre Baskerville</option>
                         <option value="cormorant">Cormorant Garamond</option>
+                        <option value="times-new-roman">Times New Roman</option>
+                        <option value="cambria">Cambria</option>
+                        <option value="garamond">Garamond</option>
+                        <option value="book-antiqua">Book Antiqua</option>
                       </optgroup>
                       <optgroup label="Handwriting & Script">
                         <option value="dancing-script">Dancing Script</option>
@@ -986,11 +999,14 @@ export default function GenerateIDCards() {
                         <option value="great-vibes">Great Vibes</option>
                         <option value="caveat">Caveat</option>
                         <option value="sacramento">Sacramento</option>
+                        <option value="comic-sans">Comic Sans MS</option>
                       </optgroup>
                       <optgroup label="Monospace & Technical">
                         <option value="roboto-mono">Roboto Mono</option>
                         <option value="jetbrains-mono">JetBrains Mono</option>
                         <option value="space-mono">Space Mono</option>
+                        <option value="courier-new">Courier New</option>
+                        <option value="consolas">Consolas</option>
                       </optgroup>
                     </select>
                     <input
