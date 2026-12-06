@@ -235,13 +235,15 @@ export default function CardCanvasRenderer({
                 onPointerDown={(e) => handlePointerDown(e, 'logo')}
                 className={`${
                   isVertical ? 'mx-auto mb-1.5' : 'shrink-0'
-                } h-8 w-8 rounded-lg bg-white/20 flex items-center justify-center overflow-hidden`}
+                } h-9 w-9 rounded-lg ${
+                  logoPreview ? 'bg-transparent ring-1 ring-white/40' : 'bg-white/20'
+                } flex items-center justify-center overflow-hidden`}
               >
                 {logoPreview ? (
                   <img
                     src={logoPreview}
                     alt="Logo"
-                    className="h-full w-full object-contain bg-white"
+                    className="h-full w-full object-cover"
                   />
                 ) : (
                   <GraduationCap className="h-4 w-4 text-white" />
@@ -375,9 +377,9 @@ export default function CardCanvasRenderer({
               className="relative z-10 px-3 py-1.5 flex items-center justify-between gap-2"
             >
               {design.codeType === 'qr' ? (
-                <QRMatrixSVG value={codeValue} size={44} />
+                <QRMatrixSVG value={codeValue} size={40} />
               ) : design.codeType === 'barcode' ? (
-                <BarcodeSVG value={personData?.rollNo || 'SR2026'} height={28} />
+                <BarcodeSVG value={personData?.rollNo || 'SR2026'} height={22} className="max-w-[140px]" />
               ) : (
                 <span className="text-[8.5px] font-bold" style={{ color: primary }}>
                   {design.footerBadge || 'IDENTITY CARD'}

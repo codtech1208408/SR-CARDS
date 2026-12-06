@@ -164,7 +164,7 @@ function renderSingleCardHtml(order, card, orientation) {
           <div class="id-meta-list">${metaRows}</div>
         </div>
         <div class="id-ftr">
-          <span>${escapeHtml(order.orderId || 'IDENTITY CARD')}</span>
+          <span>${card.codeMarkup || escapeHtml(order.orderId || 'IDENTITY CARD')}</span>
           <span>${signatureMarkup}</span>
         </div>
       </div>`;
@@ -187,7 +187,7 @@ function renderSingleCardHtml(order, card, orientation) {
         </div>
       </div>
       <div class="id-ftr">
-        <span>${escapeHtml(order.orderId || 'IDENTITY CARD')}</span>
+        <span>${card.codeMarkup || escapeHtml(order.orderId || 'IDENTITY CARD')}</span>
         <span>${escapeHtml(order.templateName || 'IDENTITY CARD')}</span>
       </div>
     </div>`;

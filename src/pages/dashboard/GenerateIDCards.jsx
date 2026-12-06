@@ -37,6 +37,7 @@ import {
 import CardCanvasRenderer from '../../components/generator/CardCanvasRenderer';
 import BatchPeopleManager from '../../components/generator/BatchPeopleManager';
 import OrderCheckoutPanel from '../../components/generator/OrderCheckoutPanel';
+import { createBarcodeSvgMarkup, createQrDataUrl } from '../../components/generator/BarcodeQR';
 
 const BASE_FIELDS = [
   { key: 'name', num: 1, label: 'Name', placeholder: 'Enter full name' },
@@ -161,6 +162,7 @@ export default function GenerateIDCards() {
   const { institution, addSavedCard, masterDesigns, saveMasterDesign } = useAuth();
   const { templates, templateStatus } = useAdmin();
   const previewSectionRef = useRef(null);
+  const fieldsListRef = useRef(null);
 
   const enabledTemplates = templates.filter((t) => templateStatus[t.id] !== false);
   const incomingCard = location.state?.card || null;
@@ -298,7 +300,10 @@ export default function GenerateIDCards() {
 
   const handleAddCustomField = () => {
     const label = newCustomLabel.trim();
-    if (!label) return;
+    if (!label) {
+      setNotice('Please type a field name (e.g. House, Bus Route) before clicking Add.');
+      return;
+    }
     const key = `custom_${Date.now()}`;
     const num = BASE_FIELDS.length + customFields.length + 1;
     setCustomFields((prev) => [
@@ -308,6 +313,21 @@ export default function GenerateIDCards() {
     setSelectedFields((prev) => ({ ...prev, [key]: true }));
     setFieldValues((prev) => ({ ...prev, [key]: '' }));
     setNewCustomLabel('');
+    setNotice(`Added custom field "${label}".`);
+    setTimeout(() => {
+      if (fieldsListRef.current) {
+        fieldsListRef.current.scrollTop = fieldsListRef.current.scrollHeight;
+      }
+    }, 50);
+  };
+
+  const handleRemoveCustomField = (key) => {
+    setCustomFields((prev) => prev.filter((f) => f.key !== key));
+    setSelectedFields((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
   };
 
   const handleSaveMasterDesign = () => {
@@ -376,8 +396,23 @@ export default function GenerateIDCards() {
 
   const visibleFields = allFields.filter((f) => selectedFields[f.key]);
 
-  const handlePrintExactCard = () => {
+  const handlePrintExactCard = async () => {
     const spec = ID_CARD_PRINT_SPECS[orientation] || ID_CARD_PRINT_SPECS.Horizontal;
+    const rollVal = fieldValues.rollNo.trim() || 'SR2026001';
+    const qrPayload = `${rollVal} | ${fieldValues.name.trim() || 'Student'} | ${
+      institutionName.trim() || institution?.name || 'SR Institution'
+    }`;
+
+    let codeMarkup = '';
+    if (design.codeType === 'qr') {
+      const qrUrl = await createQrDataUrl(qrPayload, 120);
+      if (qrUrl) {
+        codeMarkup = `<img src="${qrUrl}" alt="QR Code" style="width:7.5mm;height:7.5mm;object-fit:contain;display:block;border-radius:1mm;" />`;
+      }
+    } else if (design.codeType === 'barcode') {
+      codeMarkup = createBarcodeSvgMarkup(rollVal);
+    }
+
     const htmlDoc = buildExactPrintCardsHtml({
       title: `ID Card — ${fieldValues.name.trim() || 'Generated Card'}`,
       order: {
@@ -397,6 +432,7 @@ export default function GenerateIDCards() {
           photoUrl: photoPreview,
           signatureUrl: signaturePreview,
           tagline: includeTagline ? tagline.trim() : '',
+          codeMarkup,
           hdrStyle: `background: linear-gradient(135deg, ${design.primaryColor}, ${design.secondaryColor});`,
           extraFields: visibleFields
             .filter((f) => f.key !== 'name')
@@ -507,9 +543,13 @@ export default function GenerateIDCards() {
               </h2>
             </div>
 
-            <div className="p-3.5 space-y-2 max-h-[620px] overflow-y-auto">
+            <div
+              ref={fieldsListRef}
+              className="p-3.5 space-y-2 max-h-[540px] overflow-y-auto overflow-x-hidden"
+            >
               {allFields.map((field) => {
                 const checked = selectedFields[field.key];
+                const isCustom = field.key.startsWith('custom_');
                 return (
                   <div
                     key={field.key}
@@ -520,23 +560,35 @@ export default function GenerateIDCards() {
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs sm:text-sm font-bold text-[#14532D]">
+                      <span className="text-xs sm:text-sm font-bold text-[#14532D] truncate">
                         {field.num}. {field.label}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setSelectedFields((prev) => ({ ...prev, [field.key]: !prev[field.key] }))
-                        }
-                        aria-label={`Toggle ${field.label}`}
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                          checked
-                            ? 'border-[#15803D] bg-[#15803D] text-white'
-                            : 'border-[#CBD5E1] bg-white text-transparent'
-                        }`}
-                      >
-                        <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                      </button>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {isCustom && (
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveCustomField(field.key)}
+                            aria-label={`Remove ${field.label}`}
+                            className="rounded p-1 text-red-500 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSelectedFields((prev) => ({ ...prev, [field.key]: !prev[field.key] }))
+                          }
+                          aria-label={`Toggle ${field.label}`}
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                            checked
+                              ? 'border-[#15803D] bg-[#15803D] text-white'
+                              : 'border-[#CBD5E1] bg-white text-transparent'
+                          }`}
+                        >
+                          <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                        </button>
+                      </div>
                     </div>
 
                     {checked && (
@@ -548,32 +600,38 @@ export default function GenerateIDCards() {
                             setFieldValues((prev) => ({ ...prev, [field.key]: e.target.value }))
                           }
                           placeholder={field.placeholder}
-                          className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#172B20] focus:border-[#15803D] focus:outline-none"
+                          className="w-full min-w-0 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#172B20] focus:border-[#15803D] focus:outline-none"
                         />
                       </div>
                     )}
                   </div>
                 );
               })}
+            </div>
 
-              {/* Add Custom Field */}
-              <div className="pt-2 border-t border-[#E2E8F0] flex gap-2">
-                <input
-                  type="text"
-                  value={newCustomLabel}
-                  onChange={(e) => setNewCustomLabel(e.target.value)}
-                  placeholder="Add custom field (e.g. House)"
-                  className="flex-1 rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs focus:border-[#15803D] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={handleAddCustomField}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#15803D] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#14532D]"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Add
-                </button>
-              </div>
+            {/* Pinned Add Custom Field Footer (never overflows horizontally) */}
+            <div className="p-3 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center gap-2">
+              <input
+                type="text"
+                value={newCustomLabel}
+                onChange={(e) => setNewCustomLabel(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddCustomField();
+                  }
+                }}
+                placeholder="Custom field (e.g. House)"
+                className="flex-1 min-w-0 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs focus:border-[#15803D] focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={handleAddCustomField}
+                className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#15803D] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#14532D] transition-colors"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add
+              </button>
             </div>
           </div>
 
