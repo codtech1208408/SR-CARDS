@@ -8,9 +8,22 @@ import {
   Save,
   Printer,
   X,
-  GraduationCap,
   CheckCircle2,
   Trash2,
+  Undo2,
+  Redo2,
+  Grid,
+  Scan,
+  ZoomIn,
+  ZoomOut,
+  Plus,
+  Lock,
+  Unlock,
+  RotateCcw,
+  AlertTriangle,
+  Layers,
+  Users,
+  ShoppingCart,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useAdmin } from '../../context/AdminContext';
@@ -21,8 +34,11 @@ import {
   openRawHtmlWindow,
   downloadRawHtmlFile,
 } from '../../utils/exportUtils';
+import CardCanvasRenderer from '../../components/generator/CardCanvasRenderer';
+import BatchPeopleManager from '../../components/generator/BatchPeopleManager';
+import OrderCheckoutPanel from '../../components/generator/OrderCheckoutPanel';
 
-const FIELD_DEFINITIONS = [
+const BASE_FIELDS = [
   { key: 'name', num: 1, label: 'Name', placeholder: 'Enter full name' },
   { key: 'father', num: 2, label: 'Father', placeholder: "Enter father's name" },
   { key: 'className', num: 3, label: 'Class', placeholder: 'e.g. Class X' },
@@ -34,20 +50,66 @@ const FIELD_DEFINITIONS = [
   { key: 'resiAddress', num: 9, label: 'Resi. Address', placeholder: 'Enter residential address' },
 ];
 
-function UploadBox({ label, preview, onUpload, onClear }) {
+const DEFAULT_DESIGN = {
+  primaryColor: '#14532D',
+  secondaryColor: '#15803D',
+  cardBgColor: '#FFFFFF',
+  textColor: '#172B20',
+  bgMode: 'gradient',
+  bgImage: '',
+  bgOpacity: 0.15,
+  showPattern: false,
+  cornerStyle: 'rounded',
+  borderWidth: 1,
+  borderColor: '#CBD5E1',
+  fontFamily: 'sans',
+  fontSize: 11,
+  lineHeight: 1.35,
+  letterSpacing: 0,
+  bold: true,
+  italic: false,
+  underline: false,
+  align: 'left',
+  photoShape: 'rounded',
+  photoFit: 'cover',
+  codeType: 'barcode',
+  footerBadge: 'IDENTITY CARD',
+  customText: '',
+  offsets: {},
+  locked: {},
+  backOptions: {
+    showOrgAddress: true,
+    showEmergency: true,
+    emergencyContact: '',
+    showReturn: true,
+    returnText: 'If found, please return this card to the issuing institution office.',
+    showTerms: false,
+    termsText: 'Non-transferable. Must be worn on campus at all times.',
+    showQr: true,
+    showSignature: true,
+  },
+};
+
+function UploadBox({ label, preview, lowResWarn, onUpload, onClear }) {
   return (
     <div className="flex flex-col items-center">
       <span className="inline-block rounded-t-xl bg-[#15803D] px-3.5 py-1 text-[11px] font-bold text-white shadow-sm">
         {label}
       </span>
-      <div className="relative w-full rounded-2xl border-2 border-[#15803D]/50 bg-[#F0FDF4] p-3 text-center transition-colors hover:border-[#15803D] hover:bg-[#DCFCE7]/50">
+      <div className="relative w-full rounded-2xl border-2 border-[#15803D]/50 bg-[#F0FDF4] p-2.5 text-center transition-colors hover:border-[#15803D]">
         {preview ? (
-          <div className="flex flex-col items-center gap-1.5">
+          <div className="flex flex-col items-center gap-1">
             <img
               src={preview}
               alt={label}
-              className="h-12 max-w-full rounded-lg object-contain bg-white p-0.5 border border-[#DCFCE7]"
+              className="h-11 max-w-full rounded-lg object-contain bg-white p-0.5 border border-[#DCFCE7]"
             />
+            {lowResWarn && (
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700">
+                <AlertTriangle className="h-3 w-3" />
+                Low res
+              </span>
+            )}
             <div className="flex items-center gap-2">
               <label className="cursor-pointer text-[11px] font-semibold text-[#15803D] hover:underline">
                 Change
@@ -89,49 +151,54 @@ function UploadBox({ label, preview, onUpload, onClear }) {
 export default function GenerateIDCards() {
   usePageSEO({
     title: 'Generate ID Cards | SR CARDS Dashboard',
-    description: 'Create, customise and preview your ID card design with live institution and student fields.',
+    description:
+      'Visual ID card design editor, batch CSV/photo import, front/back preview, and combined order placement.',
     path: '/dashboard/generate',
   });
 
   const location = useLocation();
   const navigate = useNavigate();
-  const { institution, addSavedCard } = useAuth();
-  const { templates } = useAdmin();
+  const { institution, addSavedCard, masterDesigns, saveMasterDesign } = useAuth();
+  const { templates, templateStatus } = useAdmin();
   const previewSectionRef = useRef(null);
 
-  const enabledTemplates = templates.filter((t) => t.status !== 'Disabled');
+  const enabledTemplates = templates.filter((t) => templateStatus[t.id] !== false);
   const incomingCard = location.state?.card || null;
 
   const initialTemplate =
     enabledTemplates.find((t) => t.id === incomingCard?.templateId) ||
     enabledTemplates[0] || {
       id: 'tpl-01',
-      name: 'Classic Student',
+      name: 'Teal Curve Staff',
       orientation: 'Horizontal',
       category: 'School',
-      headerBg: 'bg-gradient-to-r from-[#14532D] to-[#15803D]',
-      badgeBg: 'bg-[#DCFCE7] text-[#14532D]',
     };
 
+  const [activeTab, setActiveTab] = useState('editor'); // 'editor' | 'batch' | 'order'
   const [selectedTemplate, setSelectedTemplate] = useState(initialTemplate);
   const [orientation, setOrientation] = useState(
     incomingCard?.orientation || initialTemplate.orientation || 'Horizontal'
   );
 
-  // Left SELECT checklist state
-  const [selectedFields, setSelectedFields] = useState({
-    name: true,
-    father: true,
-    className: true,
-    section: true,
-    phone: true,
-    academicYear: true,
-    rollNo: true,
-    bloodGroup: true,
-    resiAddress: true,
-  });
+  // Fields & Custom Fields
+  const [customFields, setCustomFields] = useState([]);
+  const [newCustomLabel, setNewCustomLabel] = useState('');
+  const allFields = [...BASE_FIELDS, ...customFields];
 
-  // Left field values
+  const [selectedFields, setSelectedFields] = useState(
+    incomingCard?.generatorMeta?.selectedFields || {
+      name: true,
+      father: true,
+      className: true,
+      section: true,
+      phone: true,
+      academicYear: true,
+      rollNo: true,
+      bloodGroup: true,
+      resiAddress: true,
+    }
+  );
+
   const [fieldValues, setFieldValues] = useState({
     name: incomingCard?.sampleData?.personName || '',
     father: incomingCard?.generatorMeta?.father || '',
@@ -144,10 +211,8 @@ export default function GenerateIDCards() {
     resiAddress: incomingCard?.generatorMeta?.resiAddress || '',
   });
 
-  // Middle institution inputs & uploads
-  const [institutionName, setInstitutionName] = useState(
-    incomingCard?.sampleData?.org || ''
-  );
+  // Institution & Uploads
+  const [institutionName, setInstitutionName] = useState(incomingCard?.sampleData?.org || '');
   const [tagline, setTagline] = useState(incomingCard?.generatorMeta?.tagline || '');
   const [includeTagline, setIncludeTagline] = useState(
     incomingCard?.generatorMeta?.includeTagline ?? true
@@ -161,40 +226,104 @@ export default function GenerateIDCards() {
     incomingCard?.generatorMeta?.signaturePreview || ''
   );
   const [photoPreview, setPhotoPreview] = useState(incomingCard?.generatorMeta?.photoPreview || '');
+  const [lowResFlags, setLowResFlags] = useState({ logo: false, signature: false, photo: false });
 
-  const [previewGenerated, setPreviewGenerated] = useState(false);
+  // Visual Editor State + Undo/Redo History
+  const [design, setDesign] = useState(DEFAULT_DESIGN);
+  const [history, setHistory] = useState([DEFAULT_DESIGN]);
+  const [historyIdx, setHistoryIdx] = useState(0);
+  const [editorSubPanel, setEditorSubPanel] = useState('colours'); // 'colours' | 'typography' | 'shapes' | 'back'
+  const [previewSide, setPreviewSide] = useState('front'); // 'front' | 'back' | 'both'
+  const [zoom, setZoom] = useState(1);
+  const [showGuides, setShowGuides] = useState(false);
+  const [snapToGrid, setSnapToGrid] = useState(false);
+  const [selectedElement, setSelectedElement] = useState(null);
+
+  // Batch & People State
+  const [batchName, setBatchName] = useState('Main Batch 2026-27');
+  const [batchPeople, setBatchPeople] = useState([]);
+
   const [designModalOpen, setDesignModalOpen] = useState(false);
+  const [masterNameInput, setMasterNameInput] = useState('');
   const [notice, setNotice] = useState('');
 
-  const handleFileUpload = (file, setter) => {
+  const updateDesign = (updater) => {
+    setDesign((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
+      const sliced = history.slice(0, historyIdx + 1);
+      setHistory([...sliced, next]);
+      setHistoryIdx(sliced.length);
+      return next;
+    });
+  };
+
+  const handleUndo = () => {
+    if (historyIdx > 0) {
+      const nextIdx = historyIdx - 1;
+      setHistoryIdx(nextIdx);
+      setDesign(history[nextIdx]);
+    }
+  };
+
+  const handleRedo = () => {
+    if (historyIdx < history.length - 1) {
+      const nextIdx = historyIdx + 1;
+      setHistoryIdx(nextIdx);
+      setDesign(history[nextIdx]);
+    }
+  };
+
+  const handleResetDesign = () => {
+    updateDesign(DEFAULT_DESIGN);
+    setNotice('Reset design to default preset.');
+  };
+
+  const handleFileUpload = (file, setter, flagKey) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') setter(reader.result);
+      if (typeof reader.result !== 'string') return;
+      setter(reader.result);
+      const img = new Image();
+      img.onload = () => {
+        const isLow = img.naturalWidth < 250 || img.naturalHeight < 250;
+        if (flagKey) {
+          setLowResFlags((prev) => ({ ...prev, [flagKey]: isLow }));
+        }
+      };
+      img.src = reader.result;
     };
     reader.readAsDataURL(file);
   };
 
-  const toggleField = (key) => {
-    setSelectedFields((prev) => ({ ...prev, [key]: !prev[key] }));
+  const handleAddCustomField = () => {
+    const label = newCustomLabel.trim();
+    if (!label) return;
+    const key = `custom_${Date.now()}`;
+    const num = BASE_FIELDS.length + customFields.length + 1;
+    setCustomFields((prev) => [
+      ...prev,
+      { key, num, label, placeholder: `Enter ${label}` },
+    ]);
+    setSelectedFields((prev) => ({ ...prev, [key]: true }));
+    setFieldValues((prev) => ({ ...prev, [key]: '' }));
+    setNewCustomLabel('');
   };
 
-  const handleFieldChange = (key, value) => {
-    setFieldValues((prev) => ({ ...prev, [key]: value }));
-  };
-
-  const handleFillFromProfile = () => {
-    if (institution?.name) setInstitutionName(institution.name);
-    if (institution?.address) setInstitutionAddress(institution.address);
-    setNotice('Institution name and address filled from your Institution Details.');
-  };
-
-  const handleGeneratePreview = () => {
-    setPreviewGenerated(true);
-    setNotice('Live ID card preview generated! Review it in the Preview panel.');
-    if (window.innerWidth < 1024 && previewSectionRef.current) {
-      previewSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  const handleSaveMasterDesign = () => {
+    const name = masterNameInput.trim() || `${selectedTemplate.name} Master`;
+    saveMasterDesign({
+      name,
+      orientation,
+      templateId: selectedTemplate.id,
+      design,
+      institutionName,
+      tagline,
+      includeTagline,
+      institutionAddress,
+    });
+    setMasterNameInput('');
+    setNotice(`Master design "${name}" saved for reuse across batches.`);
   };
 
   const handleSaveCard = () => {
@@ -232,11 +361,7 @@ export default function GenerateIDCards() {
         initials: initials || 'ID',
       },
       generatorMeta: {
-        father: fieldValues.father,
-        section: fieldValues.section,
-        phone: fieldValues.phone,
-        academicYear: fieldValues.academicYear,
-        resiAddress: fieldValues.resiAddress,
+        ...fieldValues,
         tagline,
         includeTagline,
         institutionAddress,
@@ -246,9 +371,10 @@ export default function GenerateIDCards() {
         selectedFields,
       },
     });
-
     setNotice('ID Card saved to Saved ID Cards!');
   };
+
+  const visibleFields = allFields.filter((f) => selectedFields[f.key]);
 
   const handlePrintExactCard = () => {
     const spec = ID_CARD_PRINT_SPECS[orientation] || ID_CARD_PRINT_SPECS.Horizontal;
@@ -271,6 +397,7 @@ export default function GenerateIDCards() {
           photoUrl: photoPreview,
           signatureUrl: signaturePreview,
           tagline: includeTagline ? tagline.trim() : '',
+          hdrStyle: `background: linear-gradient(135deg, ${design.primaryColor}, ${design.secondaryColor});`,
           extraFields: visibleFields
             .filter((f) => f.key !== 'name')
             .map((f) => ({
@@ -290,43 +417,76 @@ export default function GenerateIDCards() {
     setNotice(`Opened print view (${orientation}: ${spec.widthCm}cm × ${spec.heightCm}cm).`);
   };
 
-  const visibleFields = FIELD_DEFINITIONS.filter((f) => selectedFields[f.key]);
-  const displayOrg = institutionName.trim() || 'Enter Institution Name';
-  const displayName = fieldValues.name.trim() || 'Student / Member Name';
-  const displayInitials =
-    displayName
-      .split(' ')
-      .filter(Boolean)
-      .map((w) => w[0])
-      .slice(0, 2)
-      .join('')
-      .toUpperCase() || 'ID';
-
-  const headerBgClass =
-    selectedTemplate.headerBg || 'bg-gradient-to-r from-[#14532D] to-[#15803D]';
+  const handleSaveBatchToSaved = () => {
+    batchPeople.forEach((p) => {
+      const personName = p.name?.trim() || 'Batch Member';
+      addSavedCard({
+        templateId: selectedTemplate.id,
+        templateName: selectedTemplate.name,
+        orientation,
+        category: selectedTemplate.category || 'School',
+        headerBg: selectedTemplate.headerBg || 'bg-gradient-to-r from-[#14532D] to-[#15803D]',
+        badgeBg: selectedTemplate.badgeBg || 'bg-[#DCFCE7] text-[#14532D]',
+        sampleData: {
+          org: institutionName.trim() || institution?.name || 'SR Institution',
+          personName,
+          idLabel: 'Roll No.',
+          idNumber: p.rollNo?.trim() || 'ID-BATCH',
+          field1Label: 'Class',
+          field1Value: [p.className, p.section].filter(Boolean).join(' - ') || 'General',
+          field2Label: 'Blood Group',
+          field2Value: p.bloodGroup || 'O+',
+          footerText: batchName,
+          initials: personName.slice(0, 2).toUpperCase(),
+        },
+      });
+    });
+    setNotice(`Saved ${batchPeople.length} batch cards to Saved ID Cards!`);
+  };
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Top Header & Workflow Tabs */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-[#172B20]">
-            Generate ID Cards
+            ID Card Studio &amp; Bulk Generator
           </h1>
           <p className="text-sm text-[#64748B] mt-1">
-            Select fields, enter institution &amp; cardholder details, upload assets, and preview live.
+            Customise your master design, add individuals or CSV batches, and place one combined
+            order.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleFillFromProfile}
-          className="self-start rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] px-3.5 py-2 text-xs font-semibold text-[#14532D] hover:bg-[#DCFCE7] transition-colors"
-        >
-          Fill Institution From Profile
-        </button>
+
+        <div className="inline-flex flex-wrap rounded-2xl bg-white p-1 border border-[#E2E8F0] shadow-sm">
+          {[
+            { id: 'editor', label: '1. Design Editor', icon: Layers },
+            { id: 'batch', label: `2. Batch & People (${batchPeople.length})`, icon: Users },
+            { id: 'order', label: '3. Review & Order', icon: ShoppingCart },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
+                  active
+                    ? 'bg-[#15803D] text-white shadow-sm'
+                    : 'text-[#172B20] hover:bg-[#F0FDF4]'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {notice && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] px-4 py-3 text-xs sm:text-sm text-[#14532D]">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-[#DCFCE7] bg-[#F0FDF4] px-4 py-2.5 text-xs sm:text-sm text-[#14532D]">
           <span className="flex items-center gap-2 font-medium">
             <CheckCircle2 className="h-4 w-4 text-[#15803D] shrink-0" />
             {notice}
@@ -337,390 +497,634 @@ export default function GenerateIDCards() {
         </div>
       )}
 
-      {/* 3-Column Generator Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Column 1: SELECT Checklist + Field Inputs */}
-        <div className="lg:col-span-4 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden card-shadow">
-          <div className="bg-[#14532D] px-4 py-3 text-center">
-            <h2 className="text-sm font-extrabold tracking-wider text-white uppercase">SELECT</h2>
-          </div>
+      {activeTab === 'editor' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Column 1: SELECT Checklist + Custom Fields */}
+          <div className="lg:col-span-3 rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden card-shadow">
+            <div className="bg-[#14532D] px-4 py-3 text-center">
+              <h2 className="text-sm font-extrabold tracking-wider text-white uppercase">
+                SELECT FIELDS
+              </h2>
+            </div>
 
-          <div className="p-3.5 space-y-2.5">
-            {FIELD_DEFINITIONS.map((field) => {
-              const checked = selectedFields[field.key];
-              return (
-                <div
-                  key={field.key}
-                  className={`rounded-xl border p-2.5 transition-colors ${
-                    checked
-                      ? 'border-[#DCFCE7] bg-[#F0FDF4]/80'
-                      : 'border-[#E2E8F0] bg-[#F8FAFC] opacity-70'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs sm:text-sm font-bold text-[#14532D]">
-                      {field.num}. {field.label}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => toggleField(field.key)}
-                      aria-label={`Toggle ${field.label}`}
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                        checked
-                          ? 'border-[#15803D] bg-[#15803D] text-white'
-                          : 'border-[#CBD5E1] bg-white text-transparent'
-                      }`}
-                    >
-                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                    </button>
-                  </div>
+            <div className="p-3.5 space-y-2 max-h-[620px] overflow-y-auto">
+              {allFields.map((field) => {
+                const checked = selectedFields[field.key];
+                return (
+                  <div
+                    key={field.key}
+                    className={`rounded-xl border p-2.5 transition-colors ${
+                      checked
+                        ? 'border-[#DCFCE7] bg-[#F0FDF4]/80'
+                        : 'border-[#E2E8F0] bg-[#F8FAFC] opacity-70'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs sm:text-sm font-bold text-[#14532D]">
+                        {field.num}. {field.label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedFields((prev) => ({ ...prev, [field.key]: !prev[field.key] }))
+                        }
+                        aria-label={`Toggle ${field.label}`}
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                          checked
+                            ? 'border-[#15803D] bg-[#15803D] text-white'
+                            : 'border-[#CBD5E1] bg-white text-transparent'
+                        }`}
+                      >
+                        <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                      </button>
+                    </div>
 
-                  {checked && (
-                    <div className="mt-2">
-                      {field.key === 'resiAddress' ? (
-                        <textarea
-                          rows={2}
-                          value={fieldValues[field.key]}
-                          onChange={(e) => handleFieldChange(field.key, e.target.value)}
-                          placeholder={field.placeholder}
-                          className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#172B20] focus:border-[#15803D] focus:outline-none"
-                        />
-                      ) : (
+                    {checked && (
+                      <div className="mt-2">
                         <input
                           type="text"
-                          value={fieldValues[field.key]}
-                          onChange={(e) => handleFieldChange(field.key, e.target.value)}
+                          value={fieldValues[field.key] || ''}
+                          onChange={(e) =>
+                            setFieldValues((prev) => ({ ...prev, [field.key]: e.target.value }))
+                          }
                           placeholder={field.placeholder}
                           className="w-full rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#172B20] focus:border-[#15803D] focus:outline-none"
                         />
-                      )}
-                    </div>
-                  )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
+              {/* Add Custom Field */}
+              <div className="pt-2 border-t border-[#E2E8F0] flex gap-2">
+                <input
+                  type="text"
+                  value={newCustomLabel}
+                  onChange={(e) => setNewCustomLabel(e.target.value)}
+                  placeholder="Add custom field (e.g. House)"
+                  className="flex-1 rounded-lg border border-[#CBD5E1] px-2.5 py-1.5 text-xs focus:border-[#15803D] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddCustomField}
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#15803D] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#14532D]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Add
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Column 2: Institution Details, Uploads & Visual Design Controls */}
+          <div className="lg:col-span-4 space-y-4">
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 space-y-3 card-shadow">
+              <div className="rounded-tl-2xl rounded-br-2xl rounded-tr-md rounded-bl-md bg-gradient-to-r from-[#14532D] to-[#15803D] p-3.5">
+                <input
+                  type="text"
+                  value={institutionName}
+                  onChange={(e) => setInstitutionName(e.target.value)}
+                  placeholder="Enter Institution Name"
+                  className="w-full rounded-xl bg-white/15 border border-white/25 px-3 py-2 text-center text-sm font-bold text-white placeholder:text-white/75 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <div className="flex-1 rounded-xl bg-[#14532D] px-3 py-2">
+                  <input
+                    type="text"
+                    value={tagline}
+                    onChange={(e) => setTagline(e.target.value)}
+                    disabled={!includeTagline}
+                    placeholder="Tagline if any..."
+                    className="w-full bg-transparent text-center text-xs font-semibold text-white placeholder:text-white/75 focus:outline-none disabled:opacity-50"
+                  />
                 </div>
-              );
-            })}
-          </div>
-        </div>
+                <button
+                  type="button"
+                  onClick={() => setIncludeTagline(!includeTagline)}
+                  aria-label="Toggle Tagline"
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                    includeTagline
+                      ? 'border-[#15803D] bg-[#DCFCE7] text-[#14532D]'
+                      : 'border-[#CBD5E1] bg-[#F8FAFC] text-transparent'
+                  }`}
+                >
+                  <Check className="h-4 w-4" strokeWidth={3} />
+                </button>
+              </div>
 
-        {/* Column 2: Institution Header, Tagline, Address, Uploads & Action Buttons */}
-        <div className="lg:col-span-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 space-y-4 card-shadow">
-          {/* Curved Institution Name Banner Input */}
-          <div className="rounded-tl-2xl rounded-br-2xl rounded-tr-md rounded-bl-md bg-gradient-to-r from-[#14532D] to-[#15803D] p-4 shadow-sm">
-            <label
-              htmlFor="gen-inst-name"
-              className="block text-[10px] font-bold uppercase tracking-wider text-[#DCFCE7] mb-1"
-            >
-              Institution Name
-            </label>
-            <input
-              id="gen-inst-name"
-              type="text"
-              value={institutionName}
-              onChange={(e) => setInstitutionName(e.target.value)}
-              placeholder="Enter Institution Name"
-              className="w-full rounded-xl bg-white/15 border border-white/25 px-3 py-2 text-center text-sm sm:text-base font-bold text-white placeholder:text-white/75 focus:bg-white/20 focus:outline-none"
-            />
-          </div>
+              <div className="rounded-xl bg-[#15803D] px-3 py-2">
+                <input
+                  type="text"
+                  value={institutionAddress}
+                  onChange={(e) => setInstitutionAddress(e.target.value)}
+                  placeholder="Institution Address"
+                  className="w-full bg-transparent text-center text-xs font-semibold text-white placeholder:text-white/80 focus:outline-none"
+                />
+              </div>
 
-          {/* Tagline + Checkbox */}
-          <div className="flex items-center gap-2">
-            <div className="flex-1 rounded-xl bg-[#14532D] px-3 py-2">
-              <input
-                type="text"
-                value={tagline}
-                onChange={(e) => setTagline(e.target.value)}
-                disabled={!includeTagline}
-                placeholder="Tagline if any..."
-                className="w-full bg-transparent text-center text-xs sm:text-sm font-semibold text-white placeholder:text-white/75 focus:outline-none disabled:opacity-50"
-              />
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <UploadBox
+                  label="Upload Logo"
+                  preview={logoPreview}
+                  lowResWarn={lowResFlags.logo}
+                  onUpload={(f) => handleFileUpload(f, setLogoPreview, 'logo')}
+                  onClear={() => setLogoPreview('')}
+                />
+                <UploadBox
+                  label="Upload Signature"
+                  preview={signaturePreview}
+                  lowResWarn={lowResFlags.signature}
+                  onUpload={(f) => handleFileUpload(f, setSignaturePreview, 'signature')}
+                  onClear={() => setSignaturePreview('')}
+                />
+              </div>
+              <div className="max-w-[220px] mx-auto">
+                <UploadBox
+                  label="Upload Photo"
+                  preview={photoPreview}
+                  lowResWarn={lowResFlags.photo}
+                  onUpload={(f) => handleFileUpload(f, setPhotoPreview, 'photo')}
+                  onClear={() => setPhotoPreview('')}
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setDesignModalOpen(true)}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#FEF08A] hover:bg-[#14532D] transition-colors"
+              >
+                <Palette className="h-4 w-4" />
+                Change Design ({selectedTemplate.name})
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setIncludeTagline(!includeTagline)}
-              aria-label="Toggle Tagline"
-              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${
-                includeTagline
-                  ? 'border-[#15803D] bg-[#DCFCE7] text-[#14532D]'
-                  : 'border-[#CBD5E1] bg-[#F8FAFC] text-transparent'
-              }`}
-            >
-              <Check className="h-4 w-4" strokeWidth={3} />
-            </button>
-          </div>
 
-          {/* Institution Address */}
-          <div className="rounded-xl bg-[#15803D] px-3 py-2">
-            <input
-              type="text"
-              value={institutionAddress}
-              onChange={(e) => setInstitutionAddress(e.target.value)}
-              placeholder="Institution Address"
-              className="w-full bg-transparent text-center text-xs sm:text-sm font-semibold text-white placeholder:text-white/80 focus:outline-none"
-            />
-          </div>
+            {/* Visual Design Controls Accordion / Sub-Tabs */}
+            <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 space-y-3 card-shadow">
+              <div className="flex flex-wrap gap-1 border-b border-[#E2E8F0] pb-2">
+                {[
+                  { id: 'colours', label: 'Colours & BG' },
+                  { id: 'typography', label: 'Typography' },
+                  { id: 'shapes', label: 'Frames & Codes' },
+                  { id: 'back', label: 'Back Side' },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setEditorSubPanel(t.id)}
+                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                      editorSubPanel === t.id
+                        ? 'bg-[#15803D] text-white'
+                        : 'bg-[#F8FAFC] text-[#64748B] hover:text-[#172B20]'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
 
-          {/* Uploads: Logo & Signature on top, Photo centered below */}
-          <div className="pt-1 space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <UploadBox
-                label="Upload Logo"
-                preview={logoPreview}
-                onUpload={(f) => handleFileUpload(f, setLogoPreview)}
-                onClear={() => setLogoPreview('')}
-              />
-              <UploadBox
-                label="Upload Signature"
-                preview={signaturePreview}
-                onUpload={(f) => handleFileUpload(f, setSignaturePreview)}
-                onClear={() => setSignaturePreview('')}
-              />
+              {editorSubPanel === 'colours' && (
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                      Primary Colour
+                    </label>
+                    <input
+                      type="color"
+                      value={design.primaryColor}
+                      onChange={(e) => updateDesign({ primaryColor: e.target.value })}
+                      className="h-8 w-full rounded-lg border border-[#E2E8F0] cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                      Secondary Colour
+                    </label>
+                    <input
+                      type="color"
+                      value={design.secondaryColor}
+                      onChange={(e) => updateDesign({ secondaryColor: e.target.value })}
+                      className="h-8 w-full rounded-lg border border-[#E2E8F0] cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                      Corner Style
+                    </label>
+                    <select
+                      value={design.cornerStyle}
+                      onChange={(e) => updateDesign({ cornerStyle: e.target.value })}
+                      className="w-full rounded-lg border border-[#E2E8F0] px-2 py-1.5 text-xs"
+                    >
+                      <option value="rounded">Rounded</option>
+                      <option value="sharp">Sharp</option>
+                      <option value="pill">Extra Curved</option>
+                    </select>
+                  </div>
+                  <label className="flex items-center gap-2 pt-5 font-semibold text-[#172B20]">
+                    <input
+                      type="checkbox"
+                      checked={design.showPattern}
+                      onChange={(e) => updateDesign({ showPattern: e.target.checked })}
+                      className="accent-[#15803D]"
+                    />
+                    Pattern Overlay
+                  </label>
+                </div>
+              )}
+
+              {editorSubPanel === 'typography' && (
+                <div className="space-y-2.5 text-xs">
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      value={design.fontFamily}
+                      onChange={(e) => updateDesign({ fontFamily: e.target.value })}
+                      className="rounded-lg border border-[#E2E8F0] px-2 py-1.5"
+                    >
+                      <option value="sans">Modern Sans</option>
+                      <option value="clean">Clean UI</option>
+                      <option value="serif">Classic Serif</option>
+                      <option value="mono">Monospace</option>
+                    </select>
+                    <input
+                      type="color"
+                      value={design.textColor}
+                      onChange={(e) => updateDesign({ textColor: e.target.value })}
+                      title="Text Colour"
+                      className="h-8 w-full rounded-lg border border-[#E2E8F0]"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { k: 'bold', label: 'B' },
+                      { k: 'italic', label: 'I' },
+                      { k: 'underline', label: 'U' },
+                    ].map((btn) => (
+                      <button
+                        key={btn.k}
+                        type="button"
+                        onClick={() => updateDesign((d) => ({ ...d, [btn.k]: !d[btn.k] }))}
+                        className={`h-7 w-8 rounded-lg border text-xs font-bold ${
+                          design[btn.k]
+                            ? 'bg-[#15803D] text-white border-[#15803D]'
+                            : 'bg-white text-[#172B20] border-[#E2E8F0]'
+                        }`}
+                      >
+                        {btn.label}
+                      </button>
+                    ))}
+                    {['left', 'center', 'right'].map((al) => (
+                      <button
+                        key={al}
+                        type="button"
+                        onClick={() => updateDesign({ align: al })}
+                        className={`px-2.5 h-7 rounded-lg border text-[11px] font-semibold capitalize ${
+                          design.align === al
+                            ? 'bg-[#DCFCE7] text-[#14532D] border-[#15803D]'
+                            : 'bg-white text-[#64748B] border-[#E2E8F0]'
+                        }`}
+                      >
+                        {al}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {editorSubPanel === 'shapes' && (
+                <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                      Photo Frame
+                    </label>
+                    <select
+                      value={design.photoShape}
+                      onChange={(e) => updateDesign({ photoShape: e.target.value })}
+                      className="w-full rounded-lg border border-[#E2E8F0] px-2 py-1.5"
+                    >
+                      <option value="rounded">Rounded</option>
+                      <option value="rectangle">Rectangle</option>
+                      <option value="circle">Circle</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                      Code Type
+                    </label>
+                    <select
+                      value={design.codeType}
+                      onChange={(e) => updateDesign({ codeType: e.target.value })}
+                      className="w-full rounded-lg border border-[#E2E8F0] px-2 py-1.5"
+                    >
+                      <option value="barcode">Barcode</option>
+                      <option value="qr">QR Code</option>
+                      <option value="none">Text Badge</option>
+                    </select>
+                  </div>
+                  <div className="col-span-2">
+                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                      Custom Role / Highlight Badge
+                    </label>
+                    <input
+                      type="text"
+                      value={design.customText}
+                      onChange={(e) => updateDesign({ customText: e.target.value })}
+                      placeholder="e.g. ALL ACCESS / STUDENT PASS"
+                      className="w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-xs"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {editorSubPanel === 'back' && (
+                <div className="space-y-2 text-xs">
+                  {[
+                    { k: 'showOrgAddress', label: 'Show Organisation Address' },
+                    { k: 'showEmergency', label: 'Show Emergency Contact' },
+                    { k: 'showReturn', label: 'Show Return Instructions' },
+                    { k: 'showTerms', label: 'Show Terms & Conditions' },
+                    { k: 'showQr', label: 'Show Back QR Code' },
+                    { k: 'showSignature', label: 'Show Authorised Signature' },
+                  ].map((opt) => (
+                    <label key={opt.k} className="flex items-center gap-2 font-medium text-[#172B20]">
+                      <input
+                        type="checkbox"
+                        checked={design.backOptions?.[opt.k] !== false}
+                        onChange={(e) =>
+                          updateDesign((d) => ({
+                            ...d,
+                            backOptions: { ...d.backOptions, [opt.k]: e.target.checked },
+                          }))
+                        }
+                        className="accent-[#15803D]"
+                      />
+                      {opt.label}
+                    </label>
+                  ))}
+                </div>
+              )}
             </div>
-            <div className="max-w-[220px] mx-auto">
-              <UploadBox
-                label="Upload Photo"
-                preview={photoPreview}
-                onUpload={(f) => handleFileUpload(f, setPhotoPreview)}
-                onClear={() => setPhotoPreview('')}
-              />
-            </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="pt-2 space-y-2.5">
-            <button
-              type="button"
-              onClick={handleGeneratePreview}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#14532D] px-4 py-2.5 text-sm font-bold text-[#FEF08A] hover:bg-[#15803D] transition-colors shadow-sm"
-            >
-              <Sparkles className="h-4 w-4" />
-              Generate Preview
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setDesignModalOpen(true)}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 py-2.5 text-sm font-bold text-[#FEF08A] hover:bg-[#14532D] transition-colors shadow-sm"
-            >
-              <Palette className="h-4 w-4" />
-              Change Design ({selectedTemplate.name})
-            </button>
-          </div>
-        </div>
-
-        {/* Column 3: Live Preview + Horizontal / Vertical Toggle */}
-        <div
-          ref={previewSectionRef}
-          className="lg:col-span-4 rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5 flex flex-col items-center space-y-4 card-shadow"
-        >
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#14532D] px-5 py-1.5 text-xs font-extrabold uppercase tracking-wider text-white">
-            Preview
-          </span>
-          <p className="text-[11px] font-semibold text-[#14532D] bg-[#F0FDF4] border border-[#DCFCE7] rounded-full px-3 py-0.5">
-            Print Size:{' '}
-            {orientation === 'Vertical' ? '5.4cm (W) × 8.56cm (H)' : '8.56cm (W) × 5.4cm (H)'}
-          </p>
-
-          {/* Live Card Frame */}
+          {/* Column 3: Live Front/Back Preview + Canvas Controls + Save/Print */}
           <div
-            className={`w-full rounded-2xl border-2 p-4 flex items-center justify-center bg-[#F0FDF4]/80 transition-all ${
-              previewGenerated ? 'border-[#15803D] ring-2 ring-[#DCFCE7]' : 'border-[#DCFCE7]'
-            }`}
+            ref={previewSectionRef}
+            className="lg:col-span-5 rounded-2xl border border-[#E2E8F0] bg-white p-4 space-y-3.5 card-shadow flex flex-col items-center"
           >
-            {orientation === 'Vertical' ? (
-              /* Vertical ID Card Live Preview */
-              <div className="w-[240px] rounded-2xl border border-[#CBD5E1] bg-white shadow-lg overflow-hidden flex flex-col justify-between">
-                <div className={`${headerBgClass} px-3 py-3 text-white text-center`}>
-                  <div className="mx-auto mb-1.5 h-8 w-8 rounded-full bg-white/20 flex items-center justify-center overflow-hidden">
-                    {logoPreview ? (
-                      <img src={logoPreview} alt="Logo" className="h-full w-full object-contain bg-white" />
-                    ) : (
-                      <GraduationCap className="h-4 w-4 text-white" />
-                    )}
-                  </div>
-                  <p className="text-xs font-extrabold leading-tight line-clamp-2">{displayOrg}</p>
-                  {includeTagline && tagline.trim() && (
-                    <p className="text-[9px] text-white/85 mt-0.5 line-clamp-1">{tagline}</p>
-                  )}
-                  {institutionAddress.trim() && (
-                    <p className="text-[8px] text-white/80 mt-0.5 line-clamp-1">
-                      {institutionAddress}
-                    </p>
-                  )}
-                </div>
-
-                <div className="px-3 py-3 flex-1 flex flex-col items-center">
-                  <div className="h-16 w-14 rounded-xl border-2 border-[#DCFCE7] bg-[#F0FDF4] flex items-center justify-center overflow-hidden mb-2">
-                    {photoPreview ? (
-                      <img src={photoPreview} alt="Portrait" className="h-full w-full object-cover" />
-                    ) : (
-                      <span className="text-sm font-extrabold text-[#14532D]">{displayInitials}</span>
-                    )}
-                  </div>
-
-                  {selectedFields.name && (
-                    <p className="text-xs font-extrabold text-[#172B20] text-center mb-1.5">
-                      {displayName}
-                    </p>
-                  )}
-
-                  <div className="w-full space-y-0.5 text-[10px] text-[#334155]">
-                    {visibleFields
-                      .filter((f) => f.key !== 'name')
-                      .map((f) => (
-                        <div key={f.key} className="flex justify-between gap-2 border-b border-slate-100 pb-0.5">
-                          <span className="font-semibold text-[#64748B] shrink-0">{f.label}:</span>
-                          <span className="font-semibold text-[#172B20] text-right truncate">
-                            {fieldValues[f.key]?.trim() || '—'}
-                          </span>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-
-                <div className="px-3 pb-2.5 flex items-end justify-between border-t border-slate-100 pt-1.5">
-                  <span className="text-[8px] font-bold uppercase text-[#15803D]">
-                    {selectedTemplate.name}
-                  </span>
-                  <div className="text-right">
-                    {signaturePreview ? (
-                      <img
-                        src={signaturePreview}
-                        alt="Signature"
-                        className="h-5 max-w-[64px] object-contain ml-auto"
-                      />
-                    ) : (
-                      <span className="text-[8px] italic text-[#64748B]">Auth. Sign</span>
-                    )}
-                  </div>
-                </div>
+            {/* Undo / Redo / Guides / Zoom Toolbar */}
+            <div className="w-full flex flex-wrap items-center justify-between gap-1.5 border-b border-[#E2E8F0] pb-2.5">
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handleUndo}
+                  disabled={historyIdx === 0}
+                  title="Undo"
+                  className="rounded-lg border border-[#E2E8F0] p-1.5 text-[#172B20] disabled:opacity-40"
+                >
+                  <Undo2 className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleRedo}
+                  disabled={historyIdx >= history.length - 1}
+                  title="Redo"
+                  className="rounded-lg border border-[#E2E8F0] p-1.5 text-[#172B20] disabled:opacity-40"
+                >
+                  <Redo2 className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetDesign}
+                  title="Reset Design"
+                  className="rounded-lg border border-[#E2E8F0] p-1.5 text-[#172B20]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
               </div>
-            ) : (
-              /* Horizontal ID Card Live Preview */
-              <div className="w-full max-w-[330px] rounded-2xl border border-[#CBD5E1] bg-white shadow-lg overflow-hidden">
-                <div className={`${headerBgClass} px-3.5 py-2.5 text-white flex items-center gap-2.5`}>
-                  <div className="h-8 w-8 shrink-0 rounded-lg bg-white/20 flex items-center justify-center overflow-hidden">
-                    {logoPreview ? (
-                      <img src={logoPreview} alt="Logo" className="h-full w-full object-contain bg-white" />
-                    ) : (
-                      <GraduationCap className="h-4 w-4 text-white" />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-extrabold truncate">{displayOrg}</p>
-                    {includeTagline && tagline.trim() && (
-                      <p className="text-[9px] text-white/85 truncate">{tagline}</p>
-                    )}
-                    {institutionAddress.trim() && (
-                      <p className="text-[8px] text-white/80 truncate">{institutionAddress}</p>
-                    )}
-                  </div>
-                </div>
 
-                <div className="p-3 flex gap-3 items-start">
-                  <div className="flex flex-col items-center gap-1.5 shrink-0">
-                    <div className="h-16 w-14 rounded-xl border-2 border-[#DCFCE7] bg-[#F0FDF4] flex items-center justify-center overflow-hidden">
-                      {photoPreview ? (
-                        <img src={photoPreview} alt="Portrait" className="h-full w-full object-cover" />
-                      ) : (
-                        <span className="text-sm font-extrabold text-[#14532D]">
-                          {displayInitials}
-                        </span>
-                      )}
-                    </div>
-                    {signaturePreview ? (
-                      <img
-                        src={signaturePreview}
-                        alt="Signature"
-                        className="h-4 max-w-[56px] object-contain"
-                      />
-                    ) : (
-                      <span className="text-[8px] italic text-[#64748B]">Auth. Sign</span>
-                    )}
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    {selectedFields.name && (
-                      <p className="text-xs font-extrabold text-[#172B20] truncate mb-1">
-                        {displayName}
-                      </p>
-                    )}
-                    <div className="space-y-0.5 text-[9.5px] text-[#334155]">
-                      {visibleFields
-                        .filter((f) => f.key !== 'name')
-                        .map((f) => (
-                          <div key={f.key} className="flex justify-between gap-1.5">
-                            <span className="font-semibold text-[#64748B] shrink-0">{f.label}:</span>
-                            <span className="font-semibold text-[#172B20] text-right truncate">
-                              {fieldValues[f.key]?.trim() || '—'}
-                            </span>
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-[#F0FDF4] px-3 py-1.5 border-t border-[#DCFCE7] flex items-center justify-between text-[9px] font-bold text-[#14532D]">
-                  <span>{selectedTemplate.name}</span>
-                  <span>{fieldValues.academicYear.trim() || '2026-27'}</span>
-                </div>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setSnapToGrid(!snapToGrid)}
+                  title="Snap to Grid"
+                  className={`rounded-lg border p-1.5 ${
+                    snapToGrid ? 'bg-[#DCFCE7] border-[#15803D] text-[#14532D]' : 'border-[#E2E8F0]'
+                  }`}
+                >
+                  <Grid className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowGuides(!showGuides)}
+                  title="Bleed & Safe-Area Guides"
+                  className={`rounded-lg border p-1.5 ${
+                    showGuides ? 'bg-[#DCFCE7] border-[#15803D] text-[#14532D]' : 'border-[#E2E8F0]'
+                  }`}
+                >
+                  <Scan className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.max(0.75, +(z - 0.1).toFixed(2)))}
+                  title="Zoom Out"
+                  className="rounded-lg border border-[#E2E8F0] p-1.5"
+                >
+                  <ZoomOut className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setZoom((z) => Math.min(1.25, +(z + 0.1).toFixed(2)))}
+                  title="Zoom In"
+                  className="rounded-lg border border-[#E2E8F0] p-1.5"
+                >
+                  <ZoomIn className="h-3.5 w-3.5" />
+                </button>
               </div>
-            )}
-          </div>
+            </div>
 
-          {/* Horizontal / Vertical Orientation Buttons */}
-          <div className="grid grid-cols-2 gap-3 w-full">
-            <button
-              type="button"
-              onClick={() => setOrientation('Horizontal')}
-              className={`rounded-full py-2 text-xs sm:text-sm font-bold transition-all ${
-                orientation === 'Horizontal'
-                  ? 'bg-[#14532D] text-white shadow-sm'
-                  : 'border border-[#15803D] bg-white text-[#14532D] hover:bg-[#F0FDF4]'
-              }`}
-            >
-              Horizontal
-            </button>
-            <button
-              type="button"
-              onClick={() => setOrientation('Vertical')}
-              className={`rounded-full py-2 text-xs sm:text-sm font-bold transition-all ${
-                orientation === 'Vertical'
-                  ? 'bg-[#14532D] text-white shadow-sm'
-                  : 'border border-[#15803D] bg-white text-[#14532D] hover:bg-[#F0FDF4]'
-              }`}
-            >
-              Vertical
-            </button>
-          </div>
+            {/* Front / Back Toggle */}
+            <div className="flex items-center justify-between w-full gap-2">
+              <div className="inline-flex rounded-xl bg-[#F0FDF4] p-1 border border-[#DCFCE7]">
+                {['front', 'back'].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setPreviewSide(s)}
+                    className={`rounded-lg px-3 py-1 text-xs font-bold capitalize ${
+                      previewSide === s ? 'bg-[#15803D] text-white' : 'text-[#14532D]'
+                    }`}
+                  >
+                    {s} Side
+                  </button>
+                ))}
+              </div>
+              <span className="text-[11px] font-semibold text-[#14532D] bg-[#F0FDF4] border border-[#DCFCE7] rounded-full px-2.5 py-0.5">
+                {orientation === 'Vertical' ? '5.4 × 8.56 cm' : '8.56 × 5.4 cm'}
+              </span>
+            </div>
 
-          {/* Save & Print Actions */}
-          <div className="w-full pt-1 flex flex-col sm:flex-row gap-2">
-            <button
-              type="button"
-              onClick={handleSaveCard}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#15803D] px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#14532D] transition-colors shadow-sm"
-            >
-              <Save className="h-4 w-4" />
-              Save ID Card
-            </button>
-            <button
-              type="button"
-              onClick={handlePrintExactCard}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#DCFCE7] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#14532D] hover:bg-[#BBF7D0] transition-colors"
-            >
-              <Printer className="h-4 w-4" />
-              Print Card
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/dashboard/saved-cards')}
-              className="rounded-xl border border-[#E2E8F0] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#172B20] hover:border-[#15803D] hover:text-[#15803D] transition-colors"
-            >
-              View Saved
-            </button>
+            {/* Interactive Canvas */}
+            <div className="w-full rounded-2xl border-2 border-[#DCFCE7] bg-[#F0FDF4]/60 p-3 flex flex-col items-center justify-center min-h-[260px]">
+              <CardCanvasRenderer
+                side={previewSide}
+                orientation={orientation}
+                design={design}
+                personData={fieldValues}
+                visibleFields={visibleFields}
+                institutionName={institutionName}
+                tagline={tagline}
+                includeTagline={includeTagline}
+                institutionAddress={institutionAddress}
+                logoPreview={logoPreview}
+                signaturePreview={signaturePreview}
+                photoPreview={photoPreview}
+                zoom={zoom}
+                showGuides={showGuides}
+                snapToGrid={snapToGrid}
+                selectedElement={selectedElement}
+                onSelectElement={setSelectedElement}
+                onUpdateOffset={(key, pos) =>
+                  setDesign((prev) => ({
+                    ...prev,
+                    offsets: { ...prev.offsets, [key]: pos },
+                  }))
+                }
+              />
+              {selectedElement && (
+                <div className="mt-3 flex items-center gap-2 text-[11px] text-[#64748B]">
+                  <span>Selected: {selectedElement}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDesign((prev) => ({
+                        ...prev,
+                        locked: {
+                          ...prev.locked,
+                          [selectedElement]: !prev.locked?.[selectedElement],
+                        },
+                      }))
+                    }
+                    className="inline-flex items-center gap-1 rounded-md border border-[#E2E8F0] bg-white px-2 py-0.5 font-semibold text-[#172B20]"
+                  >
+                    {design.locked?.[selectedElement] ? (
+                      <>
+                        <Lock className="h-3 w-3" /> Locked
+                      </>
+                    ) : (
+                      <>
+                        <Unlock className="h-3 w-3" /> Lock
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Horizontal / Vertical Buttons */}
+            <div className="grid grid-cols-2 gap-3 w-full">
+              {['Horizontal', 'Vertical'].map((ori) => (
+                <button
+                  key={ori}
+                  type="button"
+                  onClick={() => setOrientation(ori)}
+                  className={`rounded-full py-2 text-xs sm:text-sm font-bold transition-all ${
+                    orientation === ori
+                      ? 'bg-[#14532D] text-white shadow-sm'
+                      : 'border border-[#15803D] bg-white text-[#14532D] hover:bg-[#F0FDF4]'
+                  }`}
+                >
+                  {ori}
+                </button>
+              ))}
+            </div>
+
+            {/* Save Master Design + Save Card + Print */}
+            <div className="w-full space-y-2 pt-1">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={masterNameInput}
+                  onChange={(e) => setMasterNameInput(e.target.value)}
+                  placeholder="Master template name..."
+                  className="flex-1 rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs focus:border-[#15803D] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveMasterDesign}
+                  className="rounded-xl border border-[#15803D] px-3 py-2 text-xs font-bold text-[#14532D] hover:bg-[#F0FDF4]"
+                >
+                  Save Master
+                </button>
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-2">
+                <button
+                  type="button"
+                  onClick={handleSaveCard}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#15803D] px-4 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-[#14532D]"
+                >
+                  <Save className="h-4 w-4" />
+                  Save Card
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrintExactCard}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#DCFCE7] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#14532D] hover:bg-[#BBF7D0]"
+                >
+                  <Printer className="h-4 w-4" />
+                  Print
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('batch')}
+                  className="rounded-xl border border-[#E2E8F0] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#172B20] hover:border-[#15803D]"
+                >
+                  Batch →
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {activeTab === 'batch' && (
+        <BatchPeopleManager
+          batchName={batchName}
+          onChangeBatchName={setBatchName}
+          batchPeople={batchPeople}
+          onChangeBatchPeople={setBatchPeople}
+          activeFields={visibleFields}
+          onPreviewPerson={(p) => {
+            setFieldValues((prev) => ({ ...prev, ...p }));
+            if (p.photoUrl) setPhotoPreview(p.photoUrl);
+            setActiveTab('editor');
+            setNotice(`Loaded "${p.name}" onto the Design Editor preview.`);
+          }}
+          onSaveBatchToSaved={handleSaveBatchToSaved}
+          onProceedToOrder={() => setActiveTab('order')}
+        />
+      )}
+
+      {activeTab === 'order' && (
+        <OrderCheckoutPanel
+          batchPeople={batchPeople}
+          currentCardFallback={{
+            id: 'current-single',
+            name: fieldValues.name.trim() || 'Sample Cardholder',
+            idNo: fieldValues.rollNo.trim() || 'ID-2026-01',
+            detail:
+              [fieldValues.className.trim(), fieldValues.section.trim()]
+                .filter(Boolean)
+                .join(' - ') || 'General',
+            bloodGroup: fieldValues.bloodGroup.trim() || 'O+',
+          }}
+          selectedTemplate={selectedTemplate}
+          orientation={orientation}
+          institutionName={institutionName}
+        />
+      )}
 
       {/* Change Design Template Selector Modal */}
       {designModalOpen && (
@@ -741,7 +1145,7 @@ export default function GenerateIDCards() {
 
             <h2 className="text-xl font-extrabold text-[#172B20]">Choose ID Card Design</h2>
             <p className="text-xs text-[#64748B] mt-1">
-              Select from available templates to update your ID card theme and layout.
+              Select from our 15 templates or your saved master designs ({masterDesigns.length}).
             </p>
 
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -754,6 +1158,9 @@ export default function GenerateIDCards() {
                     onClick={() => {
                       setSelectedTemplate(tpl);
                       if (tpl.orientation) setOrientation(tpl.orientation);
+                      if (tpl.accentColor) {
+                        updateDesign({ primaryColor: tpl.accentColor, secondaryColor: tpl.accentColor });
+                      }
                       setDesignModalOpen(false);
                       setNotice(`Design switched to "${tpl.name}" (${tpl.orientation}).`);
                     }}
@@ -764,11 +1171,11 @@ export default function GenerateIDCards() {
                     }`}
                   >
                     {tpl.cardImage && (
-                      <div className="h-28 w-full rounded-xl overflow-hidden bg-[#F8FAFC] mb-2.5 border border-[#E2E8F0]">
+                      <div className="h-32 w-full rounded-xl overflow-hidden bg-[#F0FDF4] mb-2.5 border border-[#DCFCE7] p-2 flex items-center justify-center">
                         <img
                           src={tpl.cardImage}
                           alt={tpl.name}
-                          className="h-full w-full object-cover"
+                          className="max-h-full max-w-full object-contain rounded-md shadow-sm"
                         />
                       </div>
                     )}
@@ -778,9 +1185,6 @@ export default function GenerateIDCards() {
                         {tpl.orientation}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#64748B] mt-1 line-clamp-2">
-                      {tpl.description}
-                    </p>
                   </button>
                 );
               })}

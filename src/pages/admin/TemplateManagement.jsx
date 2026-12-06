@@ -169,13 +169,13 @@ export default function TemplateManagement() {
               }`}
             >
               <div>
-                <div className="relative h-48 bg-[#F0FDF4] overflow-hidden border-b border-[#E2E8F0]">
+                <div className="relative h-52 bg-[#F0FDF4] overflow-hidden border-b border-[#E2E8F0] p-3 flex items-center justify-center">
                   {tpl.cardImage ? (
                     <img
                       src={tpl.cardImage}
                       alt={tpl.name}
                       loading="lazy"
-                      className="h-full w-full object-cover"
+                      className="max-h-full max-w-full object-contain rounded-lg shadow-sm"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center text-[#15803D]">
@@ -270,12 +270,12 @@ export default function TemplateManagement() {
             <p className="text-xs text-[#64748B] mt-0.5">
               {previewTpl.orientation} • {previewTpl.category}
             </p>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-[#DCFCE7] bg-[#F0FDF4]">
+            <div className="mt-4 overflow-hidden rounded-2xl border border-[#DCFCE7] bg-[#F0FDF4] p-4 flex items-center justify-center">
               {previewTpl.cardImage ? (
                 <img
                   src={previewTpl.cardImage}
                   alt={previewTpl.name}
-                  className="w-full h-64 object-cover"
+                  className="max-h-80 w-auto max-w-full object-contain rounded-xl shadow-md"
                 />
               ) : (
                 <div className="h-52 flex items-center justify-center text-sm text-[#64748B]">

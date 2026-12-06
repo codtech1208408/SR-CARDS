@@ -14,18 +14,18 @@ export default function TemplateCard({ template, onSelect, delay = 0 }) {
       className="group flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden card-shadow hover:card-shadow-hover hover:-translate-y-1 transition-all duration-200"
     >
       <div>
-        {/* Natural Photorealistic ID Card Photo matching Services */}
-        <div className="relative h-56 bg-gradient-to-br from-[#F0FDF4] to-[#DCFCE7] overflow-hidden border-b border-[#E2E8F0]">
+        {/* Full uncropped ID Card Template Preview */}
+        <div className="relative h-60 bg-gradient-to-br from-[#F0FDF4] to-[#DCFCE7] overflow-hidden border-b border-[#E2E8F0] p-3 flex items-center justify-center">
           {template.cardImage && !imgError ? (
             <img
               src={template.cardImage}
               alt={`${template.name} (${template.orientation})`}
               loading="lazy"
               onError={() => setImgError(true)}
-              className="h-full w-full object-cover"
+              className="max-h-full max-w-full object-contain rounded-lg shadow-sm"
             />
           ) : (
-            <div className="p-4 flex items-center justify-center h-full">
+            <div className="p-2 flex items-center justify-center h-full">
               <InteractiveCardMockup template={template} compact />
             </div>
           )}

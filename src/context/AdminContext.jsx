@@ -20,8 +20,8 @@ const KEYS = {
   USERS: 'srcards_users_v1',
   ORDERS: 'srcards_orders_v1',
   ENQUIRIES: 'srcards_enquiries_v1',
-  TEMPLATES: 'srcards_templates_v1',
-  TEMPLATE_STATUS: 'srcards_template_status_v1',
+  TEMPLATES: 'srcards_templates_v2',
+  TEMPLATE_STATUS: 'srcards_template_status_v2',
   SERVICES: 'srcards_services_v1',
   BANNERS: 'srcards_banners_v1',
   PRICING: 'srcards_pricing_v1',
@@ -225,6 +225,13 @@ export function AdminProvider({ children }) {
     );
   };
 
+  const addOrder = (orderPayload) => {
+    setOrders((prev) => {
+      if (prev.some((o) => o.orderId === orderPayload.orderId)) return prev;
+      return [orderPayload, ...prev];
+    });
+  };
+
   // Templates Management (Add, Edit, Delete, Enable/Disable)
   const toggleTemplateStatus = (templateId) => {
     setTemplateStatus((prev) => ({
@@ -404,6 +411,7 @@ export function AdminProvider({ children }) {
         addAdminUser,
         updateAdminUser,
         toggleUserBlock,
+        addOrder,
         updateOrder,
         toggleTemplateStatus,
         addTemplate,

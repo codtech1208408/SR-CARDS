@@ -16,6 +16,7 @@ const STORAGE_KEYS = {
   INSTITUTION: 'srcards_institution_v1',
   ADDRESSES: 'srcards_addresses_v1',
   SAVED_CARDS: 'srcards_saved_cards_v1',
+  MASTER_DESIGNS: 'srcards_master_designs_v1',
   ORDERS: 'srcards_orders_v1',
   ACTIVITIES: 'srcards_activities_v1',
   SETTINGS: 'srcards_settings_v1',
@@ -41,6 +42,9 @@ export function AuthProvider({ children }) {
   );
   const [savedCards, setSavedCards] = useState(() =>
     readStorage(STORAGE_KEYS.SAVED_CARDS, DEFAULT_SAVED_CARDS)
+  );
+  const [masterDesigns, setMasterDesigns] = useState(() =>
+    readStorage(STORAGE_KEYS.MASTER_DESIGNS, [])
   );
   const [orders, setOrders] = useState(() => readStorage(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS));
   const [activities, setActivities] = useState(() =>
@@ -86,6 +90,10 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.SAVED_CARDS, JSON.stringify(savedCards));
   }, [savedCards]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.MASTER_DESIGNS, JSON.stringify(masterDesigns));
+  }, [masterDesigns]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.ACTIVITIES, JSON.stringify(activities));
@@ -225,6 +233,7 @@ export function AuthProvider({ children }) {
     };
     setAddresses((prev) => [...prev, newAddr]);
     addActivity(`Added delivery address for ${addr.recipientName}`, 'address');
+    return newAddr;
   };
 
   const updateAddress = (id, updates) => {
@@ -274,6 +283,50 @@ export function AuthProvider({ children }) {
     addActivity('Removed a saved ID card draft', 'card');
   };
 
+  const saveMasterDesign = (design) => {
+    const item = {
+      ...design,
+      id: design.id || `dsn-${Date.now()}`,
+      updatedAt: new Date().toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }),
+    };
+    setMasterDesigns((prev) => {
+      const exists = prev.some((d) => d.id === item.id);
+      return exists ? prev.map((d) => (d.id === item.id ? item : d)) : [item, ...prev];
+    });
+    addActivity(`Saved master template "${item.name}"`, 'card');
+    return item;
+  };
+
+  const deleteMasterDesign = (id) => {
+    setMasterDesigns((prev) => prev.filter((d) => d.id !== id));
+    addActivity('Deleted a saved master template', 'card');
+  };
+
+  const placeCombinedOrder = (orderPayload) => {
+    const newOrder = {
+      ...orderPayload,
+      orderId: orderPayload.orderId || `ORD-2026-${Math.floor(1100 + Math.random() * 8899)}`,
+      orderDate:
+        orderPayload.orderDate ||
+        new Date().toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        }),
+      isoDate: orderPayload.isoDate || new Date().toISOString().slice(0, 10),
+    };
+    setOrders((prev) => [newOrder, ...prev]);
+    addActivity(
+      `Placed combined order ${newOrder.orderId} (${newOrder.cardCount} cards)`,
+      'order'
+    );
+    return newOrder;
+  };
+
   const updateSettings = (updates) => {
     setSettings((prev) => ({ ...prev, ...updates }));
     addActivity('Updated account notification settings', 'profile');
@@ -286,6 +339,7 @@ export function AuthProvider({ children }) {
         institution,
         addresses,
         savedCards,
+        masterDesigns,
         orders,
         activities,
         settings,
@@ -302,6 +356,9 @@ export function AuthProvider({ children }) {
         selectAddress,
         addSavedCard,
         deleteSavedCard,
+        saveMasterDesign,
+        deleteMasterDesign,
+        placeCombinedOrder,
         updateSettings,
       }}
     >

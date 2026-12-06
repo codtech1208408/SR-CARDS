@@ -153,7 +153,7 @@ function renderSingleCardHtml(order, card, orientation) {
   if (isVertical) {
     return `
       <div class="id-card id-card--vertical">
-        <div class="id-hdr">
+        <div class="id-hdr"${card.hdrStyle ? ` style="${card.hdrStyle}"` : ''}>
           <div class="id-org">${escapeHtml(order.institutionName)}</div>
           <div class="id-tpl">${escapeHtml(card.tagline || order.templateName)}</div>
         </div>
@@ -164,7 +164,7 @@ function renderSingleCardHtml(order, card, orientation) {
           <div class="id-meta-list">${metaRows}</div>
         </div>
         <div class="id-ftr">
-          <span>${escapeHtml(order.orderId || 'SR CARDS')}</span>
+          <span>${escapeHtml(order.orderId || 'IDENTITY CARD')}</span>
           <span>${signatureMarkup}</span>
         </div>
       </div>`;
@@ -172,7 +172,7 @@ function renderSingleCardHtml(order, card, orientation) {
 
   return `
     <div class="id-card id-card--horizontal">
-      <div class="id-hdr">
+      <div class="id-hdr"${card.hdrStyle ? ` style="${card.hdrStyle}"` : ''}>
         <div class="id-org">${escapeHtml(order.institutionName)}</div>
         <div class="id-tpl">${escapeHtml(card.tagline || order.templateName)}</div>
       </div>
@@ -187,8 +187,8 @@ function renderSingleCardHtml(order, card, orientation) {
         </div>
       </div>
       <div class="id-ftr">
-        <span>${escapeHtml(order.orderId || 'SR CARDS')}</span>
-        <span>8.56cm × 5.4cm</span>
+        <span>${escapeHtml(order.orderId || 'IDENTITY CARD')}</span>
+        <span>${escapeHtml(order.templateName || 'IDENTITY CARD')}</span>
       </div>
     </div>`;
 }
@@ -292,32 +292,39 @@ export function buildExactPrintCardsHtml({
   .id-hdr {
     background: linear-gradient(90deg, #14532D, #15803D);
     color: #FFFFFF;
-    padding: 2mm 2.8mm;
+    padding: 1.5mm 2.5mm;
+    flex-shrink: 0;
   }
   .id-org {
-    font-size: 9pt;
+    font-size: 8.2pt;
     font-weight: 800;
-    line-height: 1.2;
+    line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .id-tpl {
-    font-size: 6.5pt;
-    opacity: 0.88;
+    font-size: 6pt;
+    line-height: 1.2;
+    opacity: 0.9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .id-h-body {
     flex: 1;
+    min-height: 0;
+    overflow: hidden;
     display: flex;
-    gap: 2.5mm;
-    padding: 2.2mm 2.8mm;
-    align-items: center;
+    gap: 2.2mm;
+    padding: 1.6mm 2.5mm;
+    align-items: flex-start;
   }
   .id-h-left {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1.5mm;
+    gap: 1.2mm;
     flex-shrink: 0;
   }
   .id-h-info {
@@ -326,67 +333,97 @@ export function buildExactPrintCardsHtml({
   }
   .id-v-body {
     flex: 1;
+    min-height: 0;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 2.8mm 2.5mm 1.5mm;
+    padding: 2.2mm 2.2mm 1.2mm;
     text-align: center;
   }
   .id-avatar {
-    width: 1.6cm;
-    height: 1.85cm;
+    width: 1.45cm;
+    height: 1.75cm;
     border-radius: 1.8mm;
     border: 0.35mm solid #BBF7D0;
     background: #F0FDF4;
     color: #14532D;
-    font-size: 11pt;
+    font-size: 10pt;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+  }
+  .id-card--vertical .id-avatar {
+    width: 1.6cm;
+    height: 1.85cm;
   }
   .id-name {
-    font-size: 9pt;
+    font-size: 8.2pt;
     font-weight: 800;
     color: #172B20;
-    margin: 1.2mm 0 1mm;
+    margin: 0.6mm 0 0.8mm;
+    line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
   }
+  .id-card--vertical .id-name {
+    margin: 1.2mm 0 0.6mm;
+  }
   .id-idno {
-    font-size: 7.5pt;
+    font-size: 7pt;
     font-weight: 700;
     color: #15803D;
-    margin-bottom: 1.5mm;
+    margin-bottom: 1.2mm;
   }
   .id-meta-list {
     width: 100%;
-    font-size: 7pt;
-    line-height: 1.45;
+    font-size: 6.1pt;
+    line-height: 1.28;
     color: #334155;
     text-align: left;
+  }
+  .id-card--vertical .id-meta-list {
+    font-size: 6.5pt;
+    line-height: 1.35;
   }
   .id-meta-list > div {
     display: flex;
     justify-content: space-between;
-    gap: 2mm;
+    align-items: flex-start;
+    gap: 1.8mm;
+  }
+  .id-meta-list > div > span {
+    flex-shrink: 0;
+    color: #64748B;
+  }
+  .id-meta-list > div > strong {
+    text-align: right;
+    word-break: break-word;
+    min-width: 0;
   }
   .id-sign {
-    font-size: 6pt;
+    font-size: 5.8pt;
     font-style: italic;
     color: #64748B;
+    line-height: 1.1;
   }
   .id-ftr {
     background: #F0FDF4;
     border-top: 0.25mm solid #DCFCE7;
-    padding: 1.2mm 2.8mm;
-    font-size: 6.5pt;
+    padding: 1.1mm 2.5mm;
+    font-size: 6pt;
+    line-height: 1.2;
     font-weight: 700;
     color: #14532D;
     display: flex;
+    align-items: center;
     justify-content: space-between;
+    gap: 2mm;
+    flex-shrink: 0;
   }
   @media print {
     body { background: #FFFFFF; padding: 0; }

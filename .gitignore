@@ -21,3 +21,10 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Private keys
+*.pem
+
+# Design reference files in root (not source code)
+image*.png
+*.pdf
