@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { fetchRemoteState, saveRemoteKey } from '../utils/apiSync';
 import {
   DEFAULT_DEMO_USER,
   DEFAULT_INSTITUTION,
@@ -58,17 +59,48 @@ export function AuthProvider({ children }) {
     })
   );
 
+  const remoteHydratedRef = useRef(false);
+  const hydratingRef = useRef(false);
+
   useEffect(() => {
+    let active = true;
+    const loadRemote = async () => {
+      const remote = await fetchRemoteState();
+      if (!active) return;
+      if (remote) {
+        hydratingRef.current = true;
+        if (Array.isArray(remote[STORAGE_KEYS.USERS])) setUsers(remote[STORAGE_KEYS.USERS]);
+        if (Array.isArray(remote[STORAGE_KEYS.ORDERS])) setOrders(remote[STORAGE_KEYS.ORDERS]);
+        if (Array.isArray(remote[STORAGE_KEYS.ADDRESSES])) setAddresses(remote[STORAGE_KEYS.ADDRESSES]);
+        if (Array.isArray(remote[STORAGE_KEYS.SAVED_CARDS])) setSavedCards(remote[STORAGE_KEYS.SAVED_CARDS]);
+        if (Array.isArray(remote[STORAGE_KEYS.MASTER_DESIGNS])) setMasterDesigns(remote[STORAGE_KEYS.MASTER_DESIGNS]);
+        if (Array.isArray(remote[STORAGE_KEYS.ACTIVITIES])) setActivities(remote[STORAGE_KEYS.ACTIVITIES]);
+        if (remote[STORAGE_KEYS.INSTITUTION]) setInstitution(remote[STORAGE_KEYS.INSTITUTION]);
+        setTimeout(() => {
+          hydratingRef.current = false;
+        }, 0);
+      }
+      remoteHydratedRef.current = true;
+    };
+
+    loadRemote();
+    const onFocus = () => loadRemote();
     const syncFromStorage = () => {
       setUsers(readStorage(STORAGE_KEYS.USERS, [DEFAULT_DEMO_USER]));
       setOrders(readStorage(STORAGE_KEYS.ORDERS, DEFAULT_ORDERS));
     };
+    window.addEventListener('focus', onFocus);
     window.addEventListener('storage', syncFromStorage);
-    return () => window.removeEventListener('storage', syncFromStorage);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('storage', syncFromStorage);
+    };
   }, []);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(STORAGE_KEYS.USERS, users);
   }, [users]);
 
   useEffect(() => {
@@ -81,22 +113,32 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.INSTITUTION, JSON.stringify(institution));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(STORAGE_KEYS.INSTITUTION, institution);
   }, [institution]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.ADDRESSES, JSON.stringify(addresses));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(STORAGE_KEYS.ADDRESSES, addresses);
   }, [addresses]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.SAVED_CARDS, JSON.stringify(savedCards));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(STORAGE_KEYS.SAVED_CARDS, savedCards);
   }, [savedCards]);
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.MASTER_DESIGNS, JSON.stringify(masterDesigns));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(STORAGE_KEYS.MASTER_DESIGNS, masterDesigns);
   }, [masterDesigns]);
 
   useEffect(() => {
+    localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(STORAGE_KEYS.ORDERS, orders);
+  }, [orders]);
+
+  useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.ACTIVITIES, JSON.stringify(activities));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(STORAGE_KEYS.ACTIVITIES, activities);
   }, [activities]);
 
   useEffect(() => {

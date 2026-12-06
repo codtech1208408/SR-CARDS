@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { fetchRemoteState, saveRemoteKey } from '../utils/apiSync';
 import {
   DEFAULT_ADMIN_ACCOUNT,
   ADMIN_DEMO_PASSWORD,
@@ -84,6 +85,41 @@ export function AdminProvider({ children }) {
   );
   const [cmsContent, setCmsContent] = useState(() => readLS(KEYS.CMS, DEFAULT_CMS_CONTENT));
 
+  const remoteHydratedRef = useRef(false);
+  const hydratingRef = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadRemote = async () => {
+      const remote = await fetchRemoteState();
+      if (!active) return;
+      if (remote) {
+        hydratingRef.current = true;
+        if (Array.isArray(remote[KEYS.USERS])) setUsers(remote[KEYS.USERS]);
+        if (Array.isArray(remote[KEYS.ORDERS])) setOrders(remote[KEYS.ORDERS]);
+        if (Array.isArray(remote[KEYS.ENQUIRIES])) setEnquiries(remote[KEYS.ENQUIRIES]);
+        if (Array.isArray(remote[KEYS.TEMPLATES])) setTemplates(remote[KEYS.TEMPLATES]);
+        if (Array.isArray(remote[KEYS.SERVICES])) setServices(remote[KEYS.SERVICES]);
+        if (remote[KEYS.TEMPLATE_STATUS]) setTemplateStatus(remote[KEYS.TEMPLATE_STATUS]);
+        if (Array.isArray(remote[KEYS.BANNERS])) setBanners(remote[KEYS.BANNERS]);
+        if (remote[KEYS.PRICING]) setPricingConfig(remote[KEYS.PRICING]);
+        if (remote[KEYS.CMS]) setCmsContent(remote[KEYS.CMS]);
+        setTimeout(() => {
+          hydratingRef.current = false;
+        }, 0);
+      }
+      remoteHydratedRef.current = true;
+    };
+
+    loadRemote();
+    const onFocus = () => loadRemote();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
+
   useEffect(() => {
     if (adminSession) {
       localStorage.setItem(KEYS.ADMIN_SESSION, JSON.stringify(adminSession));
@@ -98,26 +134,32 @@ export function AdminProvider({ children }) {
 
   useEffect(() => {
     localStorage.setItem(KEYS.USERS, JSON.stringify(users));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(KEYS.USERS, users);
   }, [users]);
 
   useEffect(() => {
     localStorage.setItem(KEYS.ORDERS, JSON.stringify(orders));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(KEYS.ORDERS, orders);
   }, [orders]);
 
   useEffect(() => {
     localStorage.setItem(KEYS.ENQUIRIES, JSON.stringify(enquiries));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(KEYS.ENQUIRIES, enquiries);
   }, [enquiries]);
 
   useEffect(() => {
     localStorage.setItem(KEYS.TEMPLATES, JSON.stringify(templates));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(KEYS.TEMPLATES, templates);
   }, [templates]);
 
   useEffect(() => {
     localStorage.setItem(KEYS.SERVICES, JSON.stringify(services));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(KEYS.SERVICES, services);
   }, [services]);
 
   useEffect(() => {
     localStorage.setItem(KEYS.TEMPLATE_STATUS, JSON.stringify(templateStatus));
+    if (remoteHydratedRef.current && !hydratingRef.current) saveRemoteKey(KEYS.TEMPLATE_STATUS, templateStatus);
   }, [templateStatus]);
 
   useEffect(() => {
