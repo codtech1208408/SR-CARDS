@@ -52,6 +52,7 @@ const BASE_FIELDS = [
 ];
 
 const DEFAULT_DESIGN = {
+  layoutStyle: 'banner',
   primaryColor: '#14532D',
   secondaryColor: '#15803D',
   cardBgColor: '#FFFFFF',
@@ -159,7 +160,7 @@ export default function GenerateIDCards() {
 
   const location = useLocation();
   const navigate = useNavigate();
-  const { institution, addSavedCard, masterDesigns, saveMasterDesign } = useAuth();
+  const { institution, addSavedCard, masterDesigns, saveMasterDesign, deleteMasterDesign } = useAuth();
   const { templates, templateStatus } = useAdmin();
   const previewSectionRef = useRef(null);
   const fieldsListRef = useRef(null);
@@ -709,14 +710,69 @@ export default function GenerateIDCards() {
                 />
               </div>
 
-              <button
-                type="button"
-                onClick={() => setDesignModalOpen(true)}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#15803D] px-4 py-2.5 text-xs sm:text-sm font-bold text-[#FEF08A] hover:bg-[#14532D] transition-colors"
-              >
-                <Palette className="h-4 w-4" />
-                Change Design ({selectedTemplate.name})
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDesignModalOpen(true)}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#15803D] px-3 py-2.5 text-xs font-bold text-[#FEF08A] hover:bg-[#14532D] transition-colors"
+                >
+                  <Palette className="h-4 w-4 shrink-0" />
+                  <span className="truncate">Change Design</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedTemplate({
+                      id: 'custom-blank',
+                      name: 'Blank Custom Card',
+                      orientation,
+                      category: 'Custom',
+                    });
+                    setInstitutionName('');
+                    setTagline('');
+                    setInstitutionAddress('');
+                    setLogoPreview('');
+                    setSignaturePreview('');
+                    setPhotoPreview('');
+                    setFieldValues({
+                      name: '',
+                      father: '',
+                      className: '',
+                      section: '',
+                      phone: '',
+                      academicYear: '',
+                      rollNo: '',
+                      bloodGroup: '',
+                      resiAddress: '',
+                    });
+                    setSelectedFields({
+                      name: false,
+                      father: false,
+                      className: false,
+                      section: false,
+                      phone: false,
+                      academicYear: false,
+                      rollNo: false,
+                      bloodGroup: false,
+                      resiAddress: false,
+                    });
+                    updateDesign({
+                      ...DEFAULT_DESIGN,
+                      primaryColor: '#1E293B',
+                      secondaryColor: '#334155',
+                      cardBgColor: '#FFFFFF',
+                      bgImage: '',
+                      codeType: 'none',
+                      footerBadge: '',
+                    });
+                    setNotice('Blank Custom Card ready! Tick the fields you want on the left and design freely.');
+                  }}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#15803D] bg-[#F0FDF4] px-3 py-2.5 text-xs font-bold text-[#14532D] hover:bg-[#DCFCE7] transition-colors"
+                >
+                  <Sparkles className="h-4 w-4 shrink-0" />
+                  <span>Blank Custom Card</span>
+                </button>
+              </div>
             </div>
 
             {/* Visual Design Controls Accordion / Sub-Tabs */}
@@ -745,6 +801,34 @@ export default function GenerateIDCards() {
 
               {editorSubPanel === 'colours' && (
                 <div className="grid grid-cols-2 gap-3 text-xs">
+                  <div className="col-span-2">
+                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                      Card Layout Style
+                    </label>
+                    <select
+                      value={design.layoutStyle || 'banner'}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === 'corner-frame') {
+                          updateDesign({
+                            layoutStyle: val,
+                            primaryColor: '#1E1B8B',
+                            secondaryColor: '#EA580C',
+                            photoShape: 'rectangle',
+                            cornerStyle: 'sharp',
+                          });
+                        } else {
+                          updateDesign({ layoutStyle: val });
+                        }
+                      }}
+                      className="w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-xs font-semibold text-[#172B20]"
+                    >
+                      <option value="banner">Classic Banner Header</option>
+                      <option value="corner-frame">Corner L-Frame (School Border Style)</option>
+                      <option value="wave">Curved Wave Header</option>
+                      <option value="minimal-white">Minimal White Header</option>
+                    </select>
+                  </div>
                   <div>
                     <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
                       Primary Colour
@@ -790,6 +874,71 @@ export default function GenerateIDCards() {
                     />
                     Pattern Overlay
                   </label>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                      Card Background
+                    </label>
+                    <input
+                      type="color"
+                      value={design.cardBgColor}
+                      onChange={(e) => updateDesign({ cardBgColor: e.target.value })}
+                      className="h-8 w-full rounded-lg border border-[#E2E8F0] cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-[#64748B] mb-1">
+                      Border Colour
+                    </label>
+                    <input
+                      type="color"
+                      value={design.borderColor}
+                      onChange={(e) => updateDesign({ borderColor: e.target.value })}
+                      className="h-8 w-full rounded-lg border border-[#E2E8F0] cursor-pointer"
+                    />
+                  </div>
+                  <div className="col-span-2 pt-1 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2">
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-lg bg-[#F0FDF4] border border-[#DCFCE7] px-3 py-1.5 text-[11px] font-bold text-[#14532D] hover:bg-[#DCFCE7]">
+                      <Upload className="h-3.5 w-3.5" />
+                      {design.bgImage ? 'Change BG Image' : 'Upload BG Image'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === 'string') {
+                              updateDesign({ bgImage: reader.result });
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                        className="hidden"
+                      />
+                    </label>
+                    {design.bgImage && (
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-[#64748B]">Opacity</span>
+                        <input
+                          type="range"
+                          min="0.05"
+                          max="0.6"
+                          step="0.05"
+                          value={design.bgOpacity}
+                          onChange={(e) => updateDesign({ bgOpacity: Number(e.target.value) })}
+                          className="w-20 accent-[#15803D]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => updateDesign({ bgImage: '' })}
+                          className="text-[11px] font-semibold text-red-600 hover:underline"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -1203,8 +1352,54 @@ export default function GenerateIDCards() {
 
             <h2 className="text-xl font-extrabold text-[#172B20]">Choose ID Card Design</h2>
             <p className="text-xs text-[#64748B] mt-1">
-              Select from our 15 templates or your saved master designs ({masterDesigns.length}).
+              Select from our 15 templates or load your saved custom master designs ({masterDesigns.length}).
             </p>
+
+            {masterDesigns.length > 0 && (
+              <div className="mt-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#14532D] mb-2">
+                  Your Saved Master Designs
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {masterDesigns.map((md) => (
+                    <div
+                      key={md.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[#DCFCE7] bg-[#F0FDF4]/70 px-3 py-2 text-xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (md.design) updateDesign(md.design);
+                          if (md.orientation) setOrientation(md.orientation);
+                          if (md.institutionName !== undefined) setInstitutionName(md.institutionName);
+                          if (md.tagline !== undefined) setTagline(md.tagline);
+                          if (md.institutionAddress !== undefined) setInstitutionAddress(md.institutionAddress);
+                          setSelectedTemplate({
+                            id: md.templateId || 'custom-master',
+                            name: md.name,
+                            orientation: md.orientation || orientation,
+                          });
+                          setDesignModalOpen(false);
+                          setNotice(`Loaded saved master design "${md.name}".`);
+                        }}
+                        className="text-left flex-1 min-w-0"
+                      >
+                        <p className="font-bold text-[#14532D] truncate">{md.name}</p>
+                        <p className="text-[11px] text-[#64748B]">{md.orientation} • {md.updatedAt}</p>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteMasterDesign(md.id)}
+                        aria-label={`Delete ${md.name}`}
+                        className="rounded p-1 text-red-600 hover:bg-red-50 shrink-0"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {enabledTemplates.map((tpl) => {
@@ -1216,9 +1411,18 @@ export default function GenerateIDCards() {
                     onClick={() => {
                       setSelectedTemplate(tpl);
                       if (tpl.orientation) setOrientation(tpl.orientation);
-                      if (tpl.accentColor) {
-                        updateDesign({ primaryColor: tpl.accentColor, secondaryColor: tpl.accentColor });
-                      }
+                      const isCornerTpl = tpl.id === 'tpl-03' || tpl.id === 'tpl-04';
+                      const nextLayout = isCornerTpl
+                        ? 'corner-frame'
+                        : tpl.variant === 'swoosh'
+                        ? 'wave'
+                        : 'banner';
+                      updateDesign({
+                        layoutStyle: nextLayout,
+                        primaryColor: isCornerTpl ? '#1E1B8B' : tpl.accentColor || '#14532D',
+                        secondaryColor: tpl.accentColor || '#15803D',
+                        ...(isCornerTpl ? { photoShape: 'rectangle', cornerStyle: 'sharp' } : {}),
+                      });
                       setDesignModalOpen(false);
                       setNotice(`Design switched to "${tpl.name}" (${tpl.orientation}).`);
                     }}

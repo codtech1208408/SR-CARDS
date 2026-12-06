@@ -7,6 +7,8 @@ import {
   ArrowRight,
   Building2,
   Activity,
+  LayoutTemplate,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePageSEO } from '../../utils/seo';
@@ -79,6 +81,47 @@ export default function DashboardOverview() {
             Generate ID Cards
           </Link>
         </div>
+      </div>
+
+      {/* Mobile Quick Actions — visible on small screens only */}
+      <div className="grid grid-cols-4 gap-2 sm:hidden">
+        {[
+          {
+            label: 'Saved Cards',
+            icon: CreditCard,
+            to: '/dashboard/saved-cards',
+            accent: 'bg-[#DCFCE7] text-[#15803D]',
+          },
+          {
+            label: 'Generate ID',
+            icon: Sparkles,
+            to: '/dashboard/generate',
+            accent: 'bg-[#14532D] text-white',
+          },
+          {
+            label: 'Templates',
+            icon: LayoutTemplate,
+            to: '/templates',
+            accent: 'bg-blue-50 text-blue-700',
+          },
+          {
+            label: 'Track Order',
+            icon: Truck,
+            to: '/dashboard/orders',
+            accent: 'bg-amber-50 text-amber-700',
+          },
+        ].map(({ label, icon: Icon, to, accent }) => (
+          <Link
+            key={label}
+            to={to}
+            className="flex flex-col items-center gap-1.5 rounded-2xl border border-[#E2E8F0] bg-white px-1 py-3 text-center shadow-sm active:scale-95 transition-transform"
+          >
+            <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${accent}`}>
+              <Icon className="h-5 w-5" />
+            </div>
+            <span className="text-[10px] font-bold leading-tight text-[#172B20]">{label}</span>
+          </Link>
+        ))}
       </div>
 
       {/* Stat Cards */}

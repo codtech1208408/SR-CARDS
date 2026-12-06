@@ -119,10 +119,14 @@ export default function CardCanvasRenderer({
   const lineHeight = Number(design.lineHeight || 1.35);
   const letterSpacing = `${Number(design.letterSpacing || 0)}px`;
 
-  const headerBgStyle =
-    design.bgMode === 'solid'
-      ? { background: primary }
-      : { background: `linear-gradient(135deg, ${primary}, ${secondary})` };
+  const layoutStyle = design.layoutStyle || 'banner';
+  const isLightHeader = layoutStyle === 'corner-frame' || layoutStyle === 'minimal-white';
+
+  const headerBgStyle = isLightHeader
+    ? { background: 'transparent', color: primary }
+    : design.bgMode === 'solid'
+    ? { background: primary, color: '#FFFFFF' }
+    : { background: `linear-gradient(135deg, ${primary}, ${secondary})`, color: '#FFFFFF' };
 
   const cardBgStyle = {
     backgroundColor: design.cardBgColor || '#FFFFFF',
@@ -179,6 +183,31 @@ export default function CardCanvasRenderer({
         style={cardBgStyle}
         className="relative overflow-hidden shadow-lg flex flex-col justify-between"
       >
+        {/* Corner L-Frame Accents (like Shakthi Public School style) */}
+        {layoutStyle === 'corner-frame' && (
+          <>
+            <div
+              className="pointer-events-none absolute top-0 left-0 h-5 w-1/2 z-0"
+              style={{ backgroundColor: secondary }}
+            />
+            <div
+              className="pointer-events-none absolute top-0 left-0 w-3.5 h-3/4 z-0"
+              style={{ backgroundColor: secondary }}
+            />
+            <div
+              className="pointer-events-none absolute bottom-0 right-0 h-5 w-1/2 z-0"
+              style={{ backgroundColor: secondary }}
+            />
+            <div
+              className="pointer-events-none absolute bottom-0 right-0 w-3.5 h-3/4 z-0"
+              style={{ backgroundColor: secondary }}
+            />
+            <div
+              className="pointer-events-none absolute inset-2.5 bg-white rounded-sm z-0"
+            />
+          </>
+        )}
+
         {/* Optional Uploaded Background Image */}
         {design.bgImage && (
           <img
@@ -224,9 +253,18 @@ export default function CardCanvasRenderer({
           <>
             {/* FRONT HEADER */}
             <div
-              style={{ ...headerBgStyle, ...getDragStyle('header') }}
+              style={{
+                ...headerBgStyle,
+                ...getDragStyle('header'),
+                ...(layoutStyle === 'wave'
+                  ? { borderBottomLeftRadius: '40% 14px', borderBottomRightRadius: '40% 14px' }
+                  : {}),
+                ...(layoutStyle === 'minimal-white'
+                  ? { borderBottom: `2px solid ${secondary}` }
+                  : {}),
+              }}
               onPointerDown={(e) => handlePointerDown(e, 'header')}
-              className={`relative z-10 px-3.5 py-2.5 text-white ${
+              className={`relative z-10 px-3.5 py-2.5 ${
                 isVertical ? 'text-center' : 'flex items-center gap-2.5'
               }`}
             >
@@ -236,7 +274,11 @@ export default function CardCanvasRenderer({
                 className={`${
                   isVertical ? 'mx-auto mb-1.5' : 'shrink-0'
                 } h-9 w-9 rounded-lg ${
-                  logoPreview ? 'bg-transparent ring-1 ring-white/40' : 'bg-white/20'
+                  logoPreview
+                    ? 'bg-transparent ring-1 ring-black/15'
+                    : isLightHeader
+                    ? 'bg-[#F0FDF4] border border-[#CBD5E1]'
+                    : 'bg-white/20'
                 } flex items-center justify-center overflow-hidden`}
               >
                 {logoPreview ? (
@@ -246,7 +288,9 @@ export default function CardCanvasRenderer({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <GraduationCap className="h-4 w-4 text-white" />
+                  <GraduationCap
+                    className={`h-4 w-4 ${isLightHeader ? 'text-[#14532D]' : 'text-white'}`}
+                  />
                 )}
               </div>
 
@@ -257,16 +301,27 @@ export default function CardCanvasRenderer({
                     fontStyle: design.italic ? 'italic' : 'normal',
                     textDecoration: design.underline ? 'underline' : 'none',
                     textAlign: design.align || (isVertical ? 'center' : 'left'),
+                    color: isLightHeader ? primary : '#FFFFFF',
                   }}
                   className="text-xs leading-tight break-words"
                 >
                   {displayOrg}
                 </p>
                 {includeTagline && tagline?.trim() && (
-                  <p className="text-[9px] text-white/85 break-words mt-0.5">{tagline}</p>
+                  <p
+                    className="text-[9px] break-words mt-0.5"
+                    style={{ color: isLightHeader ? '#334155' : 'rgba(255,255,255,0.88)' }}
+                  >
+                    {tagline}
+                  </p>
                 )}
                 {institutionAddress?.trim() && (
-                  <p className="text-[8px] text-white/80 break-words mt-0.5">{institutionAddress}</p>
+                  <p
+                    className="text-[8px] break-words mt-0.5"
+                    style={{ color: isLightHeader ? '#475569' : 'rgba(255,255,255,0.82)' }}
+                  >
+                    {institutionAddress}
+                  </p>
                 )}
               </div>
             </div>
