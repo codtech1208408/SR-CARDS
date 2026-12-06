@@ -1,0 +1,52 @@
+name: Deploy Frontend to AWS EC2
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy-ec2:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Prepare SSH key
+        id: prep
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          if [ -z "$EC2_SSH_KEY" ]; then
+            echo "EC2_SSH_KEY secret is not configured. Skipping EC2 deploy."
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/ec2_key.pem
+          chmod 600 ~/.ssh/ec2_key.pem
+          echo "has_key=true" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies & build
+        if: steps.prep.outputs.has_key == 'true'
+        run: |
+          npm ci --legacy-peer-deps
+          npm run build
+
+      - name: Upload dist to EC2 & reload Nginx
+        if: steps.prep.outputs.has_key == 'true'
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USER: ${{ secrets.EC2_USER }}
+        run: |
+          HOST="${EC2_HOST:-13.233.194.97}"
+          USER="${EC2_USER:-ubuntu}"
+          ssh -i ~/.ssh/ec2_key.pem -o StrictHostKeyChecking=no "$USER@$HOST" "mkdir -p /var/www/sr-cards && rm -rf /var/www/sr-cards/*"
+          scp -i ~/.ssh/ec2_key.pem -o StrictHostKeyChecking=no -r dist/* "$USER@$HOST:/var/www/sr-cards/"
+          ssh -i ~/.ssh/ec2_key.pem -o StrictHostKeyChecking=no "$USER@$HOST" "sudo find /var/www/sr-cards -type d -exec chmod 755 {} + && sudo find /var/www/sr-cards -type f -exec chmod 644 {} + && sudo nginx -t && sudo systemctl reload nginx"
