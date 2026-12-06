@@ -31,7 +31,7 @@ scp -i $KeyPath -o BatchMode=yes -o ConnectTimeout=15 -r (Join-Path $PSScriptRoo
 Assert-Success 'SCP upload'
 
 Write-Host '4/4 Fixing permissions and reloading Nginx on EC2...' -ForegroundColor Cyan
-ssh -T -i $KeyPath -o BatchMode=yes -o ConnectTimeout=15 "$Ec2User@$Ec2Host" "sudo find /var/www/sr-cards -type d -exec chmod 755 {} + && sudo find /var/www/sr-cards -type f -exec chmod 644 {} + && sudo nginx -t && sudo systemctl reload nginx && exit 0"
+ssh -T -i $KeyPath -o BatchMode=yes -o ConnectTimeout=15 "$Ec2User@$Ec2Host" "sudo find /var/www/sr-cards -type d -exec chmod 755 {} + && sudo find /var/www/sr-cards -type f -exec chmod 644 {} + && sudo nginx -t && sudo nginx -s reload"
 Assert-Success 'Nginx reload'
 
 Write-Host 'Done! Both Vercel and AWS EC2 (http://13.233.194.97/) are updated.' -ForegroundColor Green

@@ -49,4 +49,4 @@ jobs:
           USER="${EC2_USER:-ubuntu}"
           ssh -i ~/.ssh/ec2_key.pem -o StrictHostKeyChecking=no "$USER@$HOST" "mkdir -p /var/www/sr-cards && rm -rf /var/www/sr-cards/*"
           scp -i ~/.ssh/ec2_key.pem -o StrictHostKeyChecking=no -r dist/* "$USER@$HOST:/var/www/sr-cards/"
-          ssh -i ~/.ssh/ec2_key.pem -o StrictHostKeyChecking=no "$USER@$HOST" "sudo find /var/www/sr-cards -type d -exec chmod 755 {} + && sudo find /var/www/sr-cards -type f -exec chmod 644 {} + && sudo nginx -t && sudo systemctl reload nginx"
+          ssh -i ~/.ssh/ec2_key.pem -o StrictHostKeyChecking=no "$USER@$HOST" "sudo find /var/www/sr-cards -type d -exec chmod 755 {} + && sudo find /var/www/sr-cards -type f -exec chmod 644 {} + && sudo nginx -t && sudo nginx -s reload"
