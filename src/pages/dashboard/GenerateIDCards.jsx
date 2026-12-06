@@ -948,12 +948,50 @@ export default function GenerateIDCards() {
                     <select
                       value={design.fontFamily}
                       onChange={(e) => updateDesign({ fontFamily: e.target.value })}
-                      className="rounded-lg border border-[#E2E8F0] px-2 py-1.5"
+                      className="rounded-lg border border-[#E2E8F0] px-2 py-1.5 text-xs"
                     >
-                      <option value="sans">Modern Sans</option>
-                      <option value="clean">Clean UI</option>
-                      <option value="serif">Classic Serif</option>
-                      <option value="mono">Monospace</option>
+                      <optgroup label="Sans-Serif (Modern)">
+                        <option value="sans">Inter (Modern Sans)</option>
+                        <option value="clean">Plus Jakarta Sans</option>
+                        <option value="poppins">Poppins</option>
+                        <option value="montserrat">Montserrat</option>
+                        <option value="roboto">Roboto</option>
+                        <option value="open-sans">Open Sans</option>
+                        <option value="lato">Lato</option>
+                        <option value="nunito">Nunito</option>
+                        <option value="raleway">Raleway</option>
+                        <option value="dm-sans">DM Sans</option>
+                        <option value="work-sans">Work Sans</option>
+                      </optgroup>
+                      <optgroup label="Display & Bold Headings">
+                        <option value="oswald">Oswald</option>
+                        <option value="bebas-neue">Bebas Neue</option>
+                        <option value="anton">Anton</option>
+                        <option value="archivo-black">Archivo Black</option>
+                        <option value="righteous">Righteous</option>
+                        <option value="cinzel">Cinzel</option>
+                      </optgroup>
+                      <optgroup label="Serif (Classic & Formal)">
+                        <option value="serif">Georgia Classic</option>
+                        <option value="playfair">Playfair Display</option>
+                        <option value="merriweather">Merriweather</option>
+                        <option value="lora">Lora</option>
+                        <option value="pt-serif">PT Serif</option>
+                        <option value="libre-baskerville">Libre Baskerville</option>
+                        <option value="cormorant">Cormorant Garamond</option>
+                      </optgroup>
+                      <optgroup label="Handwriting & Script">
+                        <option value="dancing-script">Dancing Script</option>
+                        <option value="pacifico">Pacifico</option>
+                        <option value="great-vibes">Great Vibes</option>
+                        <option value="caveat">Caveat</option>
+                        <option value="sacramento">Sacramento</option>
+                      </optgroup>
+                      <optgroup label="Monospace & Technical">
+                        <option value="roboto-mono">Roboto Mono</option>
+                        <option value="jetbrains-mono">JetBrains Mono</option>
+                        <option value="space-mono">Space Mono</option>
+                      </optgroup>
                     </select>
                     <input
                       type="color"
