@@ -70,10 +70,15 @@ export function AuthProvider({ children }) {
       if (remote) {
         hydratingRef.current = true;
         if (Array.isArray(remote[STORAGE_KEYS.USERS])) setUsers(remote[STORAGE_KEYS.USERS]);
+        else saveRemoteKey(STORAGE_KEYS.USERS, users);
         if (Array.isArray(remote[STORAGE_KEYS.ORDERS])) setOrders(remote[STORAGE_KEYS.ORDERS]);
+        else saveRemoteKey(STORAGE_KEYS.ORDERS, orders);
         if (Array.isArray(remote[STORAGE_KEYS.ADDRESSES])) setAddresses(remote[STORAGE_KEYS.ADDRESSES]);
+        else saveRemoteKey(STORAGE_KEYS.ADDRESSES, addresses);
         if (Array.isArray(remote[STORAGE_KEYS.SAVED_CARDS])) setSavedCards(remote[STORAGE_KEYS.SAVED_CARDS]);
+        else saveRemoteKey(STORAGE_KEYS.SAVED_CARDS, savedCards);
         if (Array.isArray(remote[STORAGE_KEYS.MASTER_DESIGNS])) setMasterDesigns(remote[STORAGE_KEYS.MASTER_DESIGNS]);
+        else saveRemoteKey(STORAGE_KEYS.MASTER_DESIGNS, masterDesigns);
         if (Array.isArray(remote[STORAGE_KEYS.ACTIVITIES])) setActivities(remote[STORAGE_KEYS.ACTIVITIES]);
         if (remote[STORAGE_KEYS.INSTITUTION]) setInstitution(remote[STORAGE_KEYS.INSTITUTION]);
         setTimeout(() => {
