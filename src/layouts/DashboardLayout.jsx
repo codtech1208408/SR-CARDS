@@ -13,6 +13,9 @@ import {
   X,
   ChevronDown,
   ExternalLink,
+  Sparkles,
+  LayoutTemplate,
+  Truck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import WhatsAppButton from '../components/WhatsAppButton';
@@ -25,6 +28,13 @@ const sidebarItems = [
   { label: 'My Orders', path: '/dashboard/orders', icon: ClipboardList },
   { label: 'Delivery Addresses', path: '/dashboard/addresses', icon: MapPin },
   { label: 'Account Settings', path: '/dashboard/settings', icon: Settings },
+];
+
+const bottomNavItems = [
+  { label: 'Saved Cards', path: '/dashboard/saved-cards', icon: CreditCard },
+  { label: 'Generate ID', path: '/dashboard/generate', icon: Sparkles },
+  { label: 'Templates', path: '/templates', icon: LayoutTemplate },
+  { label: 'Track Order', path: '/dashboard/orders', icon: Truck },
 ];
 
 export default function DashboardLayout() {
@@ -248,7 +258,7 @@ export default function DashboardLayout() {
 
         {/* Main Content Area */}
         <div className="flex-1 min-w-0 lg:pl-64">
-          <main className="p-4 sm:p-6 lg:p-8">
+          <main className="p-4 sm:p-6 lg:p-8 pb-24 sm:pb-6 lg:pb-8">
             <div className="mx-auto max-w-6xl">
               {pathname !== '/dashboard' && (
                 <BackNavigationBar
@@ -269,6 +279,39 @@ export default function DashboardLayout() {
           </main>
         </div>
       </div>
+
+      {/* Mobile Bottom Nav Bar */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white border-t border-[#E2E8F0] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+        <div className="grid grid-cols-4 h-16">
+          {bottomNavItems.map(({ label, path, icon: Icon }) => {
+            const isActive = pathname === path || pathname.startsWith(path + '/');
+            return (
+              <Link
+                key={path}
+                to={path}
+                className="flex flex-col items-center justify-center gap-1 transition-colors"
+              >
+                <div
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
+                    isActive
+                      ? 'bg-[#14532D] text-white'
+                      : 'bg-transparent text-[#64748B]'
+                  }`}
+                >
+                  <Icon className="h-5 w-5" strokeWidth={2.2} />
+                </div>
+                <span
+                  className={`text-[10px] font-bold leading-none ${
+                    isActive ? 'text-[#14532D]' : 'text-[#94A3B8]'
+                  }`}
+                >
+                  {label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
 
       <WhatsAppButton />
     </div>
