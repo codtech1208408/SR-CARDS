@@ -1465,14 +1465,18 @@ export default function GenerateIDCards() {
                     onClick={() => {
                       setSelectedTemplate(tpl);
                       if (tpl.orientation) setOrientation(tpl.orientation);
+                      const isAdminUpload = Boolean(tpl.cardImage && !String(tpl.id || '').startsWith('tpl-'));
                       const isCornerTpl = tpl.id === 'tpl-03' || tpl.id === 'tpl-04';
-                      const nextLayout = isCornerTpl
+                      const nextLayout = isAdminUpload
+                        ? 'minimal-white'
+                        : isCornerTpl
                         ? 'corner-frame'
                         : tpl.variant === 'swoosh'
                         ? 'wave'
                         : 'banner';
                       updateDesign({
                         layoutStyle: nextLayout,
+                        bgImage: isAdminUpload ? tpl.cardImage : '',
                         primaryColor: isCornerTpl ? '#1E1B8B' : tpl.accentColor || '#14532D',
                         secondaryColor: tpl.accentColor || '#15803D',
                         ...(isCornerTpl ? { photoShape: 'rectangle', cornerStyle: 'sharp' } : {}),

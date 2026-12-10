@@ -7,6 +7,11 @@ import {
   ArrowRight,
   Building2,
   Activity,
+  LayoutTemplate,
+  UploadCloud,
+  Package,
+  ChevronRight,
+  IdCard,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePageSEO } from '../../utils/seo';
@@ -56,7 +61,104 @@ export default function DashboardOverview() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
+      {/* Mobile App Home View (matches reference design) */}
+      <div className="sm:hidden space-y-4">
+        <div>
+          <h1 className="text-xl font-extrabold text-[#172B20]">
+            Hello, {currentUser?.name || 'User'} 👋
+          </h1>
+          <p className="text-xs text-[#64748B] mt-0.5">
+            Create, manage and order ID cards easily
+          </p>
+        </div>
+
+        {/* Create ID Cards Primary CTA */}
+        <Link
+          to="/dashboard/generate"
+          className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-[#14532D] to-[#15803D] p-4 text-white shadow-md active:scale-[0.99] transition-transform"
+        >
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
+              <IdCard className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <p className="text-base font-extrabold leading-tight">Create ID Cards</p>
+              <p className="text-[11px] text-emerald-100 mt-0.5">
+                Design, generate &amp; order ID Cards
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="h-5 w-5 text-white/90 shrink-0" />
+        </Link>
+
+        {/* 2x2 Quick Action Grid */}
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            to="/dashboard/templates"
+            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-center card-shadow active:scale-[0.98] transition-transform"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0FDF4] text-[#15803D]">
+              <LayoutTemplate className="h-5 w-5" />
+            </div>
+            <span className="text-xs font-bold text-[#172B20]">Templates</span>
+          </Link>
+
+          <Link
+            to="/dashboard/generate"
+            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-center card-shadow active:scale-[0.98] transition-transform"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0FDF4] text-[#15803D]">
+              <UploadCloud className="h-5 w-5" />
+            </div>
+            <span className="text-xs font-bold text-[#172B20]">Bulk Upload (Excel)</span>
+          </Link>
+
+          <Link
+            to="/dashboard/saved-cards"
+            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-center card-shadow active:scale-[0.98] transition-transform"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0FDF4] text-[#15803D]">
+              <CreditCard className="h-5 w-5" />
+            </div>
+            <span className="text-xs font-bold text-[#172B20]">My Cards</span>
+          </Link>
+
+          <Link
+            to="/dashboard/orders"
+            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-center card-shadow active:scale-[0.98] transition-transform"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0FDF4] text-[#15803D]">
+              <Package className="h-5 w-5" />
+            </div>
+            <span className="text-xs font-bold text-[#172B20]">Orders</span>
+          </Link>
+        </div>
+
+        {/* Ready-to-Use ID Card Templates Banner */}
+        <Link
+          to="/dashboard/templates"
+          className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-[#14532D] to-[#16A34A] p-4 text-white shadow-md active:scale-[0.99] transition-transform"
+        >
+          <div>
+            <p className="text-sm font-extrabold leading-snug">
+              Ready-to-Use
+              <br />
+              ID Card Templates
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="flex -space-x-2">
+              <div className="h-11 w-8 rounded-md bg-white/90 border border-white shadow-sm -rotate-6" />
+              <div className="h-11 w-8 rounded-md bg-emerald-100 border border-white shadow-sm rotate-6" />
+            </div>
+            <ChevronRight className="h-5 w-5 text-white shrink-0" />
+          </div>
+        </Link>
+      </div>
+
+      {/* Desktop Overview */}
+      <div className="hidden sm:block space-y-6">
+        {/* Welcome Banner */}
       <div className="rounded-2xl bg-gradient-to-r from-[#14532D] to-[#15803D] p-6 sm:p-8 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-[#DCFCE7]">
@@ -166,6 +268,7 @@ export default function DashboardOverview() {
             ))}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );

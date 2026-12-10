@@ -33,10 +33,10 @@ const sidebarItems = [
 
 const bottomNavItems = [
   { label: 'Home', path: '/dashboard', icon: Home, end: true },
-  { label: 'Saved Cards', path: '/dashboard/saved-cards', icon: CreditCard },
-  { label: 'Generate ID', path: '/dashboard/generate', icon: Sparkles },
   { label: 'Templates', path: '/dashboard/templates', icon: LayoutTemplate },
-  { label: 'Track Order', path: '/dashboard/orders', icon: Truck },
+  { label: 'Create', path: '/dashboard/generate', icon: Sparkles, isCenter: true },
+  { label: 'Orders', path: '/dashboard/orders', icon: Truck },
+  { label: 'Profile', path: '/dashboard/profile', icon: User },
 ];
 
 export default function DashboardLayout() {
@@ -285,8 +285,28 @@ export default function DashboardLayout() {
       {/* Mobile Bottom Nav Bar */}
       <nav className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-white border-t border-[#E2E8F0] shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
         <div className="grid grid-cols-5 h-16">
-          {bottomNavItems.map(({ label, path, icon: Icon, end }) => {
+          {bottomNavItems.map(({ label, path, icon: Icon, end, isCenter }) => {
             const isActive = end ? pathname === path : pathname === path || pathname.startsWith(path + '/');
+            if (isCenter) {
+              return (
+                <Link
+                  key={path}
+                  to={path}
+                  className="flex flex-col items-center justify-center gap-0.5 -mt-4"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#15803D] text-white shadow-lg ring-4 ring-white">
+                    <span className="text-2xl font-bold leading-none">+</span>
+                  </div>
+                  <span
+                    className={`text-[10px] font-bold leading-none ${
+                      isActive ? 'text-[#14532D]' : 'text-[#64748B]'
+                    }`}
+                  >
+                    {label}
+                  </span>
+                </Link>
+              );
+            }
             return (
               <Link
                 key={path}
