@@ -1,10 +1,10 @@
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, MoreHorizontal, Bookmark, ShoppingCart, Plus } from 'lucide-react';
+import { ArrowLeft, Bookmark, ShoppingCart, Plus, Trash2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export default function GeneratedCards() {
   const navigate = useNavigate();
-  const { generatedCards, cartIds, setCartIds } = useApp();
+  const { generatedCards, removeCard, cartIds, setCartIds } = useApp();
 
   const allSelected = generatedCards.length > 0 && cartIds.length === generatedCards.length;
 
@@ -67,7 +67,17 @@ export default function GeneratedCards() {
                     {card.classOrDesig} | {card.idNumber}
                   </p>
                 </div>
-                <MoreHorizontal className="h-4 w-4 text-[#94A3B8] shrink-0" />
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    removeCard(card.id);
+                  }}
+                  className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg shrink-0"
+                  title="Remove card"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
               </div>
             );
           })}
@@ -86,7 +96,7 @@ export default function GeneratedCards() {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/enter-details')}
+            onClick={() => navigate('/customize')}
             className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#15803D] bg-[#F0FDF4] py-2.5 text-xs font-bold text-[#15803D]"
           >
             <Plus className="h-3.5 w-3.5" />

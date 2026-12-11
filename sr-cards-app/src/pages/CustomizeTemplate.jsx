@@ -51,11 +51,25 @@ const FONTS = [
   { label: 'Roboto Mono', value: '"Roboto Mono", monospace' },
 ];
 
+const SELECTABLE_FIELDS = [
+  { key: 'fullName', label: '1. Name' },
+  { key: 'father', label: '2. Father' },
+  { key: 'classOrDesig', label: '3. Class' },
+  { key: 'section', label: '4. Section' },
+  { key: 'phone', label: '5. Phone' },
+  { key: 'academicYear', label: '6. Academic Year' },
+  { key: 'idNumber', label: '7. Roll No.' },
+  { key: 'bloodGroup', label: '8. Blood Group' },
+  { key: 'address', label: '9. Resi. Address' },
+];
+
 export default function CustomizeTemplate() {
   const navigate = useNavigate();
   const { selectedTemplate, setSelectedTemplate } = useApp();
   const [activeTool, setActiveTool] = useState('color');
   const [side, setSide] = useState('front');
+  const [fieldWarning, setFieldWarning] = useState('');
+  const [customFieldName, setCustomFieldName] = useState('');
 
   const handleToolClick = (id) => {
     setActiveTool(id);
@@ -76,8 +90,43 @@ export default function CustomizeTemplate() {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => setSelectedTemplate({ ...selectedTemplate, [key]: reader.result });
+    reader.onload = () => {
+      if (key === 'logo') {
+        setSelectedTemplate({ ...selectedTemplate, logo: reader.result, originalLogo: reader.result });
+      } else {
+        setSelectedTemplate({ ...selectedTemplate, [key]: reader.result });
+      }
+    };
     reader.readAsDataURL(file);
+  };
+
+  const handleRemoveLogoBg = () => {
+    const src = selectedTemplate.originalLogo || selectedTemplate.logo;
+    if (!src) return;
+    const img = new window.Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = imageData.data;
+      // Sample top-left corner pixel as background color
+      const bgR = d[0], bgG = d[1], bgB = d[2];
+      const tolerance = 48;
+      for (let i = 0; i < d.length; i += 4) {
+        const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
+        if (dist < tolerance) {
+          d[i + 3] = 0;
+        } else if (dist < tolerance + 20) {
+          d[i + 3] = Math.round(((dist - tolerance) / 20) * d[i + 3]);
+        }
+      }
+      ctx.putImageData(imageData, 0, 0);
+      setSelectedTemplate({ ...selectedTemplate, logo: canvas.toDataURL('image/png') });
+    };
+    img.src = src;
   };
 
   return (
@@ -137,19 +186,19 @@ export default function CustomizeTemplate() {
           {activeTool === 'text' && (
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="text"
+                <textarea
+                  rows={2}
                   placeholder="School / College Name"
                   value={selectedTemplate.orgName || ''}
                   onChange={(e) => setSelectedTemplate({ ...selectedTemplate, orgName: e.target.value })}
-                  className="rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-xs font-bold"
+                  className="rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-xs font-bold resize-none leading-tight"
                 />
-                <input
-                  type="text"
+                <textarea
+                  rows={2}
                   placeholder="Subtitle"
                   value={selectedTemplate.subOrg || ''}
                   onChange={(e) => setSelectedTemplate({ ...selectedTemplate, subOrg: e.target.value })}
-                  className="rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-xs font-bold"
+                  className="rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-xs font-bold resize-none leading-tight"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2 text-[11px]">
@@ -192,6 +241,30 @@ export default function CustomizeTemplate() {
                   </div>
                 </div>
               </div>
+              <div className="grid grid-cols-2 gap-2 text-[11px] font-semibold text-[#475569]">
+                <label className="flex flex-col gap-1">
+                  <span>Name Size ({selectedTemplate.orgFontSize || 8}px)</span>
+                  <input
+                    type="range"
+                    min="8"
+                    max="16"
+                    value={selectedTemplate.orgFontSize || 8}
+                    onChange={(e) => setSelectedTemplate({ ...selectedTemplate, orgFontSize: Number(e.target.value) })}
+                    className="w-full accent-[#15803D]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1">
+                  <span>Sub Size ({selectedTemplate.subOrgFontSize || 8}px)</span>
+                  <input
+                    type="range"
+                    min="6"
+                    max="14"
+                    value={selectedTemplate.subOrgFontSize || 8}
+                    onChange={(e) => setSelectedTemplate({ ...selectedTemplate, subOrgFontSize: Number(e.target.value) })}
+                    className="w-full accent-[#15803D]"
+                  />
+                </label>
+              </div>
             </div>
           )}
 
@@ -202,29 +275,50 @@ export default function CustomizeTemplate() {
                 Upload Logo Image
                 <input type="file" accept="image/*" className="hidden" onChange={handleFileUpload('logo')} />
               </label>
-              <div className="space-y-1.5 text-[11px]">
-                <div className="flex items-center justify-between rounded-lg border border-[#E2E8F0] px-2.5 py-1.5">
-                  <span className="text-[#64748B] font-semibold">Shape:</span>
-                  <div className="flex gap-1.5">
-                    {[
-                      { id: 'square', label: 'Square' },
-                      { id: 'round', label: 'Round' },
-                    ].map((s) => (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => setSelectedTemplate({ ...selectedTemplate, logoShape: s.id })}
-                        className={`px-2 py-0.5 rounded font-bold ${
-                          (selectedTemplate.logoShape || 'square') === s.id
-                            ? 'bg-[#15803D] text-white'
-                            : 'bg-[#F1F5F9] text-[#475569]'
-                        }`}
-                      >
-                        {s.label}
-                      </button>
-                    ))}
+              {selectedTemplate.logo && (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={handleRemoveLogoBg}
+                      className="rounded-lg bg-[#15803D] py-1.5 text-[11px] font-bold text-white"
+                    >
+                      Remove Background
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        selectedTemplate.originalLogo &&
+                        setSelectedTemplate({ ...selectedTemplate, logo: selectedTemplate.originalLogo })
+                      }
+                      className="rounded-lg border border-[#E2E8F0] bg-white py-1.5 text-[11px] font-bold text-[#475569]"
+                    >
+                      Restore Original
+                    </button>
                   </div>
+                  {selectedTemplate.originalLogo && selectedTemplate.logo !== selectedTemplate.originalLogo && (
+                    <div className="grid grid-cols-2 gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-1.5 text-center text-[10px] font-semibold text-[#64748B]">
+                      <div>
+                        <img
+                          src={selectedTemplate.originalLogo}
+                          alt="Original"
+                          className="mx-auto h-8 w-8 object-contain"
+                        />
+                        <span>Original</span>
+                      </div>
+                      <div>
+                        <img
+                          src={selectedTemplate.logo}
+                          alt="Transparent"
+                          className="mx-auto h-8 w-8 object-contain"
+                        />
+                        <span className="text-[#15803D]">Transparent</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
+              )}
+              <div className="space-y-1.5 text-[11px]">
                 <div className="flex items-center justify-between rounded-lg border border-[#E2E8F0] px-2.5 py-1.5">
                   <span className="text-[#64748B] font-semibold">Position:</span>
                   <div className="flex gap-1.5">
@@ -256,6 +350,32 @@ export default function CustomizeTemplate() {
                   className="flex-1 accent-[#15803D]"
                 />
               </label>
+
+              {/* Signature Upload + Signatory Label */}
+              <div className="pt-2 border-t border-[#E2E8F0] space-y-2">
+                <p className="text-[11px] font-bold text-[#172B20]">Signature</p>
+                <div className="flex items-center gap-2.5">
+                  <div className="h-10 w-16 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden flex items-center justify-center shrink-0">
+                    {selectedTemplate.signature ? (
+                      <img src={selectedTemplate.signature} alt="Signature" className="h-full w-full object-contain" />
+                    ) : (
+                      <span className="text-[10px] font-bold text-[#94A3B8]">Sign</span>
+                    )}
+                  </div>
+                  <label className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] py-2 text-xs font-semibold text-[#172B20] cursor-pointer hover:bg-[#F1F5F9]">
+                    <Upload className="h-3.5 w-3.5 text-[#15803D]" />
+                    Upload Signature
+                    <input type="file" accept="image/*" className="hidden" onChange={handleFileUpload('signature')} />
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Signature label (e.g. Principal, HOD, Authorized Signature)"
+                  value={selectedTemplate.signatureLabel ?? 'Authorized Signatory'}
+                  onChange={(e) => setSelectedTemplate({ ...selectedTemplate, signatureLabel: e.target.value })}
+                  className="w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-xs focus:border-[#15803D] focus:outline-none"
+                />
+              </div>
             </div>
           )}
 
@@ -332,15 +452,28 @@ export default function CustomizeTemplate() {
           )}
 
           {activeTool === 'element' && (
-            <label className="flex items-center justify-between font-semibold text-[#172B20] cursor-pointer">
-              <span>Show Barcode on Card</span>
-              <input
-                type="checkbox"
-                checked={selectedTemplate.showBarcode !== false}
-                onChange={(e) => setSelectedTemplate({ ...selectedTemplate, showBarcode: e.target.checked })}
-                className="h-4 w-4 accent-[#15803D]"
-              />
-            </label>
+            <div className="space-y-2">
+              <label className="flex items-center justify-between font-semibold text-[#172B20] cursor-pointer">
+                <span>Show Barcode on Card</span>
+                <input
+                  type="checkbox"
+                  checked={selectedTemplate.showBarcode !== false}
+                  onChange={(e) => setSelectedTemplate({ ...selectedTemplate, showBarcode: e.target.checked })}
+                  className="h-4 w-4 accent-[#15803D]"
+                />
+              </label>
+              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#475569]">
+                <span>Photo Size ({selectedTemplate.photoSize || 92}px)</span>
+                <input
+                  type="range"
+                  min="64"
+                  max="120"
+                  value={selectedTemplate.photoSize || 92}
+                  onChange={(e) => setSelectedTemplate({ ...selectedTemplate, photoSize: Number(e.target.value) })}
+                  className="flex-1 accent-[#15803D]"
+                />
+              </label>
+            </div>
           )}
 
           {activeTool === 'reset' && (
@@ -365,6 +498,89 @@ export default function CustomizeTemplate() {
               <span>{label}</span>
             </button>
           ))}
+        </div>
+
+        {/* Select Fields (Checkboxes Only, Max 6) */}
+        <div className="w-full rounded-2xl border border-[#E2E8F0] bg-white p-3 shadow-sm">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-xs font-bold text-[#172B20]">Select Fields</p>
+            <span className="text-[10px] font-semibold text-[#64748B]">
+              {(selectedTemplate.enabledFields || SELECTABLE_FIELDS.slice(0, 6).map((f) => f.key)).length}/8
+            </span>
+          </div>
+          {fieldWarning && (
+            <p className="mb-2 rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-[10.5px] font-semibold text-amber-800">
+              {fieldWarning}
+            </p>
+          )}
+          <div className="grid grid-cols-3 gap-1.5 text-[10.5px]">
+            {[...SELECTABLE_FIELDS, ...(selectedTemplate.customFields || [])].map(({ key, label }) => {
+              const current = selectedTemplate.enabledFields || SELECTABLE_FIELDS.slice(0, 6).map((f) => f.key);
+              const checked = current.includes(key);
+              return (
+                <label
+                  key={key}
+                  className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 cursor-pointer font-semibold ${
+                    checked ? 'border-[#15803D] bg-[#F0FDF4] text-[#14532D]' : 'border-[#E2E8F0] text-[#64748B]'
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => {
+                      if (!checked && current.length >= 8) {
+                        setFieldWarning('Maximum 8 fields allowed. Please uncheck any one of the 8 fields first.');
+                        return;
+                      }
+                      setFieldWarning('');
+                      const next = checked ? current.filter((k) => k !== key) : [...current, key];
+                      setSelectedTemplate({ ...selectedTemplate, enabledFields: next });
+                    }}
+                    className="h-3.5 w-3.5 accent-[#15803D] rounded shrink-0"
+                  />
+                  <span className="truncate">{label}</span>
+                </label>
+              );
+            })}
+          </div>
+          <div className="mt-2.5 flex items-center gap-2">
+            <input
+              type="text"
+              placeholder="Custom field (e.g. House)"
+              value={customFieldName}
+              onChange={(e) => setCustomFieldName(e.target.value)}
+              className="flex-1 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs focus:border-[#15803D] focus:bg-white focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                const trimmed = customFieldName.trim();
+                if (!trimmed) return;
+                const current = selectedTemplate.enabledFields || SELECTABLE_FIELDS.slice(0, 6).map((f) => f.key);
+                if (current.length >= 8) {
+                  setFieldWarning('Maximum 8 fields allowed. Please uncheck any one of the 8 fields first.');
+                  return;
+                }
+                setFieldWarning('');
+                const existingCustom = selectedTemplate.customFields || [];
+                const newKey = `custom_${Date.now()}`;
+                const newField = {
+                  key: newKey,
+                  label: `${SELECTABLE_FIELDS.length + existingCustom.length + 1}. ${trimmed}`,
+                  name: trimmed,
+                };
+                setSelectedTemplate({
+                  ...selectedTemplate,
+                  customFields: [...existingCustom, newField],
+                  enabledFields: [...current, newKey],
+                });
+                setCustomFieldName('');
+              }}
+              className="rounded-xl bg-[#15803D] px-3.5 py-1.5 text-xs font-bold text-white shrink-0"
+            >
+              + Add
+            </button>
+          </div>
         </div>
       </main>
 

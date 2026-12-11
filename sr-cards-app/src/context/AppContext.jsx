@@ -114,6 +114,11 @@ export function AppProvider({ children }) {
     return newCard;
   };
 
+  const removeCard = (id) => {
+    setGeneratedCards((prev) => prev.filter((c) => c.id !== id));
+    setCartIds((prev) => prev.filter((x) => x !== id));
+  };
+
   const placeOrder = (amount, count) => {
     const orderedCards = generatedCards.filter((c) => cartIds.includes(c.id));
     const newOrder = {
@@ -146,6 +151,7 @@ export function AppProvider({ children }) {
         setSelectedTemplate,
         generatedCards,
         addCard,
+        removeCard,
         cartIds,
         setCartIds,
         orders,

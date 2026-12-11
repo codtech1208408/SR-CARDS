@@ -17,8 +17,24 @@ const DEFAULT_FIELDS = [
 
 export default function EnterDetails() {
   const navigate = useNavigate();
-  const { addCard } = useApp();
-  const [fields, setFields] = useState(DEFAULT_FIELDS);
+  const { addCard, selectedTemplate } = useApp();
+  const [fields, setFields] = useState(() => {
+    const custom = (selectedTemplate?.customFields || []).map((cf) => ({
+      key: cf.key,
+      label: cf.label,
+      placeholder: `Enter ${cf.name || cf.label}`,
+      enabled: !selectedTemplate?.enabledFields || selectedTemplate.enabledFields.includes(cf.key),
+      isCustom: true,
+      value: '',
+    }));
+    return [
+      ...DEFAULT_FIELDS.map((f) => ({
+        ...f,
+        enabled: !selectedTemplate?.enabledFields || selectedTemplate.enabledFields.includes(f.key),
+      })),
+      ...custom,
+    ];
+  });
   const [customLabel, setCustomLabel] = useState('');
   const [photo, setPhoto] = useState('');
   const [signature, setSignature] = useState('');
@@ -207,24 +223,6 @@ export default function EnterDetails() {
             </div>
           </div>
 
-          {/* Signature Upload */}
-          <div className="rounded-xl border border-[#E2E8F0] bg-white p-3">
-            <label className="block text-xs font-bold text-[#172B20] mb-2">Signature</label>
-            <div className="flex items-center gap-3">
-              <div className="h-12 w-20 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden flex items-center justify-center shrink-0">
-                {signature ? (
-                  <img src={signature} alt="Signature" className="h-full w-full object-contain" />
-                ) : (
-                  <span className="text-[11px] font-bold text-[#94A3B8]">Sign</span>
-                )}
-              </div>
-              <label className="flex-1 flex items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-2 text-xs font-semibold text-[#172B20] cursor-pointer hover:bg-[#F1F5F9]">
-                <Upload className="h-3.5 w-3.5 text-[#15803D]" />
-                Upload Signature
-                <input type="file" accept="image/*" className="hidden" onChange={handleSignatureUpload} />
-              </label>
-            </div>
-          </div>
         </form>
       </main>
 
