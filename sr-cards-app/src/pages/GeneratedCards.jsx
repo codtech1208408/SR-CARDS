@@ -114,11 +114,11 @@ export default function GeneratedCards() {
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => navigate('/home')}
+            onClick={() => navigate(-1)}
             className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#172B20]"
           >
-            <Bookmark className="h-3.5 w-3.5 text-[#15803D]" />
-            Save to My Cards
+            <ArrowLeft className="h-3.5 w-3.5 text-[#15803D]" />
+            Back
           </button>
           <button
             type="button"
@@ -133,7 +133,7 @@ export default function GeneratedCards() {
             className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#15803D] bg-[#F0FDF4] py-2.5 text-xs font-bold text-[#15803D]"
           >
             <Plus className="h-3.5 w-3.5" />
-            Generate New Card
+            Select to Make More Cards
           </button>
         </div>
         <button
