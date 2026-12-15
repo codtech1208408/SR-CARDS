@@ -12,6 +12,8 @@ import {
   RotateCcw,
   Check,
   Upload,
+  Crop,
+  RotateCw,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import IDCardPreview from '../components/IDCardPreview';
@@ -52,15 +54,14 @@ const FONTS = [
 ];
 
 const SELECTABLE_FIELDS = [
-  { key: 'fullName', label: '1. Name' },
-  { key: 'father', label: '2. Father' },
-  { key: 'classOrDesig', label: '3. Class' },
-  { key: 'section', label: '4. Section' },
-  { key: 'phone', label: '5. Phone' },
-  { key: 'academicYear', label: '6. Academic Year' },
-  { key: 'idNumber', label: '7. Roll No.' },
-  { key: 'bloodGroup', label: '8. Blood Group' },
-  { key: 'address', label: '9. Resi. Address' },
+  { key: 'father', label: '1. Father' },
+  { key: 'classOrDesig', label: '2. Class' },
+  { key: 'section', label: '3. Section' },
+  { key: 'phone', label: '4. Phone' },
+  { key: 'academicYear', label: '5. Academic Year' },
+  { key: 'idNumber', label: '6. Roll No.' },
+  { key: 'bloodGroup', label: '7. Blood Group' },
+  { key: 'address', label: '8. Resi. Address' },
 ];
 
 export default function CustomizeTemplate() {
@@ -70,6 +71,61 @@ export default function CustomizeTemplate() {
   const [side, setSide] = useState('front');
   const [fieldWarning, setFieldWarning] = useState('');
   const [customFieldName, setCustomFieldName] = useState('');
+  const [cropTarget, setCropTarget] = useState(null);
+  const [cropZoom, setCropZoom] = useState(1);
+  const [cropX, setCropX] = useState(50);
+  const [cropY, setCropY] = useState(50);
+  const draftCardData = (() => {
+    try {
+      const raw = sessionStorage.getItem('sr_cards_draft_details');
+      return raw ? JSON.parse(raw) : undefined;
+    } catch {
+      return undefined;
+    }
+  })();
+
+  const handleRotateImage = (field) => {
+    const src = selectedTemplate?.[field];
+    if (!src) return;
+    const img = new window.Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.height;
+      canvas.height = img.width;
+      const ctx = canvas.getContext('2d');
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      setSelectedTemplate({ ...selectedTemplate, [field]: canvas.toDataURL('image/png') });
+    };
+    img.src = src;
+  };
+
+  const applyCropImage = () => {
+    const src = cropTarget ? selectedTemplate?.[cropTarget] : null;
+    if (!src) return;
+    const img = new window.Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const isSig = cropTarget === 'signature';
+      canvas.width = 400;
+      canvas.height = isSig ? 200 : 400;
+      const ctx = canvas.getContext('2d');
+      const cropW = Math.min(img.width, img.height * (canvas.width / canvas.height)) / cropZoom;
+      const cropH = cropW * (canvas.height / canvas.width);
+      const maxOffsetX = Math.max(0, img.width - cropW);
+      const maxOffsetY = Math.max(0, img.height - cropH);
+      const sx = (cropX / 100) * maxOffsetX;
+      const sy = (cropY / 100) * maxOffsetY;
+      ctx.drawImage(img, sx, sy, cropW, cropH, 0, 0, canvas.width, canvas.height);
+      setSelectedTemplate({ ...selectedTemplate, [cropTarget]: canvas.toDataURL('image/png') });
+      setCropTarget(null);
+      setCropZoom(1);
+      setCropX(50);
+      setCropY(50);
+    };
+    img.src = src;
+  };
 
   const handleToolClick = (id) => {
     setActiveTool(id);
@@ -93,6 +149,8 @@ export default function CustomizeTemplate() {
     reader.onload = () => {
       if (key === 'logo') {
         setSelectedTemplate({ ...selectedTemplate, logo: reader.result, originalLogo: reader.result });
+      } else if (key === 'signature') {
+        setSelectedTemplate({ ...selectedTemplate, signature: reader.result, originalSignature: reader.result });
       } else {
         setSelectedTemplate({ ...selectedTemplate, [key]: reader.result });
       }
@@ -100,8 +158,8 @@ export default function CustomizeTemplate() {
     reader.readAsDataURL(file);
   };
 
-  const handleRemoveLogoBg = () => {
-    const src = selectedTemplate.originalLogo || selectedTemplate.logo;
+  const handleRemoveBg = (field, originalField) => {
+    const src = selectedTemplate[originalField] || selectedTemplate[field];
     if (!src) return;
     const img = new window.Image();
     img.onload = () => {
@@ -124,7 +182,7 @@ export default function CustomizeTemplate() {
         }
       }
       ctx.putImageData(imageData, 0, 0);
-      setSelectedTemplate({ ...selectedTemplate, logo: canvas.toDataURL('image/png') });
+      setSelectedTemplate({ ...selectedTemplate, [field]: canvas.toDataURL('image/png') });
     };
     img.src = src;
   };
@@ -159,7 +217,7 @@ export default function CustomizeTemplate() {
               </button>
             ))}
           </div>
-          <IDCardPreview template={selectedTemplate} side={side} />
+          <IDCardPreview template={selectedTemplate} side={side} cardData={draftCardData} />
           <div className="grid grid-cols-2 gap-2 w-56">
             {['Horizontal', 'Vertical'].map((orient) => {
               const active = (selectedTemplate.orientation || 'Vertical') === orient;
@@ -269,18 +327,46 @@ export default function CustomizeTemplate() {
           )}
 
           {activeTool === 'logo' && (
-            <div className="space-y-2">
-              <label className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#15803D] bg-[#F0FDF4] py-2 font-semibold text-[#15803D] cursor-pointer">
-                <Upload className="h-4 w-4" />
-                Upload Logo Image
-                <input type="file" accept="image/*" className="hidden" onChange={handleFileUpload('logo')} />
-              </label>
+            <div className="space-y-3">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-2.5">
+                <p className="text-[11px] font-bold text-[#172B20]">Logo</p>
+                <div className="flex items-center gap-2.5">
+                  <div className="h-10 w-16 rounded-xl border border-[#E2E8F0] bg-white overflow-hidden flex items-center justify-center shrink-0">
+                    {selectedTemplate.logo ? (
+                      <img src={selectedTemplate.logo} alt="Logo" className="h-full w-full object-contain" />
+                    ) : (
+                      <span className="text-[10px] font-bold text-[#94A3B8]">Logo</span>
+                    )}
+                  </div>
+                  <label className="flex-1 flex items-center justify-center gap-2 rounded-xl border border-dashed border-[#15803D] bg-[#F0FDF4] py-2 font-semibold text-[#15803D] cursor-pointer">
+                    <Upload className="h-4 w-4" />
+                    Upload Logo Image
+                    <input type="file" accept="image/*" className="hidden" onChange={handleFileUpload('logo')} />
+                  </label>
+                </div>
               {selectedTemplate.logo && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={handleRemoveLogoBg}
+                      onClick={() => setCropTarget('logo')}
+                      className="flex items-center justify-center gap-1 rounded-lg bg-[#15803D] py-1.5 text-[11px] font-bold text-white"
+                    >
+                      Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCropTarget('logo')}
+                      className="flex items-center justify-center gap-1 rounded-lg border border-[#E2E8F0] bg-white py-1.5 text-[11px] font-semibold text-[#172B20]"
+                    >
+                      <Crop className="h-3.5 w-3.5 text-[#15803D]" />
+                      Crop &amp; Adjust
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveBg('logo', 'originalLogo')}
                       className="rounded-lg bg-[#15803D] py-1.5 text-[11px] font-bold text-white"
                     >
                       Remove Background
@@ -352,7 +438,7 @@ export default function CustomizeTemplate() {
               </label>
 
               {/* Signature Upload + Signatory Label */}
-              <div className="pt-2 border-t border-[#E2E8F0] space-y-2">
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 space-y-2.5">
                 <p className="text-[11px] font-bold text-[#172B20]">Signature</p>
                 <div className="flex items-center gap-2.5">
                   <div className="h-10 w-16 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] overflow-hidden flex items-center justify-center shrink-0">
@@ -368,21 +454,53 @@ export default function CustomizeTemplate() {
                     <input type="file" accept="image/*" className="hidden" onChange={handleFileUpload('signature')} />
                   </label>
                 </div>
+                {selectedTemplate.signature && (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => setCropTarget('signature')}
+                      className="flex items-center justify-center gap-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 text-[11px] font-semibold text-[#172B20]"
+                    >
+                      <Crop className="h-3.5 w-3.5 text-[#15803D]" />
+                      Crop &amp; Adjust
+                    </button>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveBg('signature', 'originalSignature')}
+                        className="rounded-lg bg-[#15803D] py-1.5 text-[11px] font-bold text-white"
+                      >
+                        Remove Background
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          selectedTemplate.originalSignature &&
+                          setSelectedTemplate({ ...selectedTemplate, signature: selectedTemplate.originalSignature })
+                        }
+                        className="rounded-lg border border-[#E2E8F0] bg-white py-1.5 text-[11px] font-bold text-[#475569]"
+                      >
+                        Restore Original
+                      </button>
+                    </div>
+                  </div>
+                )}
                 <input
                   type="text"
                   placeholder="Signature label (e.g. Principal, HOD, Authorized Signature)"
-                  value={selectedTemplate.signatureLabel ?? 'Authorized Signatory'}
+                  value={selectedTemplate.signatureLabel ?? ''}
                   onChange={(e) => setSelectedTemplate({ ...selectedTemplate, signatureLabel: e.target.value })}
-                  className="w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-xs focus:border-[#15803D] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs focus:border-[#15803D] focus:outline-none"
                 />
+              </div>
               </div>
             </div>
           )}
 
           {activeTool === 'color' && (
-            <div className="grid grid-cols-2 gap-3">
-              <label className="flex items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] px-2.5 py-1.5">
-                <span className="font-semibold text-[#475569]">Primary</span>
+            <div className="grid grid-cols-3 gap-2">
+              <label className="flex items-center justify-between gap-1.5 rounded-lg border border-[#E2E8F0] px-2 py-1.5">
+                <span className="font-semibold text-[#475569] text-[11px]">Primary</span>
                 <input
                   type="color"
                   value={selectedTemplate.accent || selectedTemplate.accentColor || '#15803D'}
@@ -390,13 +508,22 @@ export default function CustomizeTemplate() {
                   className="h-6 w-10 rounded cursor-pointer border-0 bg-transparent"
                 />
               </label>
-              <label className="flex items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] px-2.5 py-1.5">
-                <span className="font-semibold text-[#475569]">Text</span>
+              <label className="flex items-center justify-between gap-1.5 rounded-lg border border-[#E2E8F0] px-2 py-1.5">
+                <span className="font-semibold text-[#475569] text-[11px]">Text</span>
                 <input
                   type="color"
                   value={selectedTemplate.textColor || '#172B20'}
                   onChange={(e) => setSelectedTemplate({ ...selectedTemplate, textColor: e.target.value })}
-                  className="h-6 w-10 rounded cursor-pointer border-0 bg-transparent"
+                  className="h-6 w-8 rounded cursor-pointer border-0 bg-transparent"
+                />
+              </label>
+              <label className="flex items-center justify-between gap-1.5 rounded-lg border border-[#E2E8F0] px-2 py-1.5">
+                <span className="font-semibold text-[#475569] text-[11px]">Name</span>
+                <input
+                  type="color"
+                  value={selectedTemplate.nameColor || selectedTemplate.accentColor || '#15803D'}
+                  onChange={(e) => setSelectedTemplate({ ...selectedTemplate, nameColor: e.target.value })}
+                  className="h-6 w-8 rounded cursor-pointer border-0 bg-transparent"
                 />
               </label>
             </div>
@@ -438,17 +565,36 @@ export default function CustomizeTemplate() {
           )}
 
           {activeTool === 'font' && (
-            <select
-              value={selectedTemplate.fontFamily || 'Inter, sans-serif'}
-              onChange={(e) => setSelectedTemplate({ ...selectedTemplate, fontFamily: e.target.value })}
-              className="w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-xs font-semibold"
-            >
-              {FONTS.map((f) => (
-                <option key={f.label} value={f.value}>
-                  {f.label}
-                </option>
-              ))}
-            </select>
+            <div className="space-y-2">
+              <label className="block text-[11px] font-semibold text-[#475569]">
+                Header Font
+                <select
+                  value={selectedTemplate.headerFontFamily || selectedTemplate.fontFamily || 'Inter, sans-serif'}
+                  onChange={(e) => setSelectedTemplate({ ...selectedTemplate, headerFontFamily: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-xs font-semibold text-[#172B20]"
+                >
+                  {FONTS.map((f) => (
+                    <option key={f.label} value={f.value}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-[11px] font-semibold text-[#475569]">
+                Bottom Fields Font
+                <select
+                  value={selectedTemplate.bodyFontFamily || selectedTemplate.fontFamily || 'Inter, sans-serif'}
+                  onChange={(e) => setSelectedTemplate({ ...selectedTemplate, bodyFontFamily: e.target.value })}
+                  className="mt-1 w-full rounded-lg border border-[#E2E8F0] px-2.5 py-1.5 text-xs font-semibold text-[#172B20]"
+                >
+                  {FONTS.map((f) => (
+                    <option key={f.label} value={f.value}>
+                      {f.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           )}
 
           {activeTool === 'element' && (
@@ -460,17 +606,6 @@ export default function CustomizeTemplate() {
                   checked={selectedTemplate.showBarcode !== false}
                   onChange={(e) => setSelectedTemplate({ ...selectedTemplate, showBarcode: e.target.checked })}
                   className="h-4 w-4 accent-[#15803D]"
-                />
-              </label>
-              <label className="flex items-center gap-2 text-[11px] font-semibold text-[#475569]">
-                <span>Photo Size ({selectedTemplate.photoSize || 92}px)</span>
-                <input
-                  type="range"
-                  min="64"
-                  max="120"
-                  value={selectedTemplate.photoSize || 92}
-                  onChange={(e) => setSelectedTemplate({ ...selectedTemplate, photoSize: Number(e.target.value) })}
-                  className="flex-1 accent-[#15803D]"
                 />
               </label>
             </div>
@@ -584,16 +719,109 @@ export default function CustomizeTemplate() {
         </div>
       </main>
 
-      <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0">
+      <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0 grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-3 text-sm font-bold text-[#172B20] hover:bg-[#F8FAFC] transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </button>
         <button
           type="button"
           onClick={() => navigate('/enter-details')}
-          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
+          className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
         >
           <Check className="h-4 w-4" />
-          Save Template
+          Save &amp; Next
         </button>
       </div>
+
+      {cropTarget && selectedTemplate?.[cropTarget] && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-[340px] rounded-2xl bg-white p-4 space-y-4">
+            <h3 className="text-sm font-bold text-[#172B20]">
+              Crop &amp; Adjust {cropTarget === 'logo' ? 'Logo' : 'Signature'}
+            </h3>
+            <div
+              className={`mx-auto rounded-xl border-2 border-[#15803D] overflow-hidden bg-[#F8FAFC] ${
+                cropTarget === 'signature' ? 'w-full h-24' : 'h-44 w-44'
+              }`}
+            >
+              <img
+                src={selectedTemplate[cropTarget]}
+                alt="Crop preview"
+                className="h-full w-full object-cover"
+                style={{
+                  transform: `translate(${(50 - cropX) * 0.5}%, ${(50 - cropY) * 0.5}%) scale(${cropZoom})`,
+                  objectPosition: `${cropX}% ${cropY}%`,
+                }}
+              />
+            </div>
+            <div className="space-y-2 text-xs">
+              <button
+                type="button"
+                onClick={() => handleRotateImage(cropTarget)}
+                className="flex items-center justify-center gap-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 text-xs font-semibold text-[#172B20]"
+              >
+                <RotateCw className="h-3.5 w-3.5 text-[#15803D]" />
+                Rotate
+              </button>
+              <label className="block">
+                <span className="font-semibold text-[#475569]">Zoom ({cropZoom.toFixed(1)}x)</span>
+                <input
+                  type="range"
+                  min="1"
+                  max="2.5"
+                  step="0.1"
+                  value={cropZoom}
+                  onChange={(e) => setCropZoom(Number(e.target.value))}
+                  className="w-full accent-[#15803D]"
+                />
+              </label>
+              <label className="block">
+                <span className="font-semibold text-[#475569]">Horizontal</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={cropX}
+                  onChange={(e) => setCropX(Number(e.target.value))}
+                  className="w-full accent-[#15803D]"
+                />
+              </label>
+              <label className="block">
+                <span className="font-semibold text-[#475569]">Vertical</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={cropY}
+                  onChange={(e) => setCropY(Number(e.target.value))}
+                  className="w-full accent-[#15803D]"
+                />
+              </label>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setCropTarget(null)}
+                className="flex-1 rounded-xl border border-[#E2E8F0] py-2 text-xs font-bold text-[#475569]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={applyCropImage}
+                className="flex-1 rounded-xl bg-[#15803D] py-2 text-xs font-bold text-white"
+              >
+                Apply Crop
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

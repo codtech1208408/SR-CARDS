@@ -18,6 +18,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
   const textColor = template?.textColor || '#172B20';
   const bgColor = template?.bgColor || '#FFFFFF';
   const fontFamily = template?.fontFamily || 'Inter, sans-serif';
+  const headerFontFamily = template?.headerFontFamily || fontFamily;
+  const bodyFontFamily = template?.bodyFontFamily || fontFamily;
   const showBarcode = template?.showBarcode !== false;
   const isHorizontal = !compact && template?.orientation === 'Horizontal';
 
@@ -55,14 +57,12 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     cardData?.[cf.key] || '—',
   ]);
   const detailRows = [
-    ['fullName', 'Name', cardData?.fullName || '—'],
     ['father', 'Father', cardData?.father || '—'],
     ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
     ['section', 'Section', cardData?.section || '—'],
     ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
     ['phone', 'Contact No.', cardData?.phone || '—'],
     ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
-    ['address', 'Address', cardData?.address || '—'],
     ...customRows,
   ]
     .filter(([key]) => !enabled || enabled.includes(key))
@@ -162,7 +162,12 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             className={`pointer-events-none absolute top-0 left-0 right-0 ${isHorizontal ? 'h-16' : 'h-20'}`}
             style={{ backgroundColor: accent }}
           />
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-5" style={{ backgroundColor: accent }} />
+          <div
+            className={`pointer-events-none absolute bottom-0 left-0 right-0 ${
+              isHorizontal ? 'h-5' : 'h-7'
+            }`}
+            style={{ backgroundColor: accent }}
+          />
         </>
       )}
 
@@ -171,6 +176,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         className={`absolute top-0 left-0 right-0 z-10 flex items-center gap-2 px-3 overflow-hidden ${
           isHorizontal ? 'h-[62px]' : 'h-[80px]'
         } ${logoPos === 'right' ? 'flex-row-reverse' : ''}`}
+        style={{ fontFamily: headerFontFamily }}
       >
         <div
           className={`flex items-center justify-center shrink-0 ${
@@ -209,10 +215,12 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         </div>
       </div>
 
-      {/* Vertical Academic Year on Right Edge (both orientations) */}
+      {/* Vertical Academic Year on Right Edge (centered with Photo) */}
       {(!enabled || enabled.includes('academicYear')) && (
         <div
-          className="pointer-events-none absolute right-0.5 top-[58%] -translate-y-1/2 z-20 -rotate-90 origin-center text-[8px] font-extrabold tracking-wider whitespace-nowrap"
+          className={`pointer-events-none absolute right-0.5 -translate-y-1/2 z-20 -rotate-90 origin-center text-[8px] font-extrabold tracking-wider whitespace-nowrap ${
+            isHorizontal ? 'top-[52%]' : 'top-[46%]'
+          }`}
           style={{ color: accentTextOnWhite }}
         >
           {cardData?.academicYear || '2026-27'}
@@ -252,11 +260,13 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         }`}
       >
         <div
-          className="overflow-hidden rounded-md border-2 bg-[#F8FAFC] flex items-center justify-center shrink-0"
+          className={`overflow-hidden rounded-md border-2 bg-[#F8FAFC] flex items-center justify-center shrink-0 ${
+            isHorizontal ? '-mt-4' : ''
+          }`}
           style={{
             borderColor: accent,
-            width: `${Math.round((template?.photoSize || (isHorizontal ? 84 : 92)) * 0.85)}px`,
-            height: `${template?.photoSize || (isHorizontal ? 84 : 92)}px`,
+            width: `${Math.round((template?.photoSize || (isHorizontal ? 76 : 104)) * 0.85)}px`,
+            height: `${template?.photoSize || (isHorizontal ? 76 : 104)}px`,
           }}
         >
           {photo ? (
@@ -266,48 +276,86 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           )}
         </div>
 
-        <div className={`w-full ${isHorizontal ? 'text-left' : 'text-center mt-1.5'}`}>
-          <p className="font-extrabold text-[11px] leading-tight truncate" style={{ color: accent }}>
+        <div
+          className={`w-full lining-nums tabular-nums ${isHorizontal ? 'text-left -mt-0.5' : 'mt-1'}`}
+          style={{ fontFamily: bodyFontFamily, fontVariantNumeric: 'lining-nums tabular-nums' }}
+        >
+          <p
+            className={`font-extrabold leading-tight truncate ${
+              isHorizontal ? 'pl-7 pr-1 text-left' : String(name).length > 22 ? 'px-1 text-left' : 'px-1 text-center'
+            } ${
+              String(name).length > 22
+                ? 'text-[8.5px]'
+                : String(name).length > 16
+                ? 'text-[9.5px]'
+                : 'text-[11px]'
+            }`}
+            style={{ color: template?.nameColor || accent }}
+          >
             {name}
           </p>
-          <div className="mt-1 space-y-0.5 text-[8px] leading-tight">
-            {(isHorizontal ? detailRows.slice(1, 5) : detailRows.slice(1, 9)).map(([label, val]) => (
+          <div className={`mt-0.5 space-y-[1px] ${isHorizontal ? 'text-[7px] leading-[1.15]' : 'text-[7.5px] leading-[1.15]'}`}>
+            {detailRows.slice(0, 8).map(([label, val]) => (
               <div key={label} className="grid grid-cols-[62px_8px_1fr] items-baseline px-1 text-left">
                 <span className="text-[#64748B] truncate">{label}</span>
                 <span className="text-[#64748B] font-semibold">:</span>
-                <span className="font-semibold truncate">{val}</span>
+                <span
+                  className={`font-semibold whitespace-nowrap leading-tight ${
+                    String(val).length > 18 ? 'text-[5.5px]' : String(val).length > 14 ? 'text-[6px]' : ''
+                  }`}
+                >
+                  {val}
+                </span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Signature above footer (fixed position) */}
+      {/* Barcode above footer (left side) */}
+      {showBarcode && (
+        <div
+          className={`absolute z-10 flex gap-[1.5px] h-3.5 bg-white/95 px-1.5 py-[1px] rounded ${
+            isHorizontal ? 'bottom-[20px] left-[48px] -translate-x-1/2' : 'bottom-[29px] left-3'
+          }`}
+        >
+          {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
+            <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
+          ))}
+        </div>
+      )}
+
+      {/* Signature above footer (right side, centered label) */}
       {signature && (
-        <div className="absolute right-3 bottom-[24px] z-10 flex flex-col items-end">
-          <img src={signature} alt="Signature" className="h-6 w-16 object-contain" />
-          <span className="text-[6.5px] font-semibold text-[#64748B] leading-none">
+        <div
+          className={`absolute right-3 z-10 flex flex-col items-center ${
+            isHorizontal ? 'bottom-[22px]' : 'bottom-[29px]'
+          }`}
+        >
+          <img
+            src={signature}
+            alt="Signature"
+            className={isHorizontal ? 'h-5 w-12 object-contain' : 'h-6 w-16 object-contain'}
+          />
+          <span className="mt-0.5 text-[6px] font-bold text-[#475569] leading-none">
             {signatureLabel}
           </span>
         </div>
       )}
 
-      {/* Footer: Barcode / Address (fixed position) */}
-      <div className="absolute bottom-0 left-0 right-0 h-[22px] z-10 flex items-center justify-between px-3">
-        {showBarcode && (
-          <div className="flex gap-[1px] h-3.5 bg-white/90 px-1 py-0.5 rounded">
-            {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
-              <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
-            ))}
-          </div>
-        )}
-        {cardData?.address && (
+      {/* Footer: Address (1 line on Horizontal, 2 lines on Vertical) */}
+      <div
+        className={`absolute left-0 right-0 z-10 flex items-center justify-center px-3 ${
+          layout === 'Classic Banner' || layout === 'Curved Wave' ? 'bottom-0' : 'bottom-3'
+        } ${isHorizontal ? 'h-[20px]' : 'h-[26px]'}`}
+      >
+        {((!template?.enabledFields || template.enabledFields.includes('address')) || cardData?.address) && (
           <span
-            className={`text-[7.5px] font-semibold truncate max-w-[120px] ${
-              layout === 'Classic Banner' || layout === 'Curved Wave' ? 'text-white' : ''
-            }`}
+            className={`text-[7px] font-semibold text-center leading-tight ${
+              isHorizontal ? 'truncate max-w-full' : 'line-clamp-2 break-words'
+            } ${layout === 'Classic Banner' || layout === 'Curved Wave' ? 'text-white' : ''}`}
           >
-            {cardData.address}
+            {cardData?.address || 'Residential Address'}
           </span>
         )}
       </div>

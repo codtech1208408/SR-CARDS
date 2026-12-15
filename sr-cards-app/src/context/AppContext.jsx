@@ -49,6 +49,13 @@ export function AppProvider({ children }) {
   }, []);
 
   const setSelectedTemplate = (tpl) => {
+    if (tpl?.id && tpl.id !== selectedTemplate?.id) {
+      try {
+        sessionStorage.removeItem('sr_cards_draft_details');
+      } catch {
+        // ignore
+      }
+    }
     setSelectedTemplateState(tpl);
     try {
       localStorage.setItem('sr_app_selected_template', JSON.stringify(tpl));
@@ -114,6 +121,10 @@ export function AppProvider({ children }) {
     return newCard;
   };
 
+  const updateCard = (id, patch) => {
+    setGeneratedCards((prev) => prev.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  };
+
   const removeCard = (id) => {
     setGeneratedCards((prev) => prev.filter((c) => c.id !== id));
     setCartIds((prev) => prev.filter((x) => x !== id));
@@ -151,6 +162,7 @@ export function AppProvider({ children }) {
         setSelectedTemplate,
         generatedCards,
         addCard,
+        updateCard,
         removeCard,
         cartIds,
         setCartIds,

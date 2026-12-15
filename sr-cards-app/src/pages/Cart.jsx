@@ -5,9 +5,10 @@ import IDCardPreview from '../components/IDCardPreview';
 
 export default function Cart() {
   const navigate = useNavigate();
-  const { selectedTemplate, cartIds, setCartIds } = useApp();
+  const { selectedTemplate, generatedCards, cartIds, setCartIds } = useApp();
 
-  const qty = Math.max(1, cartIds.length);
+  const selectedCards = generatedCards.filter((c) => cartIds.includes(c.id));
+  const qty = selectedCards.length;
   const pricePerCard = selectedTemplate.price || 30;
   const subtotal = qty * pricePerCard;
   const shipping = 50;
@@ -22,27 +23,40 @@ export default function Cart() {
         <h1 className="text-base font-bold text-[#172B20]">Your Cart</h1>
       </header>
 
-      <main className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
-        <div className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-3 shadow-sm">
-          <div className="shrink-0 scale-75 -m-3">
-            <IDCardPreview template={selectedTemplate} compact />
+      <main className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+        {selectedCards.length === 0 ? (
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center text-xs text-[#64748B]">
+            No cards selected in cart.
           </div>
-          <div className="flex-1 min-w-0 ml-2">
-            <p className="text-sm font-bold text-[#172B20] truncate">{selectedTemplate.name}</p>
-            <p className="text-xs text-[#64748B] mt-0.5">Qty : {qty}</p>
-          </div>
-          <div className="text-right">
-            <button
-              type="button"
-              onClick={() => setCartIds([])}
-              className="text-[#94A3B8] hover:text-red-500 mb-2"
-            >
-              <Trash2 className="h-4 w-4 ml-auto" />
-            </button>
-            <p className="text-sm font-extrabold text-[#172B20]">₹ {subtotal}</p>
-            <p className="text-[10px] text-[#64748B]">(₹{pricePerCard} × {qty})</p>
-          </div>
-        </div>
+        ) : (
+          selectedCards.map((card) => (
+            <div key={card.id} className="flex items-center gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-3 shadow-sm">
+              <div className="h-12 w-12 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] overflow-hidden flex items-center justify-center shrink-0">
+                {card.photo ? (
+                  <img src={card.photo} alt={card.fullName} className="h-full w-full object-cover" />
+                ) : (
+                  <span className="font-bold text-[#15803D]">{card.fullName?.charAt(0) || 'S'}</span>
+                )}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-[#172B20] truncate">{card.fullName}</p>
+                <p className="text-xs text-[#64748B] truncate">
+                  {card.classOrDesig} | {card.idNumber}
+                </p>
+              </div>
+              <div className="text-right">
+                <button
+                  type="button"
+                  onClick={() => setCartIds((prev) => prev.filter((id) => id !== card.id))}
+                  className="text-[#94A3B8] hover:text-red-500 mb-1"
+                >
+                  <Trash2 className="h-4 w-4 ml-auto" />
+                </button>
+                <p className="text-xs font-extrabold text-[#172B20]">₹ {pricePerCard}</p>
+              </div>
+            </div>
+          ))
+        )}
 
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm space-y-2.5 text-xs">
           <h2 className="text-sm font-bold text-[#172B20] pb-2 border-b border-[#F1F5F9]">Order Summary</h2>

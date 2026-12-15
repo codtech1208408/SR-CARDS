@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Upload, Crop, Plus, Trash2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowLeft, Upload, Crop, RotateCw } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import IDCardPreview from '../components/IDCardPreview';
 
 const DEFAULT_FIELDS = [
   { key: 'fullName', label: '1. Name', placeholder: 'Enter full name', enabled: true, value: '' },
@@ -17,27 +18,51 @@ const DEFAULT_FIELDS = [
 
 export default function EnterDetails() {
   const navigate = useNavigate();
-  const { addCard, selectedTemplate } = useApp();
+  const [searchParams] = useSearchParams();
+  const { addCard, updateCard, generatedCards, selectedTemplate } = useApp();
+  const editId = searchParams.get('id');
+  const existingCard = editId ? generatedCards.find((c) => c.id === editId) : null;
+  const draft = (() => {
+    try {
+      const raw = sessionStorage.getItem('sr_cards_draft_details');
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  })();
+  const sourceData = existingCard || draft;
   const [fields, setFields] = useState(() => {
+    const enabled = selectedTemplate?.enabledFields;
     const custom = (selectedTemplate?.customFields || []).map((cf) => ({
       key: cf.key,
       label: cf.label,
       placeholder: `Enter ${cf.name || cf.label}`,
-      enabled: !selectedTemplate?.enabledFields || selectedTemplate.enabledFields.includes(cf.key),
-      isCustom: true,
-      value: '',
+      enabled: !enabled || enabled.includes(cf.key),
+      value: sourceData?.[cf.key] ?? '',
     }));
     return [
       ...DEFAULT_FIELDS.map((f) => ({
         ...f,
-        enabled: !selectedTemplate?.enabledFields || selectedTemplate.enabledFields.includes(f.key),
+        enabled: f.key === 'fullName' || !enabled || enabled.includes(f.key),
+        value: sourceData?.[f.key] ?? f.value,
       })),
       ...custom,
-    ];
+    ].filter((f) => f.enabled);
   });
-  const [customLabel, setCustomLabel] = useState('');
-  const [photo, setPhoto] = useState('');
-  const [signature, setSignature] = useState('');
+  const [photo, setPhoto] = useState(sourceData?.photo || '');
+  const [signature, setSignature] = useState(sourceData?.signature || '');
+
+  useEffect(() => {
+    try {
+      const map = {};
+      fields.forEach((f) => {
+        map[f.key] = f.value;
+      });
+      sessionStorage.setItem('sr_cards_draft_details', JSON.stringify({ ...map, photo, signature }));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [fields, photo, signature]);
   const [showCrop, setShowCrop] = useState(false);
   const [cropZoom, setCropZoom] = useState(1);
   const [cropX, setCropX] = useState(50);
@@ -108,20 +133,57 @@ export default function EnterDetails() {
     img.src = photo;
   };
 
+  const handleRotatePhoto = () => {
+    if (!photo) return;
+    const img = new window.Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.height;
+      canvas.height = img.width;
+      const ctx = canvas.getContext('2d');
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      setPhoto(canvas.toDataURL('image/jpeg', 0.92));
+    };
+    img.src = photo;
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    const missingField = fields.find((f) => {
+      if (!f.enabled) return false;
+      const val = String(f.value || '').trim();
+      if (!val) return true;
+      if (f.key === 'phone' && val.replace(/^\+?91\s*/, '').replace(/[^0-9]/g, '').length < 10) return true;
+      return false;
+    });
+    if (missingField) {
+      window.alert(`Please fill in ${missingField.label.replace(/^\d+\.\s*/, '')} properly.`);
+      return;
+    }
+    if (!photo) {
+      window.alert('Please upload a photo before proceeding.');
+      return;
+    }
     const map = {};
     fields.forEach((f) => {
       if (f.enabled) map[f.key] = f.value;
     });
-    const card = addCard({
+    const payload = {
       fullName: map.fullName || 'Student Name',
       classOrDesig: map.classOrDesig || 'X-A',
       idNumber: map.idNumber || 'SR1001',
       ...map,
       photo,
       signature,
-    });
+    };
+    if (existingCard) {
+      updateCard(existingCard.id, payload);
+      navigate(`/preview-card?id=${existingCard.id}`);
+      return;
+    }
+    const card = addCard(payload);
     navigate(`/preview-card?id=${card.id}`);
   };
 
@@ -135,63 +197,68 @@ export default function EnterDetails() {
       </header>
 
       <main className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+        {searchParams.get('new') === '1' && (
+          <div className="flex justify-center">
+            <IDCardPreview
+              template={selectedTemplate}
+              cardData={{
+                ...Object.fromEntries(fields.filter((f) => f.enabled).map((f) => [f.key, f.value])),
+                photo,
+                signature,
+              }}
+            />
+          </div>
+        )}
         <form id="details-form" onSubmit={handleSubmit} className="space-y-2.5">
           {fields.map((field, idx) => (
             <div
               key={field.key}
-              className="rounded-xl border border-[#DCFCE7] bg-white p-2.5 shadow-sm"
+              className="rounded-xl border border-[#DCFCE7] bg-white p-2 shadow-sm"
             >
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-[#172B20]">{field.label}</label>
-                <div className="flex items-center gap-2">
-                  {field.isCustom && (
-                    <button
-                      type="button"
-                      onClick={() => removeField(idx)}
-                      className="text-red-500 hover:text-red-700 p-0.5"
-                      title="Remove field"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                  <input
-                    type="checkbox"
-                    checked={field.enabled}
-                    onChange={(e) => updateField(idx, { enabled: e.target.checked })}
-                    className="h-4 w-4 accent-[#15803D] rounded cursor-pointer"
-                  />
-                </div>
-              </div>
-              {field.enabled && (
+              {field.key === 'bloodGroup' ? (
+                <select
+                  required
+                  value={field.key === 'phone' && String(field.value || '').trim() === '+91' ? '' : field.value}
+                  onChange={(e) => updateField(idx, { value: e.target.value })}
+                  className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 text-xs focus:border-[#15803D] focus:bg-white focus:outline-none"
+                >
+                  <option value="">{`${idx + 1}. Select Blood Group`}</option>
+                  <option value="A+">A Positive (A+)</option>
+                  <option value="A-">A Negative (A-)</option>
+                  <option value="B+">B Positive (B+)</option>
+                  <option value="B-">B Negative (B-)</option>
+                  <option value="AB+">AB Positive (AB+)</option>
+                  <option value="AB-">AB Negative (AB-)</option>
+                  <option value="O+">O Positive (O+)</option>
+                  <option value="O-">O Negative (O-)</option>
+                </select>
+              ) : (
                 <input
                   type="text"
-                  placeholder={field.placeholder}
-                  value={field.value}
-                  onChange={(e) => updateField(idx, { value: e.target.value })}
+                  required
+                  placeholder={
+                    field.key === 'phone'
+                      ? `${idx + 1}. Enter Mobile Number`
+                      : `${idx + 1}. Enter ${field.label.replace(/^\d+\.\s*/, '')}`
+                  }
+                  value={field.key === 'phone' && String(field.value || '').trim() === '+91' ? '' : field.value}
+                  onChange={(e) => {
+                    let val = e.target.value;
+                    if (field.key === 'fullName' || field.key === 'father') {
+                      val = val.replace(/[^a-zA-Z\s.]/g, '');
+                    } else if (field.key === 'idNumber') {
+                      val = val.replace(/[^0-9]/g, '');
+                    } else if (field.key === 'phone') {
+                      const digits = val.replace(/^\+?91\s*/, '').replace(/[^0-9]/g, '').slice(0, 10);
+                      val = digits ? `+91 ${digits}` : '';
+                    }
+                    updateField(idx, { value: val });
+                  }}
                   className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs focus:border-[#15803D] focus:bg-white focus:outline-none"
                 />
               )}
             </div>
           ))}
-
-          {/* Add Custom Field */}
-          <div className="flex items-center gap-2 pt-1">
-            <input
-              type="text"
-              placeholder="Custom field (e.g. House)"
-              value={customLabel}
-              onChange={(e) => setCustomLabel(e.target.value)}
-              className="flex-1 rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-xs focus:border-[#15803D] focus:outline-none"
-            />
-            <button
-              type="button"
-              onClick={handleAddCustomField}
-              className="inline-flex items-center gap-1 rounded-xl bg-[#15803D] px-3.5 py-2 text-xs font-bold text-white shrink-0"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              Add
-            </button>
-          </div>
 
           {/* Photo Upload */}
           <div className="rounded-xl border border-[#E2E8F0] bg-white p-3">
@@ -226,13 +293,21 @@ export default function EnterDetails() {
         </form>
       </main>
 
-      <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0">
+      <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0 grid grid-cols-2 gap-2.5">
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-3 text-sm font-bold text-[#172B20] hover:bg-[#F8FAFC] transition-colors"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back
+        </button>
         <button
           type="submit"
           form="details-form"
           className="w-full rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
         >
-          Preview Card →
+          Save &amp; Next →
         </button>
       </div>
       {/* Crop & Adjust Modal */}
@@ -246,12 +321,20 @@ export default function EnterDetails() {
                 alt="Crop preview"
                 className="h-full w-full object-cover"
                 style={{
-                  transform: `scale(${cropZoom})`,
+                  transform: `translate(${(50 - cropX) * 0.6}%, ${(50 - cropY) * 0.6}%) scale(${cropZoom})`,
                   objectPosition: `${cropX}% ${cropY}%`,
                 }}
               />
             </div>
             <div className="space-y-2 text-xs">
+              <button
+                type="button"
+                onClick={handleRotatePhoto}
+                className="flex items-center justify-center gap-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 text-xs font-semibold text-[#172B20]"
+              >
+                <RotateCw className="h-3.5 w-3.5 text-[#15803D]" />
+                Rotate
+              </button>
               <label className="block">
                 <span className="font-semibold text-[#475569]">Zoom ({cropZoom.toFixed(1)}x)</span>
                 <input

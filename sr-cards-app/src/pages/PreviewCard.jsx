@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Pencil, Layers } from 'lucide-react';
+import { ArrowLeft, Bookmark } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import IDCardPreview from '../components/IDCardPreview';
 
@@ -8,6 +8,7 @@ export default function PreviewCard() {
   const [searchParams] = useSearchParams();
   const { selectedTemplate, generatedCards } = useApp();
   const cardId = searchParams.get('id');
+  const viewOnly = searchParams.get('view') === '1';
   const card = generatedCards.find((c) => c.id === cardId) || generatedCards[0];
 
   return (
@@ -29,35 +30,50 @@ export default function PreviewCard() {
           </div>
         </div>
 
-        <div className="w-full grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => navigate('/enter-details')}
-            className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-white py-3 text-xs font-semibold text-[#172B20]"
-          >
-            <Pencil className="h-4 w-4 text-[#15803D]" />
-            Edit
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/templates')}
-            className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-white py-3 text-xs font-semibold text-[#172B20]"
-          >
-            <Layers className="h-4 w-4 text-[#15803D]" />
-            Change Template
-          </button>
-        </div>
+        {viewOnly ? (
+          <div className="w-full">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white py-3 text-xs font-semibold text-[#172B20]"
+            >
+              <ArrowLeft className="h-4 w-4 text-[#15803D]" />
+              Back
+            </button>
+          </div>
+        ) : (
+          <div className="w-full grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-white py-3 text-xs font-semibold text-[#172B20]"
+            >
+              <ArrowLeft className="h-4 w-4 text-[#15803D]" />
+              Back
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/generated-cards')}
+              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-white py-3 text-xs font-semibold text-[#172B20]"
+            >
+              <Bookmark className="h-4 w-4 text-[#15803D]" />
+              Save Card
+            </button>
+          </div>
+        )}
       </main>
 
-      <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0">
-        <button
-          type="button"
-          onClick={() => navigate('/generated-cards')}
-          className="w-full rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
-        >
-          + Add to List
-        </button>
-      </div>
+      {!viewOnly && (
+        <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate('/generated-cards')}
+            className="w-full rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
+          >
+            + Add to List
+          </button>
+        </div>
+      )}
     </div>
   );
 }

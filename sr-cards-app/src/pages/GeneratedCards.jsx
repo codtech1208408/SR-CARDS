@@ -51,17 +51,30 @@ export default function GeneratedCards() {
                 <input
                   type="checkbox"
                   checked={checked}
-                  onChange={() => {}}
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={() => toggleOne(card.id)}
                   className="h-4 w-4 accent-[#15803D] rounded shrink-0"
                 />
-                <div className="h-11 w-11 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] overflow-hidden flex items-center justify-center shrink-0">
+                <div
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/preview-card?id=${card.id}&view=1`);
+                  }}
+                  className="h-11 w-11 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] overflow-hidden flex items-center justify-center shrink-0 cursor-pointer"
+                >
                   {card.photo ? (
                     <img src={card.photo} alt={card.fullName} className="h-full w-full object-cover" />
                   ) : (
                     <span className="font-bold text-[#15803D]">{card.fullName.charAt(0)}</span>
                   )}
                 </div>
-                <div className="flex-1 min-w-0">
+                <div
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigate(`/preview-card?id=${card.id}&view=1`);
+                  }}
+                  className="flex-1 min-w-0 cursor-pointer"
+                >
                   <p className="text-sm font-bold text-[#172B20] truncate">{card.fullName}</p>
                   <p className="text-xs text-[#64748B]">
                     {card.classOrDesig} | {card.idNumber}
@@ -96,7 +109,14 @@ export default function GeneratedCards() {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/customize')}
+            onClick={() => {
+              try {
+                sessionStorage.removeItem('sr_cards_draft_details');
+              } catch {
+                // ignore
+              }
+              navigate('/enter-details?new=1');
+            }}
             className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#15803D] bg-[#F0FDF4] py-2.5 text-xs font-bold text-[#15803D]"
           >
             <Plus className="h-3.5 w-3.5" />
