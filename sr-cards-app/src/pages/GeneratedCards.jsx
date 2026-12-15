@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bookmark, ShoppingCart, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Bookmark, ShoppingCart, Plus, Trash2, Pencil } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export default function GeneratedCards() {
@@ -80,17 +80,30 @@ export default function GeneratedCards() {
                     {card.classOrDesig} | {card.idNumber}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    removeCard(card.id);
-                  }}
-                  className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg shrink-0"
-                  title="Remove card"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(`/enter-details?id=${card.id}`);
+                    }}
+                    className="p-1.5 text-[#15803D] hover:bg-[#F0FDF4] rounded-lg"
+                    title="Edit card"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeCard(card.id);
+                    }}
+                    className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg"
+                    title="Remove card"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             );
           })}
