@@ -196,19 +196,18 @@ export default function EnterDetails() {
         <h1 className="text-base font-bold text-[#172B20]">Enter Details</h1>
       </header>
 
+      <div className="px-3 pt-3 pb-2 bg-[#F8FAFC] border-b border-[#E2E8F0] shrink-0 flex justify-center">
+        <IDCardPreview
+          template={selectedTemplate}
+          cardData={{
+            ...Object.fromEntries(fields.filter((f) => f.enabled).map((f) => [f.key, f.value])),
+            photo,
+            signature,
+          }}
+        />
+      </div>
+
       <main className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
-        {searchParams.get('new') === '1' && (
-          <div className="flex justify-center">
-            <IDCardPreview
-              template={selectedTemplate}
-              cardData={{
-                ...Object.fromEntries(fields.filter((f) => f.enabled).map((f) => [f.key, f.value])),
-                photo,
-                signature,
-              }}
-            />
-          </div>
-        )}
         <form id="details-form" onSubmit={handleSubmit} className="space-y-2.5">
           {fields.map((field, idx) => (
             <div
