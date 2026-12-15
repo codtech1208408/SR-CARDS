@@ -31,15 +31,42 @@ export default function PreviewCard() {
         </div>
 
         {viewOnly ? (
-          <div className="w-full">
+          <div className="w-full space-y-3">
             <button
               type="button"
-              onClick={() => navigate(-1)}
-              className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#E2E8F0] bg-white py-3 text-xs font-semibold text-[#172B20]"
+              onClick={() => {
+                try {
+                  sessionStorage.removeItem('sr_cards_draft_details');
+                } catch {
+                  // ignore
+                }
+                navigate('/enter-details?new=1');
+              }}
+              className="w-full flex flex-col items-center justify-center rounded-2xl bg-[#15803D] py-3 px-4 text-white shadow-md hover:bg-[#14532D] transition-colors"
             >
-              <ArrowLeft className="h-4 w-4 text-[#15803D]" />
-              Back
+              <span className="text-[10px] font-semibold tracking-wider uppercase opacity-90">
+                USING THIS TEMPLATE
+              </span>
+              <span className="text-base font-extrabold tracking-wide uppercase">
+                MAKE MORE CARDS
+              </span>
             </button>
+            <div className="w-full grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => navigate(-1)}
+                className="flex items-center justify-center rounded-xl bg-[#15803D] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#14532D] transition-colors"
+              >
+                BACK
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate(card?.id ? `/enter-details?id=${card.id}` : '/enter-details')}
+                className="flex items-center justify-center rounded-xl bg-[#15803D] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#14532D] transition-colors"
+              >
+                EDIT
+              </button>
+            </div>
           </div>
         ) : (
           <div className="w-full grid grid-cols-2 gap-2.5">
