@@ -102,7 +102,8 @@ export default function CustomizeTemplate() {
   };
 
   const applyCropImage = () => {
-    const src = cropTarget ? selectedTemplate?.[cropTarget] : null;
+    const origKey = cropTarget === 'logo' ? 'originalLogo' : 'originalSignature';
+    const src = cropTarget ? (selectedTemplate?.[origKey] || selectedTemplate?.[cropTarget]) : null;
     if (!src) return;
     const img = new window.Image();
     img.onload = () => {
@@ -115,8 +116,8 @@ export default function CustomizeTemplate() {
       const baseScale = Math.min(canvas.width / img.width, canvas.height / img.height);
       const drawW = img.width * baseScale * cropZoom;
       const drawH = img.height * baseScale * cropZoom;
-      const offsetX = ((cropX - 50) / 50) * (drawW / 2);
-      const offsetY = ((cropY - 50) / 50) * (drawH / 2);
+      const offsetX = ((cropX - 50) / 100) * canvas.width;
+      const offsetY = ((cropY - 50) / 100) * canvas.height;
       const dx = (canvas.width - drawW) / 2 - offsetX;
       const dy = (canvas.height - drawH) / 2 - offsetY;
       ctx.drawImage(img, dx, dy, drawW, drawH);
@@ -769,12 +770,12 @@ export default function CustomizeTemplate() {
               }`}
             >
               <img
-                src={selectedTemplate[cropTarget]}
+                src={selectedTemplate[cropTarget === 'logo' ? 'originalLogo' : 'originalSignature'] || selectedTemplate[cropTarget]}
                 alt="Crop preview"
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
                 style={{
-                  transform: `translate(${(50 - cropX) * 0.5}%, ${(50 - cropY) * 0.5}%) scale(${cropZoom})`,
-                  objectPosition: `${cropX}% ${cropY}%`,
+                  transform: `translate(${50 - cropX}%, ${50 - cropY}%) scale(${cropZoom})`,
+                  transformOrigin: 'center',
                 }}
               />
             </div>
