@@ -196,8 +196,8 @@ export default function EnterDetails() {
         <h1 className="text-base font-bold text-[#172B20]">Enter Details</h1>
       </header>
 
-      <div className="px-2 pt-2 pb-2 bg-[#F8FAFC] border-b border-[#E2E8F0] shrink-0 flex justify-center overflow-hidden">
-        <div className="scale-[1.18] my-4 origin-center">
+      <div className="px-3 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] shrink-0 flex justify-center overflow-hidden">
+        <div className="scale-[1.08] my-2 origin-center">
           <IDCardPreview
             template={selectedTemplate}
             cardData={{
