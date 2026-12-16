@@ -145,7 +145,7 @@ export default function GeneratedCards() {
               }
               navigate('/enter-details?new=1');
             }}
-            className="w-full flex items-center justify-center gap-1 rounded-xl border border-[#15803D] bg-[#F0FDF4] px-2 py-2.5 text-[10.5px] font-bold text-[#15803D] hover:bg-[#DCFCE7] transition-colors shadow-sm whitespace-nowrap"
+            className="w-full flex items-center justify-center gap-1 rounded-xl border border-[#15803D] bg-[#F0FDF4] px-1.5 py-2.5 text-[9.5px] font-bold text-[#15803D] hover:bg-[#DCFCE7] transition-colors shadow-sm whitespace-nowrap overflow-hidden"
           >
             <Plus className="h-3.5 w-3.5 shrink-0" />
             <span>Select to Make More Cards</span>

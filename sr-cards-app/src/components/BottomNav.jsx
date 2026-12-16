@@ -1,12 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, LayoutTemplate, Package, User } from 'lucide-react';
+import { Home, ShoppingCart, Package, User } from 'lucide-react';
 
 export default function BottomNav() {
   const { pathname } = useLocation();
 
   const items = [
     { label: 'Home', path: '/home', icon: Home },
-    { label: 'Templates', path: '/templates', icon: LayoutTemplate },
+    { label: 'My Carts', path: '/cart', icon: ShoppingCart },
     { label: 'Create', path: '/customize', isCenter: true },
     { label: 'Orders', path: '/orders', icon: Package },
     { label: 'Profile', path: '/profile', icon: User },
