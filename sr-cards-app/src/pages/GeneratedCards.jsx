@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 
 export default function GeneratedCards() {
   const navigate = useNavigate();
-  const { generatedCards, removeCard, cartIds, setCartIds } = useApp();
+  const { generatedCards, removeCard, cartIds, setCartIds, templates, setSelectedTemplate } = useApp();
 
   const allSelected = generatedCards.length > 0 && cartIds.length === generatedCards.length;
 
@@ -123,6 +123,21 @@ export default function GeneratedCards() {
           <button
             type="button"
             onClick={() => {
+              if (cartIds.length === 0) {
+                alert('Please select a card first.');
+                return;
+              }
+              if (cartIds.length > 1) {
+                alert('Please select only one card to make more cards.');
+                return;
+              }
+              const selectedCard = generatedCards.find((c) => c.id === cartIds[0]);
+              if (selectedCard?.template) {
+                setSelectedTemplate(selectedCard.template);
+              } else if (selectedCard?.templateId && Array.isArray(templates)) {
+                const tpl = templates.find((t) => t.id === selectedCard.templateId);
+                if (tpl) setSelectedTemplate(tpl);
+              }
               try {
                 sessionStorage.removeItem('sr_cards_draft_details');
               } catch {
