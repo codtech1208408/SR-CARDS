@@ -732,10 +732,14 @@ export default function CustomizeTemplate() {
           type="button"
           onClick={() => {
             const missing = [];
-            if (!selectedTemplate?.orgName?.trim()) missing.push('Institution / Organization Name');
-            if (!selectedTemplate?.subTitle?.trim()) missing.push('Sub Title');
-            if (!selectedTemplate?.address?.trim()) missing.push('Address');
-            if (!selectedTemplate?.cardTitle?.trim()) missing.push('Card Title');
+            const orgName = selectedTemplate?.orgName?.trim() || '';
+            const subTitle = selectedTemplate?.subTitle?.trim() || '';
+            const address = selectedTemplate?.address?.trim() || '';
+            const cardTitle = selectedTemplate?.cardTitle?.trim() || '';
+            if (!orgName || orgName === 'Enter Institution Name') missing.push('Institution / Organization Name');
+            if (!subTitle || subTitle === 'Enter Sub Title') missing.push('Sub Title');
+            if (!address || address === 'Residential Address' || address === 'Enter Address') missing.push('Address');
+            if (!cardTitle) missing.push('Card Title');
             if (!selectedTemplate?.logo) missing.push('Logo Image');
             if (!selectedTemplate?.signature) missing.push('Signature Image');
             if (!selectedTemplate?.signatureLabel?.trim()) missing.push('Authorized Signature Label');
