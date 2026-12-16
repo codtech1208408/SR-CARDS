@@ -64,6 +64,7 @@ export default function EnterDetails() {
     }
   }, [fields, photo, signature]);
   const [showCrop, setShowCrop] = useState(false);
+  const [originalPhoto, setOriginalPhoto] = useState(existingCard?.photo || '');
   const [cropZoom, setCropZoom] = useState(1);
   const [cropX, setCropX] = useState(50);
   const [cropY, setCropY] = useState(50);
@@ -97,7 +98,10 @@ export default function EnterDetails() {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => setPhoto(reader.result);
+    reader.onload = () => {
+      setPhoto(reader.result);
+      setOriginalPhoto(reader.result);
+    };
     reader.readAsDataURL(file);
   };
 
@@ -110,7 +114,8 @@ export default function EnterDetails() {
   };
 
   const applyCrop = () => {
-    if (!photo) return;
+    const src = originalPhoto || photo;
+    if (!src) return;
     const img = new window.Image();
     img.onload = () => {
       const size = 300;
@@ -136,7 +141,7 @@ export default function EnterDetails() {
       setCropX(50);
       setCropY(50);
     };
-    img.src = photo;
+    img.src = src;
   };
 
   const handleRotatePhoto = () => {
@@ -325,7 +330,7 @@ export default function EnterDetails() {
             <h2 className="text-sm font-bold text-[#172B20]">Crop &amp; Adjust Photo</h2>
             <div className="mx-auto h-40 w-40 overflow-hidden rounded-xl border-2 border-[#15803D] bg-[#F8FAFC]">
               <img
-                src={photo}
+                src={originalPhoto || photo}
                 alt="Crop preview"
                 className="h-full w-full object-cover"
                 style={{
