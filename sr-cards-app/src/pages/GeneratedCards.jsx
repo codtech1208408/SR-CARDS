@@ -153,7 +153,13 @@ export default function GeneratedCards() {
         </div>
         <button
           type="button"
-          onClick={() => navigate('/cart')}
+          onClick={() => {
+            if (cartIds.length === 0) {
+              alert('Please select at least one card to add to cart.');
+              return;
+            }
+            navigate('/cart');
+          }}
           className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D]"
         >
           <ShoppingCart className="h-4 w-4" />
