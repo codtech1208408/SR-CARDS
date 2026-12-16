@@ -123,15 +123,16 @@ export default function GeneratedCards() {
           <button
             type="button"
             onClick={() => {
-              if (cartIds.length === 0) {
+              const selectedIds = generatedCards.filter((c) => cartIds.includes(c.id)).map((c) => c.id);
+              if (selectedIds.length === 0) {
                 alert('Please select a card first.');
                 return;
               }
-              if (cartIds.length > 1) {
+              if (selectedIds.length > 1) {
                 alert('Please select only one card to make more cards.');
                 return;
               }
-              const selectedCard = generatedCards.find((c) => c.id === cartIds[0]);
+              const selectedCard = generatedCards.find((c) => c.id === selectedIds[0]);
               if (selectedCard?.template) {
                 setSelectedTemplate(selectedCard.template);
               } else if (selectedCard?.templateId && Array.isArray(templates)) {
@@ -154,7 +155,8 @@ export default function GeneratedCards() {
         <button
           type="button"
           onClick={() => {
-            if (cartIds.length === 0) {
+            const selectedCount = generatedCards.filter((c) => cartIds.includes(c.id)).length;
+            if (selectedCount === 0) {
               alert('Please select at least one card to add to cart.');
               return;
             }
