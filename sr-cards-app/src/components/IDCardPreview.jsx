@@ -294,7 +294,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           >
             {name}
           </p>
-          <div className={`mt-0.5 space-y-[1px] ${isHorizontal ? 'text-[7px] leading-[1.15]' : 'text-[7.5px] leading-[1.15]'}`}>
+          <div className={`mt-0.5 ${isHorizontal ? 'space-y-[1px] text-[7px] leading-[1.15]' : 'space-y-0 text-[6.8px] leading-[1.05]'}`}>
             {detailRows.slice(0, 8).map(([label, val]) => (
               <div key={label} className="grid grid-cols-[62px_8px_1fr] items-baseline px-1 text-left">
                 <span className="text-[#64748B] truncate">{label}</span>
