@@ -315,8 +315,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
       {/* Barcode above footer (left side) */}
       {showBarcode && (
         <div
-          className={`absolute z-10 flex gap-[1.5px] h-3.5 bg-white/95 px-1.5 py-[1px] rounded ${
-            isHorizontal ? 'bottom-[20px] left-[48px] -translate-x-1/2' : 'bottom-[29px] left-3'
+          className={`absolute z-10 flex gap-[1.5px] bg-white/95 px-1.5 py-[1px] rounded ${
+            isHorizontal ? 'h-3.5 bottom-[20px] left-[48px] -translate-x-1/2' : 'h-3 bottom-[22px] left-3'
           }`}
         >
           {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
