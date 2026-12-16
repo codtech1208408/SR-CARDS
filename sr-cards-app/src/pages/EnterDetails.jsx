@@ -255,7 +255,7 @@ export default function EnterDetails() {
                     }
                     updateField(idx, { value: val });
                   }}
-                  className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs focus:border-[#15803D] focus:bg-white focus:outline-none"
+                  className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#172B20] placeholder:text-[#94A3B8] focus:border-[#15803D] focus:bg-white focus:outline-none"
                 />
               )}
             </div>

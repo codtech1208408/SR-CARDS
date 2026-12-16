@@ -487,10 +487,10 @@ export default function CustomizeTemplate() {
                 )}
                 <input
                   type="text"
-                  placeholder="Authorized Signature"
+                  placeholder="Authorized Signatory"
                   value={selectedTemplate.signatureLabel ?? ''}
                   onChange={(e) => setSelectedTemplate({ ...selectedTemplate, signatureLabel: e.target.value })}
-                  className="w-full rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs focus:border-[#15803D] focus:outline-none"
+                  className="w-full rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs text-[#172B20] placeholder:text-[#94A3B8] focus:border-[#15803D] focus:outline-none"
                 />
               </div>
               </div>
