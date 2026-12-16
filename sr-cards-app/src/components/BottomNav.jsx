@@ -1,20 +1,21 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, ShoppingCart, Package, User } from 'lucide-react';
+import { Home, LayoutTemplate, ShoppingCart, Package, User } from 'lucide-react';
 
 export default function BottomNav() {
   const { pathname } = useLocation();
 
   const items = [
     { label: 'Home', path: '/home', icon: Home },
-    { label: 'My Carts', path: '/cart', icon: ShoppingCart },
+    { label: 'Templates', path: '/templates', icon: LayoutTemplate },
     { label: 'Create', path: '/customize', isCenter: true },
+    { label: 'My Carts', path: '/cart', icon: ShoppingCart },
     { label: 'Orders', path: '/orders', icon: Package },
     { label: 'Profile', path: '/profile', icon: User },
   ];
 
   return (
     <nav className="shrink-0 bg-white border-t border-[#E2E8F0] px-2 pt-1.5 pb-2 z-30">
-      <div className="grid grid-cols-5 items-end">
+      <div className="grid grid-cols-6 items-end">
         {items.map(({ label, path, icon: Icon, isCenter }) => {
           const active = pathname === path || (path === '/orders' && pathname.startsWith('/orders/'));
           if (isCenter) {
