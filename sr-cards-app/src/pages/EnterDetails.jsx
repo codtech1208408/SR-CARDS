@@ -177,6 +177,7 @@ export default function EnterDetails() {
       ...map,
       photo,
       signature,
+      template: selectedTemplate,
     };
     if (existingCard) {
       updateCard(existingCard.id, payload);

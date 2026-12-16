@@ -6,7 +6,7 @@ import IDCardPreview from '../components/IDCardPreview';
 export default function PreviewCard() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { selectedTemplate, generatedCards } = useApp();
+  const { selectedTemplate, setSelectedTemplate, generatedCards } = useApp();
   const cardId = searchParams.get('id');
   const viewOnly = searchParams.get('view') === '1';
   const card = generatedCards.find((c) => c.id === cardId) || generatedCards[0];
@@ -22,7 +22,7 @@ export default function PreviewCard() {
 
       <main className="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col items-center justify-between gap-4">
         <div className="my-auto flex flex-col items-center gap-3">
-          <IDCardPreview template={selectedTemplate} cardData={card} />
+          <IDCardPreview template={card?.template || selectedTemplate} cardData={card} />
           <div className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#15803D]" />
             <span className="h-2 w-2 rounded-full bg-[#CBD5E1]" />
@@ -35,6 +35,9 @@ export default function PreviewCard() {
             <button
               type="button"
               onClick={() => {
+                if (card?.template) {
+                  setSelectedTemplate(card.template);
+                }
                 try {
                   sessionStorage.removeItem('sr_cards_draft_details');
                 } catch {
