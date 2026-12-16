@@ -730,7 +730,24 @@ export default function CustomizeTemplate() {
         </button>
         <button
           type="button"
-          onClick={() => navigate('/enter-details')}
+          onClick={() => {
+            const missing = [];
+            if (!selectedTemplate?.orgName?.trim()) missing.push('Institution / Organization Name');
+            if (!selectedTemplate?.subTitle?.trim()) missing.push('Sub Title');
+            if (!selectedTemplate?.address?.trim()) missing.push('Address');
+            if (!selectedTemplate?.cardTitle?.trim()) missing.push('Card Title');
+            if (!selectedTemplate?.logo) missing.push('Logo Image');
+            if (!selectedTemplate?.signature) missing.push('Signature Image');
+            if (!selectedTemplate?.signatureLabel?.trim()) missing.push('Authorized Signature Label');
+            if (Array.isArray(selectedTemplate?.fields) && selectedTemplate.fields.filter((f) => f.enabled).length === 0) {
+              missing.push('At least one Card Field');
+            }
+            if (missing.length > 0) {
+              alert(`Please fill all mandatory details before proceeding:\n• ${missing.join('\n• ')}`);
+              return;
+            }
+            navigate('/enter-details');
+          }}
           className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
         >
           <Check className="h-4 w-4" />
