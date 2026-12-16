@@ -82,7 +82,7 @@ export function AppProvider({ children }) {
       return next;
     });
   };
-  const [cartIds, setCartIds] = useState(['c1', 'c2', 'c3']);
+  const [cartIds, setCartIds] = useState([]);
   const [orders, setOrdersState] = useState(() => {
     try {
       const saved = localStorage.getItem('sr_app_orders');
@@ -117,7 +117,6 @@ export function AppProvider({ children }) {
   const addCard = (card) => {
     const newCard = { ...card, id: `c_${Date.now()}` };
     setGeneratedCards((prev) => [newCard, ...prev]);
-    setCartIds((prev) => [newCard.id, ...prev]);
     return newCard;
   };
 
