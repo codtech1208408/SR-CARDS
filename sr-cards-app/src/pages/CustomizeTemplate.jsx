@@ -113,7 +113,7 @@ export default function CustomizeTemplate() {
       canvas.height = isSig ? 200 : 400;
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const baseScale = Math.min(canvas.width / img.width, canvas.height / img.height);
+      const baseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
       const drawW = img.width * baseScale * cropZoom;
       const drawH = img.height * baseScale * cropZoom;
       const offsetX = ((cropX - 50) / 100) * canvas.width;
@@ -772,7 +772,7 @@ export default function CustomizeTemplate() {
               <img
                 src={selectedTemplate[cropTarget === 'logo' ? 'originalLogo' : 'originalSignature'] || selectedTemplate[cropTarget]}
                 alt="Crop preview"
-                className="h-full w-full object-contain"
+                className="h-full w-full object-cover"
                 style={{
                   transform: `translate(${50 - cropX}%, ${50 - cropY}%) scale(${cropZoom})`,
                   transformOrigin: 'center',
