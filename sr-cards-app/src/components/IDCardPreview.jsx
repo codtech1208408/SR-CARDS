@@ -50,7 +50,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
   const orgFontSize = `${template?.orgFontSize || 8}px`;
   const subOrgFontSize = `${template?.subOrgFontSize || 8}px`;
 
-  const enabled = template?.enabledFields;
+  const enabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
   const customRows = (template?.customFields || []).map((cf) => [
     cf.key,
     cf.name || cf.label,
@@ -349,7 +349,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           layout === 'Classic Banner' || layout === 'Curved Wave' ? 'bottom-0' : 'bottom-3'
         } ${isHorizontal ? 'h-[20px]' : 'h-[26px]'}`}
       >
-        {((!template?.enabledFields || template.enabledFields.includes('address')) || cardData?.address) && (
+        {(enabled.includes('address') || cardData?.address) && (
           <span
             className={`text-[7px] font-semibold text-center leading-tight ${
               isHorizontal ? 'truncate max-w-full' : 'line-clamp-2 break-words'
