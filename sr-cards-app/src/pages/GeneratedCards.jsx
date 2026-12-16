@@ -130,10 +130,10 @@ export default function GeneratedCards() {
               }
               navigate('/enter-details?new=1');
             }}
-            className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#15803D] bg-[#F0FDF4] py-2.5 text-xs font-bold text-[#15803D]"
+            className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#15803D] bg-[#F0FDF4] px-3 py-2.5 text-[11px] font-bold text-[#15803D] hover:bg-[#DCFCE7] transition-colors shadow-sm"
           >
-            <Plus className="h-3.5 w-3.5" />
-            Select to Make More Cards
+            <Plus className="h-3.5 w-3.5 shrink-0" />
+            <span className="leading-tight text-center">Select to Make More Cards</span>
           </button>
         </div>
         <button
