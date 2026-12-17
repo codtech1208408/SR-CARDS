@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import IDCardPreview from '../components/IDCardPreview';
+import TouchColorPicker from '../components/TouchColorPicker';
 
 const TOOLS = [
   { id: 'text', label: 'Text', icon: Type },
@@ -556,21 +557,13 @@ export default function CustomizeTemplate() {
                       Done
                     </button>
                   </div>
-                  <div className="grid grid-cols-8 gap-1.5">
-                    {[
-                      '#15803D', '#166534', '#0F766E', '#0369A1', '#1D4ED8', '#1E3A8A', '#6D28D9', '#7E22CE',
-                      '#BE123C', '#DC2626', '#EA580C', '#D97706', '#CA8A04', '#172B20', '#334155', '#000000',
-                    ].map((hex) => (
-                      <button
-                        key={hex}
-                        type="button"
-                        onClick={() => setSelectedTemplate({ ...selectedTemplate, [colorPickerTarget]: hex })}
-                        className="h-7 w-full rounded-md border border-black/15 active:scale-95 transition-transform"
-                        style={{ backgroundColor: hex }}
-                        aria-label={hex}
-                      />
-                    ))}
-                  </div>
+                  <TouchColorPicker
+                    value={
+                      selectedTemplate[colorPickerTarget] ||
+                      (colorPickerTarget === 'textColor' ? '#172B20' : selectedTemplate.accentColor || '#15803D')
+                    }
+                    onChange={(hex) => setSelectedTemplate({ ...selectedTemplate, [colorPickerTarget]: hex })}
+                  />
                   <div className="flex items-center gap-2 pt-1">
                     <input
                       type="text"
@@ -581,15 +574,6 @@ export default function CustomizeTemplate() {
                       onChange={(e) => setSelectedTemplate({ ...selectedTemplate, [colorPickerTarget]: e.target.value })}
                       placeholder="#15803D"
                       className="flex-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-mono text-[#172B20]"
-                    />
-                    <input
-                      type="color"
-                      value={
-                        selectedTemplate[colorPickerTarget] ||
-                        (colorPickerTarget === 'textColor' ? '#172B20' : selectedTemplate.accentColor || '#15803D')
-                      }
-                      onChange={(e) => setSelectedTemplate({ ...selectedTemplate, [colorPickerTarget]: e.target.value })}
-                      className="h-7 w-10 rounded border border-[#E2E8F0] bg-white cursor-pointer"
                     />
                   </div>
                 </div>
