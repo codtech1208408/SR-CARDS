@@ -188,7 +188,7 @@ export default function EnterDetails() {
       ...map,
       photo,
       signature,
-      template: selectedTemplate,
+      template: selectedTemplate ? JSON.parse(JSON.stringify(selectedTemplate)) : null,
     };
     if (existingCard) {
       updateCard(existingCard.id, payload);

@@ -1,6 +1,48 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { templatesData } from '../data/templatesData';
 
+const DB_NAME = 'sr_cards_db';
+const STORE_NAME = 'kv';
+
+function idbGet(key) {
+  return new Promise((resolve) => {
+    try {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+          req.result.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => {
+        const tx = req.result.transaction(STORE_NAME, 'readonly');
+        const getReq = tx.objectStore(STORE_NAME).get(key);
+        getReq.onsuccess = () => resolve(getReq.result ?? null);
+        getReq.onerror = () => resolve(null);
+      };
+      req.onerror = () => resolve(null);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function idbSet(key, val) {
+  try {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+        req.result.createObjectStore(STORE_NAME);
+      }
+    };
+    req.onsuccess = () => {
+      const tx = req.result.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(val, key);
+    };
+  } catch {
+    // ignore
+  }
+}
+
 const AppContext = createContext(null);
 
 export const TEMPLATES = templatesData;
@@ -71,13 +113,23 @@ export function AppProvider({ children }) {
       return INITIAL_CARDS;
     }
   });
+
+  useEffect(() => {
+    idbGet('sr_app_generated_cards').then((saved) => {
+      if (Array.isArray(saved) && saved.length > 0) {
+        setGeneratedCardsState(saved);
+      }
+    });
+  }, []);
+
   const setGeneratedCards = (updater) => {
     setGeneratedCardsState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
+      idbSet('sr_app_generated_cards', next);
       try {
         localStorage.setItem('sr_app_generated_cards', JSON.stringify(next));
       } catch {
-        // ignore
+        // ignore quota error; IndexedDB holds full data
       }
       return next;
     });
