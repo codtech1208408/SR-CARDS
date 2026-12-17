@@ -121,11 +121,13 @@ export default function CustomizeTemplate() {
       const dx = (canvas.width - drawW) / 2 - offsetX;
       const dy = (canvas.height - drawH) / 2 - offsetY;
       ctx.drawImage(img, dx, dy, drawW, drawH);
-      setSelectedTemplate({ ...selectedTemplate, [cropTarget]: canvas.toDataURL('image/png') });
+      const cropKey = cropTarget === 'logo' ? 'logoCrop' : 'signatureCrop';
+      setSelectedTemplate({
+        ...selectedTemplate,
+        [cropTarget]: canvas.toDataURL('image/png'),
+        [cropKey]: { zoom: cropZoom, x: cropX, y: cropY },
+      });
       setCropTarget(null);
-      setCropZoom(1);
-      setCropX(50);
-      setCropY(50);
     };
     img.src = src;
   };
@@ -352,14 +354,26 @@ export default function CustomizeTemplate() {
                   <div className="grid grid-cols-2 gap-2">
                     <button
                       type="button"
-                      onClick={() => setCropTarget('logo')}
+                      onClick={() => {
+                    const saved = selectedTemplate?.logoCrop;
+                    setCropZoom(saved?.zoom ?? 1);
+                    setCropX(saved?.x ?? 50);
+                    setCropY(saved?.y ?? 50);
+                    setCropTarget('logo');
+                  }}
                       className="flex items-center justify-center gap-1 rounded-lg bg-[#15803D] py-1.5 text-[11px] font-bold text-white"
                     >
                       Preview
                     </button>
                     <button
                       type="button"
-                      onClick={() => setCropTarget('logo')}
+                      onClick={() => {
+                    const saved = selectedTemplate?.logoCrop;
+                    setCropZoom(saved?.zoom ?? 1);
+                    setCropX(saved?.x ?? 50);
+                    setCropY(saved?.y ?? 50);
+                    setCropTarget('logo');
+                  }}
                       className="flex items-center justify-center gap-1 rounded-lg border border-[#E2E8F0] bg-white py-1.5 text-[11px] font-semibold text-[#172B20]"
                     >
                       <Crop className="h-3.5 w-3.5 text-[#15803D]" />
@@ -461,7 +475,13 @@ export default function CustomizeTemplate() {
                   <div className="space-y-2">
                     <button
                       type="button"
-                      onClick={() => setCropTarget('signature')}
+                      onClick={() => {
+                      const saved = selectedTemplate?.signatureCrop;
+                      setCropZoom(saved?.zoom ?? 1);
+                      setCropX(saved?.x ?? 50);
+                      setCropY(saved?.y ?? 50);
+                      setCropTarget('signature');
+                    }}
                       className="flex items-center justify-center gap-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 text-[11px] font-semibold text-[#172B20]"
                     >
                       <Crop className="h-3.5 w-3.5 text-[#15803D]" />
