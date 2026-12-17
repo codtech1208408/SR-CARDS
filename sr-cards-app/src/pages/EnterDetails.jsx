@@ -65,6 +65,7 @@ export default function EnterDetails() {
   }, [fields, photo, signature]);
   const [showCrop, setShowCrop] = useState(false);
   const [originalPhoto, setOriginalPhoto] = useState(existingCard?.photo || '');
+  const [savedPhotoCrop, setSavedPhotoCrop] = useState({ zoom: 1, x: 50, y: 50 });
   const [cropZoom, setCropZoom] = useState(1);
   const [cropX, setCropX] = useState(50);
   const [cropY, setCropY] = useState(50);
@@ -136,10 +137,8 @@ export default function EnterDetails() {
       const dy = (size - h) / 2 - offsetY;
       ctx.drawImage(img, dx, dy, w, h);
       setPhoto(canvas.toDataURL('image/jpeg', 0.92));
+      setSavedPhotoCrop({ zoom: cropZoom, x: cropX, y: cropY });
       setShowCrop(false);
-      setCropZoom(1);
-      setCropX(50);
-      setCropY(50);
     };
     img.src = src;
   };
@@ -292,7 +291,13 @@ export default function EnterDetails() {
                 </label>
                 <button
                   type="button"
-                  onClick={() => photo && setShowCrop(true)}
+                  onClick={() => {
+                    if (!photo) return;
+                    setCropZoom(savedPhotoCrop.zoom);
+                    setCropX(savedPhotoCrop.x);
+                    setCropY(savedPhotoCrop.y);
+                    setShowCrop(true);
+                  }}
                   disabled={!photo}
                   className="flex items-center justify-center gap-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 text-xs font-semibold text-[#172B20] disabled:opacity-50"
                 >
