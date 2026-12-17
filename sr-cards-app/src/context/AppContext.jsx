@@ -47,11 +47,7 @@ const AppContext = createContext(null);
 
 export const TEMPLATES = templatesData;
 
-const INITIAL_CARDS = [
-  { id: 'c1', fullName: 'Ananya Reddy', classOrDesig: 'X-A', idNumber: 'SR1001', department: 'Student', organization: 'SR School Senior Secondary', photo: '' },
-  { id: 'c2', fullName: 'Karthik Varma', classOrDesig: 'X-A', idNumber: 'SR1002', department: 'Student', organization: 'SR School Senior Secondary', photo: '' },
-  { id: 'c3', fullName: 'Divya Sree', classOrDesig: 'X-A', idNumber: 'SR1003', department: 'Student', organization: 'SR School Senior Secondary', photo: '' },
-];
+const INITIAL_CARDS = [];
 
 const INITIAL_ORDERS = [
   { id: 'SRC25080034', cardCount: 3, amount: 140, status: 'Processing', date: '12 Aug 2026, 11:20 AM', templateName: 'SR School Template' },
