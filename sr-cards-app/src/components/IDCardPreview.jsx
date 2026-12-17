@@ -270,7 +270,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           }}
         >
           {photo ? (
-            <img src={photo} alt={name} className="h-full w-full object-cover" />
+            <img src={photo} alt={name} className="h-full w-full object-contain bg-white" />
           ) : (
             <span className="text-[9px] font-bold text-[#94A3B8]">Photo</span>
           )}

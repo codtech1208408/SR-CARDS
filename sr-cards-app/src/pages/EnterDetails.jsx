@@ -129,10 +129,8 @@ export default function EnterDetails() {
       const scale = Math.max(size / img.width, size / img.height) * cropZoom;
       const w = img.width * scale;
       const h = img.height * scale;
-      const maxShiftX = Math.max(0, (w - size) / 2);
-      const maxShiftY = Math.max(0, (h - size) / 2);
-      const offsetX = Math.max(-maxShiftX, Math.min(maxShiftX, ((cropX - 50) / 50) * maxShiftX));
-      const offsetY = Math.max(-maxShiftY, Math.min(maxShiftY, ((cropY - 50) / 50) * maxShiftY));
+      const offsetX = ((cropX - 50) / 100) * size;
+      const offsetY = ((cropY - 50) / 100) * size;
       const dx = (size - w) / 2 - offsetX;
       const dy = (size - h) / 2 - offsetY;
       ctx.drawImage(img, dx, dy, w, h);
@@ -339,8 +337,8 @@ export default function EnterDetails() {
                 alt="Crop preview"
                 className="h-full w-full object-cover"
                 style={{
-                  transform: `translate(${(50 - cropX) * 0.6}%, ${(50 - cropY) * 0.6}%) scale(${cropZoom})`,
-                  objectPosition: `${cropX}% ${cropY}%`,
+                  transform: `translate(${50 - cropX}%, ${50 - cropY}%) scale(${cropZoom})`,
+                  transformOrigin: 'center',
                 }}
               />
             </div>
