@@ -75,6 +75,7 @@ export default function CustomizeTemplate() {
   const [cropZoom, setCropZoom] = useState(1);
   const [cropX, setCropX] = useState(50);
   const [cropY, setCropY] = useState(50);
+  const [colorPickerTarget, setColorPickerTarget] = useState(null);
   const draftCardData = (() => {
     try {
       const raw = sessionStorage.getItem('sr_cards_draft_details');
@@ -521,34 +522,78 @@ export default function CustomizeTemplate() {
           )}
 
           {activeTool === 'color' && (
-            <div className="grid grid-cols-3 gap-2">
-              <label className="flex items-center justify-between gap-1.5 rounded-lg border border-[#E2E8F0] px-2 py-1.5">
-                <span className="font-semibold text-[#475569] text-[11px]">Primary</span>
-                <input
-                  type="color"
-                  value={selectedTemplate.accent || selectedTemplate.accentColor || '#15803D'}
-                  onChange={(e) => setSelectedTemplate({ ...selectedTemplate, accent: e.target.value })}
-                  className="h-6 w-10 rounded cursor-pointer border-0 bg-transparent"
-                />
-              </label>
-              <label className="flex items-center justify-between gap-1.5 rounded-lg border border-[#E2E8F0] px-2 py-1.5">
-                <span className="font-semibold text-[#475569] text-[11px]">Text</span>
-                <input
-                  type="color"
-                  value={selectedTemplate.textColor || '#172B20'}
-                  onChange={(e) => setSelectedTemplate({ ...selectedTemplate, textColor: e.target.value })}
-                  className="h-6 w-8 rounded cursor-pointer border-0 bg-transparent"
-                />
-              </label>
-              <label className="flex items-center justify-between gap-1.5 rounded-lg border border-[#E2E8F0] px-2 py-1.5">
-                <span className="font-semibold text-[#475569] text-[11px]">Name</span>
-                <input
-                  type="color"
-                  value={selectedTemplate.nameColor || selectedTemplate.accentColor || '#15803D'}
-                  onChange={(e) => setSelectedTemplate({ ...selectedTemplate, nameColor: e.target.value })}
-                  className="h-6 w-8 rounded cursor-pointer border-0 bg-transparent"
-                />
-              </label>
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  { key: 'accent', label: 'Primary', val: selectedTemplate.accent || selectedTemplate.accentColor || '#15803D' },
+                  { key: 'textColor', label: 'Text', val: selectedTemplate.textColor || '#172B20' },
+                  { key: 'nameColor', label: 'Name', val: selectedTemplate.nameColor || selectedTemplate.accentColor || '#15803D' },
+                ].map(({ key, label, val }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setColorPickerTarget(colorPickerTarget === key ? null : key)}
+                    className={`flex items-center justify-between gap-1.5 rounded-lg border px-2 py-1.5 ${
+                      colorPickerTarget === key ? 'border-[#15803D] bg-[#F0FDF4]' : 'border-[#E2E8F0] bg-white'
+                    }`}
+                  >
+                    <span className="font-semibold text-[#475569] text-[11px]">{label}</span>
+                    <span className="h-5 w-7 rounded border border-black/15 shrink-0" style={{ backgroundColor: val }} />
+                  </button>
+                ))}
+              </div>
+              {colorPickerTarget && (
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-[#172B20]">
+                      Select {colorPickerTarget === 'accent' ? 'Primary' : colorPickerTarget === 'textColor' ? 'Text' : 'Name'} Color
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setColorPickerTarget(null)}
+                      className="text-[11px] font-bold text-[#15803D]"
+                    >
+                      Done
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-8 gap-1.5">
+                    {[
+                      '#15803D', '#166534', '#0F766E', '#0369A1', '#1D4ED8', '#1E3A8A', '#6D28D9', '#7E22CE',
+                      '#BE123C', '#DC2626', '#EA580C', '#D97706', '#CA8A04', '#172B20', '#334155', '#000000',
+                    ].map((hex) => (
+                      <button
+                        key={hex}
+                        type="button"
+                        onClick={() => setSelectedTemplate({ ...selectedTemplate, [colorPickerTarget]: hex })}
+                        className="h-7 w-full rounded-md border border-black/15 active:scale-95 transition-transform"
+                        style={{ backgroundColor: hex }}
+                        aria-label={hex}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2 pt-1">
+                    <input
+                      type="text"
+                      value={
+                        selectedTemplate[colorPickerTarget] ||
+                        (colorPickerTarget === 'textColor' ? '#172B20' : selectedTemplate.accentColor || '#15803D')
+                      }
+                      onChange={(e) => setSelectedTemplate({ ...selectedTemplate, [colorPickerTarget]: e.target.value })}
+                      placeholder="#15803D"
+                      className="flex-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-mono text-[#172B20]"
+                    />
+                    <input
+                      type="color"
+                      value={
+                        selectedTemplate[colorPickerTarget] ||
+                        (colorPickerTarget === 'textColor' ? '#172B20' : selectedTemplate.accentColor || '#15803D')
+                      }
+                      onChange={(e) => setSelectedTemplate({ ...selectedTemplate, [colorPickerTarget]: e.target.value })}
+                      className="h-7 w-10 rounded border border-[#E2E8F0] bg-white cursor-pointer"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
