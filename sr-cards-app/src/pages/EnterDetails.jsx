@@ -119,20 +119,21 @@ export default function EnterDetails() {
     if (!src) return;
     const img = new window.Image();
     img.onload = () => {
-      const size = 300;
+      const cw = 300;
+      const ch = 340;
       const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
+      canvas.width = cw;
+      canvas.height = ch;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, size, size);
-      const scale = Math.max(size / img.width, size / img.height) * cropZoom;
+      ctx.fillRect(0, 0, cw, ch);
+      const scale = Math.max(cw / img.width, ch / img.height) * cropZoom;
       const w = img.width * scale;
       const h = img.height * scale;
-      const offsetX = ((cropX - 50) / 100) * size;
-      const offsetY = ((cropY - 50) / 100) * size;
-      const dx = (size - w) / 2 - offsetX;
-      const dy = (size - h) / 2 - offsetY;
+      const offsetX = ((cropX - 50) / 100) * cw;
+      const offsetY = ((cropY - 50) / 100) * ch;
+      const dx = (cw - w) / 2 - offsetX;
+      const dy = (ch - h) / 2 - offsetY;
       ctx.drawImage(img, dx, dy, w, h);
       setPhoto(canvas.toDataURL('image/jpeg', 0.92));
       setSavedPhotoCrop({ zoom: cropZoom, x: cropX, y: cropY });
@@ -331,7 +332,7 @@ export default function EnterDetails() {
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full rounded-2xl bg-white p-4 space-y-3 shadow-xl">
             <h2 className="text-sm font-bold text-[#172B20]">Crop &amp; Adjust Photo</h2>
-            <div className="mx-auto h-40 w-40 overflow-hidden rounded-xl border-2 border-[#15803D] bg-[#F8FAFC]">
+            <div className="mx-auto w-40 h-[182px] overflow-hidden rounded-xl border-2 border-[#15803D] bg-[#F8FAFC]">
               <img
                 src={originalPhoto || photo}
                 alt="Crop preview"
