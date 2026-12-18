@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Trash2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -6,6 +7,7 @@ import IDCardPreview from '../components/IDCardPreview';
 export default function Cart() {
   const navigate = useNavigate();
   const { selectedTemplate, generatedCards, cartIds, setCartIds } = useApp();
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const selectedCards = generatedCards.filter((c) => cartIds.includes(c.id));
   const qty = selectedCards.length;
@@ -47,7 +49,7 @@ export default function Cart() {
               <div className="text-right">
                 <button
                   type="button"
-                  onClick={() => setCartIds((prev) => prev.filter((id) => id !== card.id))}
+                  onClick={() => setDeleteTarget(card)}
                   className="text-[#94A3B8] hover:text-red-500 mb-1"
                 >
                   <Trash2 className="h-4 w-4 ml-auto" />
@@ -94,6 +96,36 @@ export default function Cart() {
           >
             Proceed to Pay →
           </button>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <div className="space-y-1 text-center">
+              <h3 className="text-sm font-bold text-[#172B20]">Are you sure you want to delete it?</h3>
+              <p className="text-xs text-[#64748B] truncate">{deleteTarget.fullName}</p>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCartIds((prev) => prev.filter((id) => id !== deleteTarget.id));
+                  setDeleteTarget(null);
+                }}
+                className="rounded-xl bg-red-600 py-2.5 text-xs font-bold text-white hover:bg-red-700"
+              >
+                Yes, Delete
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
