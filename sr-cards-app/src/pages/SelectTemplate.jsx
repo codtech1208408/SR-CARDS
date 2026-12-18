@@ -12,6 +12,46 @@ export default function SelectTemplate() {
   const [tab, setTab] = useState('Templates');
   const [selectedMyCardId, setSelectedMyCardId] = useState(null);
 
+  const handleSelectTemplate = (tpl) => {
+    setSelectedTemplate(tpl);
+    if (tpl?.cardImage && (!tpl.accentColor || tpl.accentColor === '#15803D') && !tpl.accent) {
+      const img = new window.Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const w = 80, h = 80;
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const pixels = ctx.getImageData(0, 0, w, Math.floor(h * 0.25)).data;
+          let bestR = 21, bestG = 128, bestB = 61, bestScore = -1;
+          for (let i = 0; i < pixels.length; i += 4) {
+            const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
+            if (a < 128) continue;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            if (min > 215 && max > 215) continue;
+            const sat = max === 0 ? 0 : (max - min) / max;
+            const score = sat * 2 + (1 - Math.abs(max / 255 - 0.5));
+            if (score > bestScore) {
+              bestScore = score;
+              bestR = r; bestG = g; bestB = b;
+            }
+          }
+          if (bestScore > 0) {
+            const toHex = (n) => n.toString(16).padStart(2, '0');
+            const hex = `#${toHex(bestR)}${toHex(bestG)}${toHex(bestB)}`;
+            setSelectedTemplate({ ...tpl, accent: hex, accentColor: hex });
+          }
+        } catch {
+          // ignore
+        }
+      };
+      img.src = tpl.cardImage;
+    }
+  };
+
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-[#F8FAFC]">
       <header className="flex items-center gap-3 px-4 py-3 bg-white border-b border-[#E2E8F0] shrink-0">
@@ -43,10 +83,50 @@ export default function SelectTemplate() {
           <div className="grid grid-cols-2 gap-3">
             {templates.map((tpl) => {
               const isSelected = selectedTemplate.id === tpl.id;
-              return (
+              const handleSelectTemplate = (tpl) => {
+    setSelectedTemplate(tpl);
+    if (tpl?.cardImage && (!tpl.accentColor || tpl.accentColor === '#15803D') && !tpl.accent) {
+      const img = new window.Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const w = 80, h = 80;
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const pixels = ctx.getImageData(0, 0, w, Math.floor(h * 0.25)).data;
+          let bestR = 21, bestG = 128, bestB = 61, bestScore = -1;
+          for (let i = 0; i < pixels.length; i += 4) {
+            const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
+            if (a < 128) continue;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            if (min > 215 && max > 215) continue;
+            const sat = max === 0 ? 0 : (max - min) / max;
+            const score = sat * 2 + (1 - Math.abs(max / 255 - 0.5));
+            if (score > bestScore) {
+              bestScore = score;
+              bestR = r; bestG = g; bestB = b;
+            }
+          }
+          if (bestScore > 0) {
+            const toHex = (n) => n.toString(16).padStart(2, '0');
+            const hex = `#${toHex(bestR)}${toHex(bestG)}${toHex(bestB)}`;
+            setSelectedTemplate({ ...tpl, accent: hex, accentColor: hex });
+          }
+        } catch {
+          // ignore
+        }
+      };
+      img.src = tpl.cardImage;
+    }
+  };
+
+  return (
                 <div
                   key={tpl.id}
-                  onClick={() => setSelectedTemplate(tpl)}
+                  onClick={() => handleSelectTemplate(tpl)}
                   className={`relative rounded-2xl p-2 bg-white border-2 transition-all cursor-pointer ${
                     isSelected ? 'border-[#15803D] shadow-md' : 'border-[#E2E8F0]'
                   }`}
@@ -82,7 +162,47 @@ export default function SelectTemplate() {
           <div className="grid grid-cols-2 gap-3">
             {generatedCards.map((card) => {
               const isSelected = selectedMyCardId === card.id;
-              return (
+              const handleSelectTemplate = (tpl) => {
+    setSelectedTemplate(tpl);
+    if (tpl?.cardImage && (!tpl.accentColor || tpl.accentColor === '#15803D') && !tpl.accent) {
+      const img = new window.Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const w = 80, h = 80;
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const pixels = ctx.getImageData(0, 0, w, Math.floor(h * 0.25)).data;
+          let bestR = 21, bestG = 128, bestB = 61, bestScore = -1;
+          for (let i = 0; i < pixels.length; i += 4) {
+            const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
+            if (a < 128) continue;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            if (min > 215 && max > 215) continue;
+            const sat = max === 0 ? 0 : (max - min) / max;
+            const score = sat * 2 + (1 - Math.abs(max / 255 - 0.5));
+            if (score > bestScore) {
+              bestScore = score;
+              bestR = r; bestG = g; bestB = b;
+            }
+          }
+          if (bestScore > 0) {
+            const toHex = (n) => n.toString(16).padStart(2, '0');
+            const hex = `#${toHex(bestR)}${toHex(bestG)}${toHex(bestB)}`;
+            setSelectedTemplate({ ...tpl, accent: hex, accentColor: hex });
+          }
+        } catch {
+          // ignore
+        }
+      };
+      img.src = tpl.cardImage;
+    }
+  };
+
+  return (
                 <div
                   key={card.id}
                   onClick={() => {

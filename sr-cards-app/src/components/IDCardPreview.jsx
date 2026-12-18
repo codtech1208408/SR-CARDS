@@ -1,5 +1,4 @@
 import { GraduationCap } from 'lucide-react';
-import SvgTemplateCard from './SvgTemplateCard';
 
 function isLightColor(hex) {
   if (!hex || typeof hex !== 'string') return false;
@@ -12,9 +11,6 @@ function isLightColor(hex) {
 }
 
 export default function IDCardPreview({ template, cardData, compact = false, side = 'front' }) {
-  if (template?.svgTemplateId) {
-    return <SvgTemplateCard template={template} cardData={cardData} compact={compact} />;
-  }
   const accent = template?.accent || template?.accentColor || template?.primaryColor || template?.headerColor || '#15803D';
   const lightAccent = isLightColor(accent);
   const contrastOnAccent = lightAccent ? '#111827' : '#FFFFFF';

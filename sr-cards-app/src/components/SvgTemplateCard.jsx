@@ -51,7 +51,7 @@ const THEMES = {
 
 export default function SvgTemplateCard({ template, cardData, compact = false }) {
   const theme = THEMES[template?.svgTemplateId] || THEMES['svg-01'];
-  const primary = template?.accent || theme.primary;
+  const primary = template?.accent || template?.accentColor || theme.primary;
   const orgName = template?.orgName || 'GLOBAL INDIAN PUBLIC SCHOOL';
   const subOrg = template?.subOrg || '';
   const name = cardData?.fullName || 'Student / Member Name';
