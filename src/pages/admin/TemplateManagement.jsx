@@ -22,6 +22,7 @@ const EMPTY_TEMPLATE = {
   org: 'SR CARDS Institution',
   personName: 'Sample Member',
   idNumber: 'SR2026001',
+  accentColor: '#15803D',
 };
 
 export default function TemplateManagement() {
@@ -69,6 +70,7 @@ export default function TemplateManagement() {
       org: tpl.sampleData?.org || '',
       personName: tpl.sampleData?.personName || '',
       idNumber: tpl.sampleData?.idNumber || '',
+      accentColor: tpl.accentColor || tpl.accent || '#15803D',
     });
     setFormError('');
     setFormModal({ open: true, mode: 'edit', tpl });
@@ -356,6 +358,24 @@ export default function TemplateManagement() {
                     <option value="Event">Event</option>
                     <option value="Membership">Membership</option>
                   </select>
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[#172B20]">Theme Color</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={form.accentColor || '#15803D'}
+                    onChange={(e) => setForm((prev) => ({ ...prev, accentColor: e.target.value }))}
+                    className="h-9 w-12 rounded-lg border border-[#E2E8F0] bg-white cursor-pointer"
+                  />
+                  <input
+                    type="text"
+                    value={form.accentColor || '#15803D'}
+                    onChange={(e) => setForm((prev) => ({ ...prev, accentColor: e.target.value }))}
+                    placeholder="#15803D"
+                    className="flex-1 rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs font-mono text-[#172B20] focus:border-[#15803D] focus:outline-none"
+                  />
                 </div>
               </div>
 
