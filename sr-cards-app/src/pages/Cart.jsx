@@ -58,40 +58,44 @@ export default function Cart() {
           ))
         )}
 
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm space-y-2.5 text-xs">
-          <h2 className="text-sm font-bold text-[#172B20] pb-2 border-b border-[#F1F5F9]">Order Summary</h2>
-          <div className="flex justify-between text-[#475569]">
-            <span>Total Cards</span>
-            <span className="font-semibold text-[#172B20]">{qty}</span>
+        {cartCards.length > 0 && (
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm space-y-2.5 text-xs">
+            <h2 className="text-sm font-bold text-[#172B20] pb-2 border-b border-[#F1F5F9]">Order Summary</h2>
+            <div className="flex justify-between text-[#475569]">
+              <span>Total Cards</span>
+              <span className="font-semibold text-[#172B20]">{qty}</span>
+            </div>
+            <div className="flex justify-between text-[#475569]">
+              <span>Price per Card</span>
+              <span className="font-semibold text-[#172B20]">₹{pricePerCard}</span>
+            </div>
+            <div className="flex justify-between text-[#475569]">
+              <span>Subtotal</span>
+              <span className="font-semibold text-[#172B20]">₹{subtotal}</span>
+            </div>
+            <div className="flex justify-between text-[#475569]">
+              <span>Shipping</span>
+              <span className="font-semibold text-[#172B20]">₹{shipping}</span>
+            </div>
+            <div className="flex justify-between pt-2.5 border-t border-[#E2E8F0] text-sm font-extrabold text-[#172B20]">
+              <span>Total Amount</span>
+              <span>₹{total}</span>
+            </div>
           </div>
-          <div className="flex justify-between text-[#475569]">
-            <span>Price per Card</span>
-            <span className="font-semibold text-[#172B20]">₹{pricePerCard}</span>
-          </div>
-          <div className="flex justify-between text-[#475569]">
-            <span>Subtotal</span>
-            <span className="font-semibold text-[#172B20]">₹{subtotal}</span>
-          </div>
-          <div className="flex justify-between text-[#475569]">
-            <span>Shipping</span>
-            <span className="font-semibold text-[#172B20]">₹{shipping}</span>
-          </div>
-          <div className="flex justify-between pt-2.5 border-t border-[#E2E8F0] text-sm font-extrabold text-[#172B20]">
-            <span>Total Amount</span>
-            <span>₹{total}</span>
-          </div>
-        </div>
+        )}
       </main>
 
-      <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0">
-        <button
-          type="button"
-          onClick={() => navigate(`/payment?amount=${total}&count=${qty}`)}
-          className="w-full rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
-        >
-          Proceed to Pay →
-        </button>
-      </div>
+      {cartCards.length > 0 && (
+        <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate(`/payment?amount=${total}&count=${qty}`)}
+            className="w-full rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
+          >
+            Proceed to Pay →
+          </button>
+        </div>
+      )}
     </div>
   );
 }
