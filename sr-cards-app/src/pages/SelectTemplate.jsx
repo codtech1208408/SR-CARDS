@@ -4,17 +4,13 @@ import { ArrowLeft, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import IDCardPreview from '../components/IDCardPreview';
 
-const CATEGORIES = ['All', 'School', 'College', 'Office', 'Staff'];
+const TABS = ['Templates', 'My Templates'];
 
 export default function SelectTemplate() {
   const navigate = useNavigate();
-  const { templates, selectedTemplate, setSelectedTemplate } = useApp();
-  const [filter, setFilter] = useState('All');
-
-  const list =
-    filter === 'All'
-      ? templates
-      : templates.filter((t) => t.category?.toLowerCase().includes(filter.toLowerCase()));
+  const { templates, selectedTemplate, setSelectedTemplate, generatedCards } = useApp();
+  const [tab, setTab] = useState('Templates');
+  const [selectedMyCardId, setSelectedMyCardId] = useState(null);
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-[#F8FAFC]">
@@ -25,58 +21,96 @@ export default function SelectTemplate() {
         <h1 className="text-base font-bold text-[#172B20]">Select Template</h1>
       </header>
 
-      {/* Filter Pills */}
-      <div className="flex gap-2 px-4 py-3 overflow-x-auto no-scrollbar shrink-0 bg-white border-b border-[#F1F5F9]">
-        {CATEGORIES.map((cat) => (
+      {/* Tabs */}
+      <div className="grid grid-cols-2 gap-2 px-4 py-3 shrink-0 bg-white border-b border-[#F1F5F9]">
+        {TABS.map((t) => (
           <button
-            key={cat}
+            key={t}
             type="button"
-            onClick={() => setFilter(cat)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition-colors ${
-              filter === cat ? 'bg-[#15803D] text-white' : 'bg-[#F1F5F9] text-[#475569]'
+            onClick={() => setTab(t)}
+            className={`py-2 rounded-xl text-xs font-bold transition-colors ${
+              tab === t ? 'bg-[#15803D] text-white shadow-sm' : 'bg-[#F1F5F9] text-[#475569]'
             }`}
           >
-            {cat}
+            {t}
           </button>
         ))}
       </div>
 
       {/* 2-Column Grid */}
       <main className="flex-1 overflow-y-auto no-scrollbar p-4">
-        <div className="grid grid-cols-2 gap-3">
-          {list.map((tpl) => {
-            const isSelected = selectedTemplate.id === tpl.id;
-            return (
-              <div
-                key={tpl.id}
-                onClick={() => setSelectedTemplate(tpl)}
-                className={`relative rounded-2xl p-2 bg-white border-2 transition-all cursor-pointer ${
-                  isSelected ? 'border-[#15803D] shadow-md' : 'border-[#E2E8F0]'
-                }`}
-              >
-                {isSelected && (
-                  <div className="absolute -top-2 -right-2 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-[#15803D] text-white shadow">
-                    <Check className="h-3.5 w-3.5" />
+        {tab === 'Templates' ? (
+          <div className="grid grid-cols-2 gap-3">
+            {templates.map((tpl) => {
+              const isSelected = selectedTemplate.id === tpl.id;
+              return (
+                <div
+                  key={tpl.id}
+                  onClick={() => setSelectedTemplate(tpl)}
+                  className={`relative rounded-2xl p-2 bg-white border-2 transition-all cursor-pointer ${
+                    isSelected ? 'border-[#15803D] shadow-md' : 'border-[#E2E8F0]'
+                  }`}
+                >
+                  {isSelected && (
+                    <div className="absolute -top-2 -right-2 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-[#15803D] text-white shadow">
+                      <Check className="h-3.5 w-3.5" />
+                    </div>
+                  )}
+                  {tpl.cardImage || tpl.thumbnail || tpl.image || tpl.previewImage ? (
+                    <div className="space-y-1.5">
+                      <img
+                        src={tpl.cardImage || tpl.thumbnail || tpl.image || tpl.previewImage}
+                        alt={tpl.name}
+                        className="w-full h-36 object-contain rounded-xl bg-[#F8FAFC]"
+                      />
+                      <p className="text-[11px] font-bold text-[#172B20] truncate text-center">
+                        {tpl.name}
+                      </p>
+                    </div>
+                  ) : (
+                    <IDCardPreview template={tpl} compact />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : generatedCards.length === 0 ? (
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center text-xs text-[#64748B]">
+            No saved cards yet. Save a card to see it in My Templates.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {generatedCards.map((card) => {
+              const isSelected = selectedMyCardId === card.id;
+              return (
+                <div
+                  key={card.id}
+                  onClick={() => {
+                    setSelectedMyCardId(card.id);
+                    if (card.template) setSelectedTemplate(card.template);
+                  }}
+                  className={`relative rounded-2xl p-2 bg-white border-2 transition-all cursor-pointer flex flex-col items-center gap-1.5 ${
+                    isSelected ? 'border-[#15803D] shadow-md' : 'border-[#E2E8F0]'
+                  }`}
+                >
+                  {isSelected && (
+                    <div className="absolute -top-2 -right-2 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-[#15803D] text-white shadow">
+                      <Check className="h-3.5 w-3.5" />
+                    </div>
+                  )}
+                  <div className="w-full h-36 overflow-hidden flex items-center justify-center rounded-xl bg-[#F8FAFC]">
+                    <div className="scale-[0.45] origin-center pointer-events-none">
+                      <IDCardPreview template={card.template || selectedTemplate} cardData={card} />
+                    </div>
                   </div>
-                )}
-                {tpl.cardImage || tpl.thumbnail || tpl.image || tpl.previewImage ? (
-                  <div className="space-y-1.5">
-                    <img
-                      src={tpl.cardImage || tpl.thumbnail || tpl.image || tpl.previewImage}
-                      alt={tpl.name}
-                      className="w-full h-36 object-contain rounded-xl bg-[#F8FAFC]"
-                    />
-                    <p className="text-[11px] font-bold text-[#172B20] truncate text-center">
-                      {tpl.name}
-                    </p>
-                  </div>
-                ) : (
-                  <IDCardPreview template={tpl} compact />
-                )}
-              </div>
-            );
-          })}
-        </div>
+                  <p className="text-[11px] font-bold text-[#172B20] truncate w-full text-center">
+                    {card.fullName}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </main>
 
       <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0">
