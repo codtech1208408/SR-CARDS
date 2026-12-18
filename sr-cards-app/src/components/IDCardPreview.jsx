@@ -11,7 +11,7 @@ function isLightColor(hex) {
 }
 
 export default function IDCardPreview({ template, cardData, compact = false, side = 'front' }) {
-  const accent = template?.accent || template?.accentColor || '#15803D';
+  const accent = template?.accent || template?.accentColor || template?.primaryColor || template?.headerColor || '#15803D';
   const lightAccent = isLightColor(accent);
   const contrastOnAccent = lightAccent ? '#111827' : '#FFFFFF';
   const accentTextOnWhite = lightAccent ? '#111827' : accent;
