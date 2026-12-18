@@ -8,7 +8,7 @@ export default function BottomNav() {
     { label: 'Home', path: '/home', icon: Home },
     { label: 'Templates', path: '/templates', icon: LayoutTemplate },
     { label: 'Create', path: '/customize', isCenter: true },
-    { label: 'My Carts', path: '/cart', icon: ShoppingCart },
+    { label: 'Cart', path: '/cart', icon: ShoppingCart },
     { label: 'Orders', path: '/orders', icon: Package },
   ];
 

@@ -149,7 +149,7 @@ export default function Home() {
                   { label: 'Templates', path: '/templates', icon: LayoutTemplate },
                   { label: 'Create ID Card', path: '/customize', icon: IdCard },
                   { label: 'My Cards', path: '/generated-cards', icon: CreditCard },
-                  { label: 'Your Cart', path: '/cart', icon: ShoppingCart },
+                  { label: 'Cart', path: '/cart', icon: ShoppingCart },
                   { label: 'My Orders', path: '/orders', icon: Package },
                   { label: 'Profile', path: '/profile', icon: User },
                 ].map(({ label, path, icon: Icon }) => (
