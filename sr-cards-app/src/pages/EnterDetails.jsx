@@ -187,6 +187,7 @@ export default function EnterDetails() {
       photo,
       signature,
       template: selectedTemplate ? JSON.parse(JSON.stringify(selectedTemplate)) : null,
+      cartOnly: searchParams.get('new') === '1',
     };
     if (existingCard) {
       updateCard(existingCard.id, payload);

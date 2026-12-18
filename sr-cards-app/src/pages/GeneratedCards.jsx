@@ -7,11 +7,12 @@ export default function GeneratedCards() {
   const navigate = useNavigate();
   const { generatedCards, removeCard, cartIds, setCartIds, templates, setSelectedTemplate } = useApp();
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const myCards = generatedCards.filter((c) => !c.cartOnly);
 
-  const allSelected = generatedCards.length > 0 && cartIds.length === generatedCards.length;
+  const allSelected = myCards.length > 0 && myCards.every((c) => cartIds.includes(c.id));
 
   const toggleAll = () => {
-    setCartIds(allSelected ? [] : generatedCards.map((c) => c.id));
+    setCartIds(allSelected ? [] : myCards.map((c) => c.id));
   };
 
   const toggleOne = (id) => {
@@ -42,7 +43,7 @@ export default function GeneratedCards() {
         </div>
 
         <div className="space-y-2.5">
-          {generatedCards.map((card) => {
+          {myCards.map((card) => {
             const checked = cartIds.includes(card.id);
             return (
               <div
@@ -125,7 +126,7 @@ export default function GeneratedCards() {
           <button
             type="button"
             onClick={() => {
-              const selectedIds = generatedCards.filter((c) => cartIds.includes(c.id)).map((c) => c.id);
+              const selectedIds = myCards.filter((c) => cartIds.includes(c.id)).map((c) => c.id);
               if (selectedIds.length === 0) {
                 alert('Please select a card first.');
                 return;
@@ -157,7 +158,7 @@ export default function GeneratedCards() {
         <button
           type="button"
           onClick={() => {
-            const selectedCount = generatedCards.filter((c) => cartIds.includes(c.id)).length;
+            const selectedCount = myCards.filter((c) => cartIds.includes(c.id)).length;
             if (selectedCount === 0) {
               alert('Please select at least one card to add to cart.');
               return;

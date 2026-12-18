@@ -154,13 +154,13 @@ export default function SelectTemplate() {
               );
             })}
           </div>
-        ) : generatedCards.length === 0 ? (
+        ) : generatedCards.filter((c) => !c.cartOnly).length === 0 ? (
           <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 text-center text-xs text-[#64748B]">
             No saved cards yet. Save a card to see it in My Templates.
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">
-            {generatedCards.map((card) => {
+            {generatedCards.filter((c) => !c.cartOnly).map((card) => {
               const isSelected = selectedMyCardId === card.id;
               const handleSelectTemplate = (tpl) => {
     setSelectedTemplate(tpl);

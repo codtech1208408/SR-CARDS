@@ -114,10 +114,10 @@ export default function PreviewCard() {
         <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0">
           <button
             type="button"
-            onClick={() => navigate('/generated-cards')}
+            onClick={() => navigate('/home')}
             className="w-full rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
           >
-            + Add to List
+            Go to Home
           </button>
         </div>
       )}
