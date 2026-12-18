@@ -97,7 +97,9 @@ export function AppProvider({ children }) {
         const list = state?.srcards_templates_v2;
         const status = state?.srcards_template_status_v2 || {};
         if (Array.isArray(list) && list.length > 0) {
-          setTemplates(list.filter((t) => status[t.id] !== false));
+          const filtered = list.filter((t) => status[t.id] !== false);
+          const svgTemplates = TEMPLATES.filter((t) => t.svgTemplateId && !filtered.some((f) => f.id === t.id));
+          setTemplates([...filtered, ...svgTemplates]);
         }
       })
       .catch(() => {});
