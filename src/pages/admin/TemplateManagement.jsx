@@ -80,8 +80,42 @@ export default function TemplateManagement() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      setForm((prev) => ({ ...prev, cardImage: reader.result }));
+      const dataUrl = reader.result;
+      setForm((prev) => ({ ...prev, cardImage: dataUrl }));
       setFormError('');
+      const img = new window.Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          const w = 80;
+          const h = 80;
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const pixels = ctx.getImageData(0, 0, w, Math.floor(h * 0.25)).data;
+          let bestR = 21, bestG = 128, bestB = 61, bestScore = -1;
+          for (let i = 0; i < pixels.length; i += 4) {
+            const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
+            if (a < 128) continue;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            if (min > 215 && max > 215) continue; // skip white/near-white
+            const sat = max === 0 ? 0 : (max - min) / max;
+            const score = sat * 2 + (1 - Math.abs(max / 255 - 0.5));
+            if (score > bestScore) {
+              bestScore = score;
+              bestR = r; bestG = g; bestB = b;
+            }
+          }
+          if (bestScore > 0) {
+            const toHex = (n) => n.toString(16).padStart(2, '0');
+            setForm((prev) => ({ ...prev, accentColor: `#${toHex(bestR)}${toHex(bestG)}${toHex(bestB)}` }));
+          }
+        } catch {
+          // ignore
+        }
+      };
+      img.src = dataUrl;
     };
     reader.readAsDataURL(file);
   };
