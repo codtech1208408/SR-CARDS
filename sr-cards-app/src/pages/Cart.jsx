@@ -58,7 +58,7 @@ export default function Cart() {
           ))
         )}
 
-        {cartCards.length > 0 && (
+        {selectedCards.length > 0 && (
           <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm space-y-2.5 text-xs">
             <h2 className="text-sm font-bold text-[#172B20] pb-2 border-b border-[#F1F5F9]">Order Summary</h2>
             <div className="flex justify-between text-[#475569]">
