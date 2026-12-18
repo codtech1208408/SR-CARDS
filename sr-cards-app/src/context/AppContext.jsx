@@ -90,12 +90,14 @@ export function AppProvider({ children }) {
   });
 
   useEffect(() => {
-    fetch('/api/templates')
+    fetch('/api/state', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        const list = Array.isArray(data) ? data : data?.templates;
+        const state = data?.ok ? data.state : null;
+        const list = state?.srcards_templates_v2;
+        const status = state?.srcards_template_status_v2 || {};
         if (Array.isArray(list) && list.length > 0) {
-          setTemplates(list);
+          setTemplates(list.filter((t) => status[t.id] !== false));
         }
       })
       .catch(() => {});
