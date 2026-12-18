@@ -31,6 +31,22 @@ const THEMES = {
     nameColor: '#881337',
     footerBg: '#881337',
   },
+  'svg-05': {
+    bgStart: '#ffffff',
+    primary: '#0022CC',
+    primaryDark: '#001899',
+    pillBg: '#0022CC',
+    nameColor: '#DC2626',
+    footerBg: '#0022CC',
+  },
+  'svg-06': {
+    bgStart: '#ffffff',
+    primary: '#0022CC',
+    primaryDark: '#001899',
+    pillBg: '#0022CC',
+    nameColor: '#DC2626',
+    footerBg: '#0022CC',
+  },
 };
 
 export default function SvgTemplateCard({ template, cardData, compact = false }) {
@@ -53,6 +69,94 @@ export default function SvgTemplateCard({ template, cardData, compact = false })
     ['Contact', cardData?.phone || '—'],
     ['Blood Grp', cardData?.bloodGroup || '—'],
   ];
+
+  const isVertical = (template?.orientation || 'Horizontal') === 'Vertical';
+  const bgColor = template?.bgColor || '#ffffff';
+
+  if (isVertical) {
+    return (
+      <div
+        className={`relative overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none ${
+          compact ? 'w-[91px] h-[144px]' : 'w-[216px] h-[342px]'
+        }`}
+      >
+        <svg viewBox="0 0 630 1000" className="h-full w-full block">
+          <rect width="630" height="1000" rx="28" fill={bgColor} />
+          <rect x="0" y="0" width="630" height="210" fill={primary} />
+          <rect x="0" y="885" width="630" height="115" fill={primary} />
+
+          {/* Logo */}
+          <circle cx="95" cy="105" r="62" fill="#ffffff" />
+          {logo ? (
+            <image href={logo} x="42" y="52" width="106" height="106" preserveAspectRatio="xMidYMid meet" />
+          ) : (
+            <text x="95" y="114" textAnchor="middle" fontSize="22" fontWeight="700" fill={primary}>
+              LOGO
+            </text>
+          )}
+
+          {/* Header */}
+          <text x="390" y="84" textAnchor="middle" fontSize="28" fontWeight="800" fill="#ffffff">
+            {orgName}
+          </text>
+          {subOrg && (
+            <text x="390" y="130" textAnchor="middle" fontSize="17" fontWeight="700" fill="#ffffff" opacity="0.95">
+              {subOrg}
+            </text>
+          )}
+
+          {/* Identity Card Pill */}
+          <rect x="200" y="232" width="230" height="38" rx="8" fill={primary} />
+          <text x="315" y="258" textAnchor="middle" fontSize="20" fontWeight="800" fill="#ffffff">
+            IDENTITY CARD
+          </text>
+
+          {/* Photo Box */}
+          <rect x="205" y="292" width="220" height="250" rx="16" fill="#f8fafc" stroke={primary} strokeWidth="4" />
+          {photo ? (
+            <image href={photo} x="209" y="296" width="212" height="242" preserveAspectRatio="xMidYMid slice" />
+          ) : (
+            <text x="315" y="425" textAnchor="middle" fontSize="24" fontWeight="700" fill="#94a3b8">
+              PHOTO
+            </text>
+          )}
+
+          {/* Student Name */}
+          <text x="315" y="586" textAnchor="middle" fontSize="28" fontWeight="800" fill={template?.nameColor || theme.nameColor}>
+            {name}
+          </text>
+
+          {/* Details */}
+          {rows.map(([label, val], idx) => (
+            <g key={label} transform={`translate(56, ${632 + idx * 36})`}>
+              <text x="0" y="0" fontSize="20" fontWeight="700" fill="#334155">
+                {label}
+              </text>
+              <text x="160" y="0" fontSize="20" fontWeight="700" fill="#334155">
+                :
+              </text>
+              <text x="184" y="0" fontSize="20" fontWeight="700" fill={template?.textColor || '#0f172a'}>
+                {val}
+              </text>
+            </g>
+          ))}
+
+          {/* Signature */}
+          {signature && (
+            <image href={signature} x="430" y="805" width="150" height="50" preserveAspectRatio="xMidYMid meet" />
+          )}
+          <text x="505" y="870" textAnchor="middle" fontSize="17" fontWeight="800" fill="#1e293b">
+            {signatureLabel}
+          </text>
+
+          {/* Footer Address */}
+          <text x="315" y="950" textAnchor="middle" fontSize="19" fontWeight="700" fill="#ffffff">
+            {address}
+          </text>
+        </svg>
+      </div>
+    );
+  }
 
   return (
     <div
