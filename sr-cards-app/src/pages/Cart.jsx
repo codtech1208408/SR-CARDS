@@ -85,7 +85,7 @@ export default function Cart() {
         )}
       </main>
 
-      {cartCards.length > 0 && (
+      {selectedCards.length > 0 && (
         <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0">
           <button
             type="button"
