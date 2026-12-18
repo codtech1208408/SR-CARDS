@@ -64,7 +64,22 @@ export function AppProvider({ children }) {
       return null;
     }
   });
-  const [templates, setTemplates] = useState(TEMPLATES);
+  const [templates, setTemplates] = useState(() => {
+    try {
+      const saved = localStorage.getItem('srcards_templates_v2');
+      const statusRaw = localStorage.getItem('srcards_template_status_v2');
+      const status = statusRaw ? JSON.parse(statusRaw) : {};
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed.filter((t) => status[t.id] !== false);
+        }
+      }
+    } catch {
+      // ignore
+    }
+    return TEMPLATES;
+  });
   const [selectedTemplate, setSelectedTemplateState] = useState(() => {
     try {
       const saved = localStorage.getItem('sr_app_selected_template');
