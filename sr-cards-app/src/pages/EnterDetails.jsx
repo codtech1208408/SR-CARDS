@@ -194,7 +194,8 @@ export default function EnterDetails() {
       return;
     }
     const card = addCard(payload);
-    navigate(`/preview-card?id=${card.id}`);
+    const isFromTemplate = searchParams.get('new') === '1';
+    navigate(`/preview-card?id=${card.id}${isFromTemplate ? '&fromTemplate=1' : ''}`);
   };
 
   return (

@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, Bookmark, ShoppingCart } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import IDCardPreview from '../components/IDCardPreview';
 
@@ -9,6 +9,7 @@ export default function PreviewCard() {
   const { selectedTemplate, setSelectedTemplate, generatedCards, setCartIds } = useApp();
   const cardId = searchParams.get('id');
   const viewOnly = searchParams.get('view') === '1';
+  const fromTemplate = searchParams.get('fromTemplate') === '1';
   const card = generatedCards.find((c) => c.id === cardId) || generatedCards[0];
 
   return (
@@ -81,19 +82,30 @@ export default function PreviewCard() {
               <ArrowLeft className="h-4 w-4 text-[#15803D]" />
               Back
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (card?.id) {
-                  setCartIds((prev) => (prev.includes(card.id) ? prev : [card.id, ...prev]));
-                }
-                navigate('/cart');
-              }}
-              className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-white py-3 text-xs font-semibold text-[#172B20]"
-            >
-              <ShoppingCart className="h-4 w-4 text-[#15803D]" />
-              Add to Cart
-            </button>
+            {fromTemplate ? (
+              <button
+                type="button"
+                onClick={() => {
+                  if (card?.id) {
+                    setCartIds((prev) => (prev.includes(card.id) ? prev : [card.id, ...prev]));
+                  }
+                  navigate('/cart');
+                }}
+                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-white py-3 text-xs font-semibold text-[#172B20]"
+              >
+                <ShoppingCart className="h-4 w-4 text-[#15803D]" />
+                Add to Cart
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate('/generated-cards')}
+                className="flex flex-col items-center justify-center gap-1 rounded-xl border border-[#E2E8F0] bg-white py-3 text-xs font-semibold text-[#172B20]"
+              >
+                <Bookmark className="h-4 w-4 text-[#15803D]" />
+                Save Card
+              </button>
+            )}
           </div>
         )}
       </main>
