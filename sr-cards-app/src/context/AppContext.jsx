@@ -149,7 +149,25 @@ export function AppProvider({ children }) {
       return next;
     });
   };
-  const [cartIds, setCartIds] = useState([]);
+  const [cartIds, setCartIdsState] = useState(() => {
+    try {
+      const saved = localStorage.getItem('sr_app_cart_ids');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const setCartIds = (updater) => {
+    setCartIdsState((prev) => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      try {
+        localStorage.setItem('sr_app_cart_ids', JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
   const [orders, setOrdersState] = useState(() => {
     try {
       const saved = localStorage.getItem('sr_app_orders');
