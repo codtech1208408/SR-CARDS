@@ -79,6 +79,16 @@ export default function Home() {
           </Link>
 
           <Link
+            to="/cart"
+            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-center shadow-sm active:scale-[0.98] transition-transform"
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0FDF4] text-[#15803D]">
+              <ShoppingCart className="h-5 w-5" />
+            </div>
+            <span className="text-xs font-bold text-[#172B20]">Cart</span>
+          </Link>
+
+          <Link
             to="/generated-cards"
             className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-center shadow-sm active:scale-[0.98] transition-transform"
           >
