@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bookmark, ShoppingCart, Plus, Trash2, Pencil } from 'lucide-react';
+import { ArrowLeft, Bookmark, ShoppingCart, Plus, Trash2, Pencil, Home } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export default function GeneratedCards() {
@@ -26,6 +26,14 @@ export default function GeneratedCards() {
           <ArrowLeft className="h-5 w-5" />
         </button>
         <h1 className="text-base font-bold text-[#172B20]">Generated Cards</h1>
+        <button
+          type="button"
+          onClick={() => navigate('/home')}
+          className="ml-auto p-1.5 rounded-lg text-[#15803D] hover:bg-[#F0FDF4]"
+          title="Go to Home"
+        >
+          <Home className="h-5 w-5" />
+        </button>
       </header>
 
       <main className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">

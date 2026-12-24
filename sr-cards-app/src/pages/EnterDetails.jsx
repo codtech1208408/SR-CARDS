@@ -66,6 +66,8 @@ export default function EnterDetails() {
   const [showCrop, setShowCrop] = useState(false);
   const [originalPhoto, setOriginalPhoto] = useState(existingCard?.photo || '');
   const [savedPhotoCrop, setSavedPhotoCrop] = useState({ zoom: 1, x: 50, y: 50 });
+  const [pendingSavePayload, setPendingSavePayload] = useState(null);
+  const [saveSuccess, setSaveSuccess] = useState(false);
   const [cropZoom, setCropZoom] = useState(1);
   const [cropX, setCropX] = useState(50);
   const [cropY, setCropY] = useState(50);
@@ -189,14 +191,21 @@ export default function EnterDetails() {
       template: selectedTemplate ? JSON.parse(JSON.stringify(selectedTemplate)) : null,
       cartOnly: searchParams.get('new') === '1',
     };
+    setPendingSavePayload(payload);
+  };
+
+  const confirmSaveCard = () => {
+    if (!pendingSavePayload) return;
     if (existingCard) {
-      updateCard(existingCard.id, payload);
-      navigate(`/preview-card?id=${existingCard.id}`);
-      return;
+      updateCard(existingCard.id, pendingSavePayload);
+    } else {
+      addCard(pendingSavePayload);
     }
-    const card = addCard(payload);
-    const isFromTemplate = searchParams.get('new') === '1';
-    navigate(`/preview-card?id=${card.id}${isFromTemplate ? '&fromTemplate=1' : ''}`);
+    setPendingSavePayload(null);
+    setSaveSuccess(true);
+    setTimeout(() => {
+      navigate('/generated-cards');
+    }, 900);
   };
 
   return (
@@ -218,8 +227,74 @@ export default function EnterDetails() {
               signature,
             }}
           />
+          {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
+        {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
 
       <main className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
         <form id="details-form" onSubmit={handleSubmit} className="space-y-2.5">
@@ -270,7 +345,40 @@ export default function EnterDetails() {
                   className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1.5 text-xs text-[#172B20] placeholder:text-[#94A3B8] focus:border-[#15803D] focus:bg-white focus:outline-none"
                 />
               )}
+              {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
           ))}
 
           {/* Photo Upload */}
@@ -283,7 +391,40 @@ export default function EnterDetails() {
                 ) : (
                   <span className="text-sm font-bold text-[#94A3B8]">Photo</span>
                 )}
-              </div>
+                {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
               <div className="flex-1 space-y-1.5">
                 <label className="flex items-center justify-center gap-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 text-xs font-semibold text-[#172B20] cursor-pointer hover:bg-[#F1F5F9]">
                   <Upload className="h-3.5 w-3.5 text-[#15803D]" />
@@ -305,9 +446,108 @@ export default function EnterDetails() {
                   <Crop className="h-3.5 w-3.5 text-[#15803D]" />
                   Crop &amp; Adjust
                 </button>
-              </div>
+                {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
+              {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
+            {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
 
         </form>
       </main>
@@ -328,7 +568,40 @@ export default function EnterDetails() {
         >
           Save &amp; Next →
         </button>
-      </div>
+        {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
       {/* Crop & Adjust Modal */}
       {showCrop && photo && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
@@ -344,7 +617,40 @@ export default function EnterDetails() {
                   transformOrigin: 'center',
                 }}
               />
+              {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
             <div className="space-y-2 text-xs">
               <button
                 type="button"
@@ -388,7 +694,40 @@ export default function EnterDetails() {
                   className="w-full accent-[#15803D]"
                 />
               </label>
+              {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
             <div className="grid grid-cols-2 gap-2 pt-1">
               <button
                 type="button"
@@ -404,7 +743,139 @@ export default function EnterDetails() {
               >
                 Apply Crop
               </button>
+              {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
+            {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
+          {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
+          </div>
+        </div>
+      )}
+    </div>
+      )}
+      {pendingSavePayload && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <h3 className="text-sm font-bold text-[#172B20] text-center">
+              Are you sure do you want to save?
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPendingSavePayload(null)}
+                className="rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#475569] hover:bg-[#F8FAFC]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={confirmSaveCard}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white hover:bg-[#14532D]"
+              >
+                Yes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {saveSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
+            <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
         </div>
       )}
