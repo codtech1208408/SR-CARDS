@@ -11,7 +11,7 @@ function isLightColor(hex) {
 }
 
 export default function IDCardPreview({ template, cardData, compact = false, side = 'front' }) {
-  if (template?.id === 'tpl-20' && !compact) {
+  if (template?.id === 'tpl-20' && !compact && (template?.orientation || 'Vertical') === 'Vertical') {
     const photo = cardData?.photo || null;
     const name = cardData?.fullName || 'Student / Member Name';
     const logo = template?.logo || null;
@@ -56,7 +56,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         {/* Centered Photo Box */}
         <div
           className={`relative z-10 mx-auto w-[78px] h-[94px] border-[2px] border-[#001A8C] bg-[#BDE0FE] overflow-hidden flex items-center justify-center ${
-            logo || org ? 'mt-[52px]' : 'mt-[82px]'
+            logo || org ? 'mt-[66px]' : 'mt-[96px]'
           }`}
         >
           {photo ? (
