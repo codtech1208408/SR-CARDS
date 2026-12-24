@@ -98,8 +98,8 @@ export function AppProvider({ children }) {
         const status = state?.srcards_template_status_v2 || {};
         if (Array.isArray(list) && list.length > 0) {
           const filtered = list.filter((t) => status[t.id] !== false);
-          const svgTemplates = TEMPLATES.filter((t) => t.svgTemplateId && !filtered.some((f) => f.id === t.id));
-          setTemplates([...filtered, ...svgTemplates]);
+          const builtInExtras = TEMPLATES.filter((t) => (t.svgTemplateId || t.isCustomBuiltIn) && !filtered.some((f) => f.id === t.id));
+          setTemplates([...filtered, ...builtInExtras]);
         }
       })
       .catch(() => {});

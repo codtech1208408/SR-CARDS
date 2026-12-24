@@ -324,4 +324,14 @@ export const templatesData = [
       initials: 'KS',
     },
   },
+  {
+    id: 'tpl-20',
+    name: 'Aqua Wave Staff',
+    orientation: 'Vertical',
+    category: 'Staff',
+    accentColor: '#00C4B4',
+    cardImage: '/app/images/templates/tpl-20.png',
+    description: 'Vertical aqua-teal wave staff ID card with centered photo box and clean details.',
+    isCustomBuiltIn: true,
+  },
 ];
