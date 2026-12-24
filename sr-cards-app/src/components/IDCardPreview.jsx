@@ -11,6 +11,70 @@ function isLightColor(hex) {
 }
 
 export default function IDCardPreview({ template, cardData, compact = false, side = 'front' }) {
+  if (template?.id === 'tpl-20' && !compact) {
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || '';
+    const desig = cardData?.classOrDesig || '';
+    const empId = cardData?.idNumber || '';
+    const phone = cardData?.phone || '';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+
+    return (
+      <div className="relative mx-auto w-[216px] h-[342px] overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none">
+        {/* Exact Top Aqua Gradient Wave + Grey Border */}
+        <svg viewBox="0 0 216 125" className="absolute top-0 left-0 w-full h-[125px] pointer-events-none">
+          <defs>
+            <linearGradient id="aquaTop" x1="0" y1="0" x2="1" y2="0.3">
+              <stop offset="0%" stopColor="#F8FAFC" />
+              <stop offset="45%" stopColor="#7DF2E6" />
+              <stop offset="100%" stopColor="#00CEB8" />
+            </linearGradient>
+          </defs>
+          <path d="M0,0 H216 V92 Q130,52 0,118 Z" fill="url(#aquaTop)" />
+          <path d="M0,118 Q130,52 216,92" fill="none" stroke="#94A3B8" strokeWidth="2.5" />
+        </svg>
+
+        {/* Optional Logo / Org in Header */}
+        {(logo || org) && (
+          <div className="relative z-10 flex items-center gap-1.5 px-3 pt-2.5">
+            {logo && <img src={logo} alt="Logo" className="h-7 w-7 object-contain rounded" />}
+            {org && <p className="text-[9px] font-extrabold text-[#0F172A] leading-tight truncate">{org}</p>}
+          </div>
+        )}
+
+        {/* Centered Photo Box */}
+        <div className="relative z-10 mt-[88px] mx-auto w-[84px] h-[102px] border-[2px] border-[#001A8C] bg-[#BDE0FE] overflow-hidden flex items-center justify-center">
+          {photo ? (
+            <img src={photo} alt={name || 'Photo'} className="h-full w-full object-cover" />
+          ) : (
+            <span className="text-[10px] font-bold text-[#1E3A8A]">Photo</span>
+          )}
+        </div>
+
+        {/* 4 Exact Fields */}
+        <div className="relative z-10 mt-5 px-4 space-y-1.5 text-[10px] font-medium text-[#0F172A]">
+          {[
+            ['Name', name],
+            ['Designation', desig],
+            ['Employee ID', empId],
+            ['Contact No', phone],
+          ].map(([label, val]) => (
+            <div key={label} className="grid grid-cols-[68px_8px_1fr] items-baseline">
+              <span>{label}</span>
+              <span>:</span>
+              <span className="font-semibold truncate">{val}</span>
+            </div>
+          ))}
+        </div>
+
+        {/* Exact Bottom Aqua Wave */}
+        <svg viewBox="0 0 216 42" className="absolute bottom-0 left-0 w-full h-[42px] pointer-events-none">
+          <path d="M0,12 Q108,-6 216,12 V42 H0 Z" fill="#00CEB8" />
+        </svg>
+      </div>
+    );
+  }
   const accent = template?.accent || template?.accentColor || template?.primaryColor || template?.headerColor || '#15803D';
   const lightAccent = isLightColor(accent);
   const contrastOnAccent = lightAccent ? '#111827' : '#FFFFFF';
