@@ -228,7 +228,7 @@ export default function EnterDetails() {
             }}
           />
           {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -254,7 +254,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -262,7 +262,7 @@ export default function EnterDetails() {
       )}
     </div>
         {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -288,7 +288,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -346,7 +346,7 @@ export default function EnterDetails() {
                 />
               )}
               {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -372,7 +372,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -392,7 +392,7 @@ export default function EnterDetails() {
                   <span className="text-sm font-bold text-[#94A3B8]">Photo</span>
                 )}
                 {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -418,7 +418,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -447,7 +447,7 @@ export default function EnterDetails() {
                   Crop &amp; Adjust
                 </button>
                 {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -473,7 +473,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -481,7 +481,7 @@ export default function EnterDetails() {
       )}
     </div>
               {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -507,7 +507,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -515,7 +515,7 @@ export default function EnterDetails() {
       )}
     </div>
             {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -541,7 +541,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -569,7 +569,7 @@ export default function EnterDetails() {
           Save &amp; Next →
         </button>
         {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -595,7 +595,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -618,7 +618,7 @@ export default function EnterDetails() {
                 }}
               />
               {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -644,7 +644,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -695,7 +695,7 @@ export default function EnterDetails() {
                 />
               </label>
               {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -721,7 +721,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -744,7 +744,7 @@ export default function EnterDetails() {
                 Apply Crop
               </button>
               {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -770,7 +770,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -778,7 +778,7 @@ export default function EnterDetails() {
       )}
     </div>
             {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -804,7 +804,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -812,7 +812,7 @@ export default function EnterDetails() {
       )}
     </div>
           {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -838,7 +838,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
@@ -847,7 +847,7 @@ export default function EnterDetails() {
     </div>
       )}
       {pendingSavePayload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
             <h3 className="text-sm font-bold text-[#172B20] text-center">
               Are you sure do you want to save?
@@ -873,7 +873,7 @@ export default function EnterDetails() {
       )}
 
       {saveSuccess && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
           <div className="rounded-2xl bg-white px-6 py-4 shadow-xl text-center">
             <p className="text-sm font-bold text-[#15803D]">Successfully saved!</p>
           </div>
