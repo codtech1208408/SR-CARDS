@@ -15,7 +15,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     template?.id === 'tpl-20' &&
     !compact &&
     (template?.orientation || 'Vertical') === 'Vertical' &&
-    (!template?.layoutStyle || template.layoutStyle === 'Curved Wave')
+    (!template?.layout || template.layout === 'Curved Wave')
   ) {
     const photo = cardData?.photo || null;
     const name = cardData?.fullName || 'Student / Member Name';
