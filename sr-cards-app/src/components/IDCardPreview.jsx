@@ -13,12 +13,22 @@ function isLightColor(hex) {
 export default function IDCardPreview({ template, cardData, compact = false, side = 'front' }) {
   if (template?.id === 'tpl-20' && !compact) {
     const photo = cardData?.photo || null;
-    const name = cardData?.fullName || '';
-    const desig = cardData?.classOrDesig || '';
-    const empId = cardData?.idNumber || '';
-    const phone = cardData?.phone || '';
+    const name = cardData?.fullName || 'Student / Member Name';
     const logo = template?.logo || null;
     const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
+    const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
+    const tplRows = [
+      ['father', 'Father', cardData?.father || '—'],
+      ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
+      ['section', 'Section', cardData?.section || '—'],
+      ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
+      ['phone', 'Contact No.', cardData?.phone || '—'],
+      ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
+      ...tplCustom,
+    ]
+      .filter(([key]) => tplEnabled.includes(key))
+      .map(([, label, val]) => [label, val]);
 
     return (
       <div className="relative mx-auto w-[216px] h-[342px] overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none">
@@ -44,25 +54,27 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         )}
 
         {/* Centered Photo Box */}
-        <div className="relative z-10 mt-[88px] mx-auto w-[84px] h-[102px] border-[2px] border-[#001A8C] bg-[#BDE0FE] overflow-hidden flex items-center justify-center">
+        <div
+          className={`relative z-10 mx-auto w-[78px] h-[94px] border-[2px] border-[#001A8C] bg-[#BDE0FE] overflow-hidden flex items-center justify-center ${
+            logo || org ? 'mt-[52px]' : 'mt-[82px]'
+          }`}
+        >
           {photo ? (
-            <img src={photo} alt={name || 'Photo'} className="h-full w-full object-cover" />
+            <img src={photo} alt={name} className="h-full w-full object-cover" />
           ) : (
             <span className="text-[10px] font-bold text-[#1E3A8A]">Photo</span>
           )}
         </div>
 
-        {/* 4 Exact Fields */}
-        <div className="relative z-10 mt-5 px-4 space-y-1.5 text-[10px] font-medium text-[#0F172A]">
-          {[
-            ['Name', name],
-            ['Designation', desig],
-            ['Employee ID', empId],
-            ['Contact No', phone],
-          ].map(([label, val]) => (
-            <div key={label} className="grid grid-cols-[68px_8px_1fr] items-baseline">
-              <span>{label}</span>
-              <span>:</span>
+        {/* Name + Selected Fields (staying cleanly above bottom wave) */}
+        <div className="relative z-10 mt-2.5 px-4 pb-11 space-y-0.5 text-[7.5px] leading-[1.15] text-[#0F172A]">
+          <p className="text-[10px] font-extrabold text-center truncate mb-1" style={{ color: template?.nameColor || '#001A8C' }}>
+            {name}
+          </p>
+          {tplRows.slice(0, 7).map(([label, val]) => (
+            <div key={label} className="grid grid-cols-[62px_8px_1fr] items-baseline">
+              <span className="text-[#475569] truncate">{label}</span>
+              <span className="text-[#475569] font-semibold">:</span>
               <span className="font-semibold truncate">{val}</span>
             </div>
           ))}
