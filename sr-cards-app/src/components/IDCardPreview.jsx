@@ -21,6 +21,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     const name = cardData?.fullName || 'Student / Member Name';
     const logo = template?.logo || null;
     const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const tplPrimary = template?.accent || template?.accentColor || '#00CEB8';
+    const tplText = template?.textColor || '#0F172A';
     const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
     const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
     const tplRows = [
@@ -42,8 +44,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           <defs>
             <linearGradient id="aquaTop" x1="0" y1="0" x2="1" y2="0.3">
               <stop offset="0%" stopColor="#F8FAFC" />
-              <stop offset="45%" stopColor="#7DF2E6" />
-              <stop offset="100%" stopColor="#00CEB8" />
+              <stop offset="45%" stopColor={tplPrimary} stopOpacity="0.45" />
+              <stop offset="100%" stopColor={tplPrimary} />
             </linearGradient>
           </defs>
           <path d="M0,0 H216 V92 Q130,52 0,118 Z" fill="url(#aquaTop)" />
@@ -72,7 +74,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         </div>
 
         {/* Name + Selected Fields (staying cleanly above bottom wave) */}
-        <div className="relative z-10 mt-2.5 px-4 pb-11 space-y-0.5 text-[7.5px] leading-[1.15] text-[#0F172A]">
+        <div className="relative z-10 mt-2.5 px-4 pb-11 space-y-0.5 text-[7.5px] leading-[1.15]" style={{ color: tplText }}>
           <p className="text-[10px] font-extrabold text-center truncate mb-1" style={{ color: template?.nameColor || '#001A8C' }}>
             {name}
           </p>
@@ -87,7 +89,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
 
         {/* Exact Bottom Aqua Wave */}
         <svg viewBox="0 0 216 42" className="absolute bottom-0 left-0 w-full h-[42px] pointer-events-none">
-          <path d="M0,12 Q108,-6 216,12 V42 H0 Z" fill="#00CEB8" />
+          <path d="M0,12 Q108,-6 216,12 V42 H0 Z" fill={tplPrimary} />
         </svg>
       </div>
     );
