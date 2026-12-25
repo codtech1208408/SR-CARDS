@@ -287,7 +287,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         )}
 
         {isHoriz ? (
-          <div className={`relative z-10 flex gap-3 px-4 items-start ${logo || org ? 'mt-[24px]' : 'mt-[52px]'}`}>
+          <div className={`relative z-10 flex gap-3 px-4 items-start ${logo || org || subOrg ? 'mt-[32px]' : 'mt-[56px]'}`}>
             <div className="w-[64px] h-[78px] border-[2px] border-[#001A8C] bg-[#BDE0FE] overflow-hidden flex items-center justify-center shrink-0">
               {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[9px] font-bold text-[#1E3A8A]">Photo</span>}
             </div>
@@ -360,6 +360,11 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             <path d="M0,12 Q108,-6 216,12 V42 H0 Z" fill={tplPrimary} />
           )}
         </svg>
+        {(tplEnabled.includes('address') || cardData?.address) && (
+          <p className="absolute bottom-1 left-2 right-2 z-10 text-center text-[6.5px] font-semibold text-white truncate">
+            {cardData?.address || 'Residential Address'}
+          </p>
+        )}
       </div>
     );
   }
