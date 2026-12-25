@@ -145,7 +145,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </div>
         </div>
         {isHoriz ? (
-          <div className="relative z-10 flex-1 flex gap-3 px-3.5 pt-2.5 items-start">
+          <div className="relative z-10 flex-1 flex gap-3 px-3.5 pt-6 items-start">
             <div className="w-[58px] h-[70px] rounded border-[1.5px] bg-[#F8FAFC] overflow-hidden flex items-center justify-center shrink-0" style={{ borderColor: tplPrimary }}>
               {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[8px] font-bold text-[#64748B]">Photo</span>}
             </div>
@@ -165,7 +165,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             </div>
           </div>
         ) : (
-          <div className="relative z-10 flex-1 flex flex-col items-center px-4 pt-3">
+          <div className="relative z-10 flex-1 flex flex-col items-center px-4 pt-6">
             <div className="w-[74px] h-[88px] rounded border-[1.5px] bg-[#F8FAFC] overflow-hidden flex items-center justify-center shrink-0" style={{ borderColor: tplPrimary }}>
               {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[9px] font-bold text-[#64748B]">Photo</span>}
             </div>
