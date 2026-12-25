@@ -1,6 +1,89 @@
 import { GraduationCap } from 'lucide-react';
 
 function isLightColor(hex) {
+  const tplNum = template?.id?.startsWith('tpl-') ? Number(template.id.slice(4)) : 0;
+  if (tplNum >= 22 && tplNum <= 35 && !compact && template?.cardImage) {
+    const isHoriz = (template?.orientation || 'Horizontal') === 'Horizontal';
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || 'Student / Member Name';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const signature = cardData?.signature || template?.signature || null;
+    const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
+    const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
+    const tplRows = [
+      ['father', 'Father', cardData?.father || '—'],
+      ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
+      ['section', 'Section', cardData?.section || '—'],
+      ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
+      ['phone', 'Contact No.', cardData?.phone || '—'],
+      ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
+      ...tplCustom,
+    ]
+      .filter(([key]) => tplEnabled.includes(key))
+      .map(([, label, val]) => [label, val]);
+
+    return (
+      <div
+        className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none ${
+          isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
+        }`}
+      >
+        <img src={template.cardImage} alt={template.name} className="absolute inset-0 h-full w-full object-fill pointer-events-none" />
+        {(logo || org) && (
+          <div className="relative z-10 flex items-center gap-1.5 px-3 pt-2">
+            {logo && <img src={logo} alt="Logo" className="h-6 w-6 object-contain rounded bg-white/90 p-0.5 shrink-0" />}
+            {org && <p className="text-[9px] font-extrabold text-white drop-shadow leading-tight truncate">{org}</p>}
+          </div>
+        )}
+        {isHoriz ? (
+          <div className="relative z-10 flex gap-2.5 px-3.5 pt-6 items-start">
+            <div className="w-[62px] h-[74px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+              {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[8px] font-bold text-[#64748B]">Photo</span>}
+            </div>
+            <div className="flex-1 min-w-0 bg-white/85 rounded-lg px-2 py-1">
+              <p className="text-[9.5px] font-extrabold truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+                {name}
+              </p>
+              <div className="mt-0.5 space-y-[1px] text-[6.8px] leading-[1.1]" style={{ color: template?.textColor || '#0F172A' }}>
+                {tplRows.slice(0, 6).map(([label, val]) => (
+                  <div key={label} className="grid grid-cols-[54px_6px_1fr] items-baseline">
+                    <span className="truncate font-semibold">{label}</span>
+                    <span>:</span>
+                    <span className="truncate font-bold">{val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="relative z-10 flex flex-col items-center px-4 pt-8">
+            <div className="w-[74px] h-[88px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+              {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[9px] font-bold text-[#64748B]">Photo</span>}
+            </div>
+            <div className="mt-2 w-full bg-white/85 rounded-lg px-2.5 py-1.5">
+              <p className="text-[9.5px] font-extrabold text-center truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+                {name}
+              </p>
+              <div className="mt-1 space-y-0.5 text-[7.2px] leading-[1.15]" style={{ color: template?.textColor || '#0F172A' }}>
+                {tplRows.slice(0, 6).map(([label, val]) => (
+                  <div key={label} className="grid grid-cols-[58px_6px_1fr] items-baseline">
+                    <span className="truncate font-semibold">{label}</span>
+                    <span>:</span>
+                    <span className="truncate font-bold">{val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+        {signature && (
+          <img src={signature} alt="Signature" className="absolute bottom-5 right-3 z-10 h-5 w-12 object-contain" />
+        )}
+      </div>
+    );
+  }
+
   if (
     template?.id === 'tpl-21' &&
     !compact &&
@@ -75,6 +158,89 @@ function isLightColor(hex) {
 
   if (!hex || typeof hex !== 'string') return false;
   const c = hex.replace('#', '');
+  const tplNum = template?.id?.startsWith('tpl-') ? Number(template.id.slice(4)) : 0;
+  if (tplNum >= 22 && tplNum <= 35 && !compact && template?.cardImage) {
+    const isHoriz = (template?.orientation || 'Horizontal') === 'Horizontal';
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || 'Student / Member Name';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const signature = cardData?.signature || template?.signature || null;
+    const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
+    const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
+    const tplRows = [
+      ['father', 'Father', cardData?.father || '—'],
+      ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
+      ['section', 'Section', cardData?.section || '—'],
+      ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
+      ['phone', 'Contact No.', cardData?.phone || '—'],
+      ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
+      ...tplCustom,
+    ]
+      .filter(([key]) => tplEnabled.includes(key))
+      .map(([, label, val]) => [label, val]);
+
+    return (
+      <div
+        className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none ${
+          isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
+        }`}
+      >
+        <img src={template.cardImage} alt={template.name} className="absolute inset-0 h-full w-full object-fill pointer-events-none" />
+        {(logo || org) && (
+          <div className="relative z-10 flex items-center gap-1.5 px-3 pt-2">
+            {logo && <img src={logo} alt="Logo" className="h-6 w-6 object-contain rounded bg-white/90 p-0.5 shrink-0" />}
+            {org && <p className="text-[9px] font-extrabold text-white drop-shadow leading-tight truncate">{org}</p>}
+          </div>
+        )}
+        {isHoriz ? (
+          <div className="relative z-10 flex gap-2.5 px-3.5 pt-6 items-start">
+            <div className="w-[62px] h-[74px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+              {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[8px] font-bold text-[#64748B]">Photo</span>}
+            </div>
+            <div className="flex-1 min-w-0 bg-white/85 rounded-lg px-2 py-1">
+              <p className="text-[9.5px] font-extrabold truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+                {name}
+              </p>
+              <div className="mt-0.5 space-y-[1px] text-[6.8px] leading-[1.1]" style={{ color: template?.textColor || '#0F172A' }}>
+                {tplRows.slice(0, 6).map(([label, val]) => (
+                  <div key={label} className="grid grid-cols-[54px_6px_1fr] items-baseline">
+                    <span className="truncate font-semibold">{label}</span>
+                    <span>:</span>
+                    <span className="truncate font-bold">{val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="relative z-10 flex flex-col items-center px-4 pt-8">
+            <div className="w-[74px] h-[88px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+              {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[9px] font-bold text-[#64748B]">Photo</span>}
+            </div>
+            <div className="mt-2 w-full bg-white/85 rounded-lg px-2.5 py-1.5">
+              <p className="text-[9.5px] font-extrabold text-center truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+                {name}
+              </p>
+              <div className="mt-1 space-y-0.5 text-[7.2px] leading-[1.15]" style={{ color: template?.textColor || '#0F172A' }}>
+                {tplRows.slice(0, 6).map(([label, val]) => (
+                  <div key={label} className="grid grid-cols-[58px_6px_1fr] items-baseline">
+                    <span className="truncate font-semibold">{label}</span>
+                    <span>:</span>
+                    <span className="truncate font-bold">{val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+        {signature && (
+          <img src={signature} alt="Signature" className="absolute bottom-5 right-3 z-10 h-5 w-12 object-contain" />
+        )}
+      </div>
+    );
+  }
+
   if (
     template?.id === 'tpl-21' &&
     !compact &&
@@ -155,6 +321,89 @@ function isLightColor(hex) {
 }
 
 export default function IDCardPreview({ template, cardData, compact = false, side = 'front' }) {
+  const tplNum = template?.id?.startsWith('tpl-') ? Number(template.id.slice(4)) : 0;
+  if (tplNum >= 22 && tplNum <= 35 && !compact && template?.cardImage) {
+    const isHoriz = (template?.orientation || 'Horizontal') === 'Horizontal';
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || 'Student / Member Name';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const signature = cardData?.signature || template?.signature || null;
+    const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
+    const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
+    const tplRows = [
+      ['father', 'Father', cardData?.father || '—'],
+      ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
+      ['section', 'Section', cardData?.section || '—'],
+      ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
+      ['phone', 'Contact No.', cardData?.phone || '—'],
+      ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
+      ...tplCustom,
+    ]
+      .filter(([key]) => tplEnabled.includes(key))
+      .map(([, label, val]) => [label, val]);
+
+    return (
+      <div
+        className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none ${
+          isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
+        }`}
+      >
+        <img src={template.cardImage} alt={template.name} className="absolute inset-0 h-full w-full object-fill pointer-events-none" />
+        {(logo || org) && (
+          <div className="relative z-10 flex items-center gap-1.5 px-3 pt-2">
+            {logo && <img src={logo} alt="Logo" className="h-6 w-6 object-contain rounded bg-white/90 p-0.5 shrink-0" />}
+            {org && <p className="text-[9px] font-extrabold text-white drop-shadow leading-tight truncate">{org}</p>}
+          </div>
+        )}
+        {isHoriz ? (
+          <div className="relative z-10 flex gap-2.5 px-3.5 pt-6 items-start">
+            <div className="w-[62px] h-[74px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+              {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[8px] font-bold text-[#64748B]">Photo</span>}
+            </div>
+            <div className="flex-1 min-w-0 bg-white/85 rounded-lg px-2 py-1">
+              <p className="text-[9.5px] font-extrabold truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+                {name}
+              </p>
+              <div className="mt-0.5 space-y-[1px] text-[6.8px] leading-[1.1]" style={{ color: template?.textColor || '#0F172A' }}>
+                {tplRows.slice(0, 6).map(([label, val]) => (
+                  <div key={label} className="grid grid-cols-[54px_6px_1fr] items-baseline">
+                    <span className="truncate font-semibold">{label}</span>
+                    <span>:</span>
+                    <span className="truncate font-bold">{val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="relative z-10 flex flex-col items-center px-4 pt-8">
+            <div className="w-[74px] h-[88px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+              {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[9px] font-bold text-[#64748B]">Photo</span>}
+            </div>
+            <div className="mt-2 w-full bg-white/85 rounded-lg px-2.5 py-1.5">
+              <p className="text-[9.5px] font-extrabold text-center truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+                {name}
+              </p>
+              <div className="mt-1 space-y-0.5 text-[7.2px] leading-[1.15]" style={{ color: template?.textColor || '#0F172A' }}>
+                {tplRows.slice(0, 6).map(([label, val]) => (
+                  <div key={label} className="grid grid-cols-[58px_6px_1fr] items-baseline">
+                    <span className="truncate font-semibold">{label}</span>
+                    <span>:</span>
+                    <span className="truncate font-bold">{val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+        {signature && (
+          <img src={signature} alt="Signature" className="absolute bottom-5 right-3 z-10 h-5 w-12 object-contain" />
+        )}
+      </div>
+    );
+  }
+
   if (
     template?.id === 'tpl-21' &&
     !compact &&
@@ -368,6 +617,89 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     .map(([, label, val]) => [label, val]);
 
   // In compact mode without cardData (Select Template grid), show the template thumbnail image
+  const tplNum = template?.id?.startsWith('tpl-') ? Number(template.id.slice(4)) : 0;
+  if (tplNum >= 22 && tplNum <= 35 && !compact && template?.cardImage) {
+    const isHoriz = (template?.orientation || 'Horizontal') === 'Horizontal';
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || 'Student / Member Name';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const signature = cardData?.signature || template?.signature || null;
+    const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
+    const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
+    const tplRows = [
+      ['father', 'Father', cardData?.father || '—'],
+      ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
+      ['section', 'Section', cardData?.section || '—'],
+      ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
+      ['phone', 'Contact No.', cardData?.phone || '—'],
+      ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
+      ...tplCustom,
+    ]
+      .filter(([key]) => tplEnabled.includes(key))
+      .map(([, label, val]) => [label, val]);
+
+    return (
+      <div
+        className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none ${
+          isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
+        }`}
+      >
+        <img src={template.cardImage} alt={template.name} className="absolute inset-0 h-full w-full object-fill pointer-events-none" />
+        {(logo || org) && (
+          <div className="relative z-10 flex items-center gap-1.5 px-3 pt-2">
+            {logo && <img src={logo} alt="Logo" className="h-6 w-6 object-contain rounded bg-white/90 p-0.5 shrink-0" />}
+            {org && <p className="text-[9px] font-extrabold text-white drop-shadow leading-tight truncate">{org}</p>}
+          </div>
+        )}
+        {isHoriz ? (
+          <div className="relative z-10 flex gap-2.5 px-3.5 pt-6 items-start">
+            <div className="w-[62px] h-[74px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+              {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[8px] font-bold text-[#64748B]">Photo</span>}
+            </div>
+            <div className="flex-1 min-w-0 bg-white/85 rounded-lg px-2 py-1">
+              <p className="text-[9.5px] font-extrabold truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+                {name}
+              </p>
+              <div className="mt-0.5 space-y-[1px] text-[6.8px] leading-[1.1]" style={{ color: template?.textColor || '#0F172A' }}>
+                {tplRows.slice(0, 6).map(([label, val]) => (
+                  <div key={label} className="grid grid-cols-[54px_6px_1fr] items-baseline">
+                    <span className="truncate font-semibold">{label}</span>
+                    <span>:</span>
+                    <span className="truncate font-bold">{val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="relative z-10 flex flex-col items-center px-4 pt-8">
+            <div className="w-[74px] h-[88px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+              {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[9px] font-bold text-[#64748B]">Photo</span>}
+            </div>
+            <div className="mt-2 w-full bg-white/85 rounded-lg px-2.5 py-1.5">
+              <p className="text-[9.5px] font-extrabold text-center truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+                {name}
+              </p>
+              <div className="mt-1 space-y-0.5 text-[7.2px] leading-[1.15]" style={{ color: template?.textColor || '#0F172A' }}>
+                {tplRows.slice(0, 6).map(([label, val]) => (
+                  <div key={label} className="grid grid-cols-[58px_6px_1fr] items-baseline">
+                    <span className="truncate font-semibold">{label}</span>
+                    <span>:</span>
+                    <span className="truncate font-bold">{val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+        {signature && (
+          <img src={signature} alt="Signature" className="absolute bottom-5 right-3 z-10 h-5 w-12 object-contain" />
+        )}
+      </div>
+    );
+  }
+
   if (
     template?.id === 'tpl-21' &&
     !compact &&
@@ -444,6 +776,89 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     return (
       <div className="relative mx-auto w-36 h-48 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
         <img src={template.cardImage} alt={template.name} className="h-full w-full object-contain" />
+      </div>
+    );
+  }
+
+  const tplNum = template?.id?.startsWith('tpl-') ? Number(template.id.slice(4)) : 0;
+  if (tplNum >= 22 && tplNum <= 35 && !compact && template?.cardImage) {
+    const isHoriz = (template?.orientation || 'Horizontal') === 'Horizontal';
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || 'Student / Member Name';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const signature = cardData?.signature || template?.signature || null;
+    const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
+    const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
+    const tplRows = [
+      ['father', 'Father', cardData?.father || '—'],
+      ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
+      ['section', 'Section', cardData?.section || '—'],
+      ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
+      ['phone', 'Contact No.', cardData?.phone || '—'],
+      ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
+      ...tplCustom,
+    ]
+      .filter(([key]) => tplEnabled.includes(key))
+      .map(([, label, val]) => [label, val]);
+
+    return (
+      <div
+        className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none ${
+          isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
+        }`}
+      >
+        <img src={template.cardImage} alt={template.name} className="absolute inset-0 h-full w-full object-fill pointer-events-none" />
+        {(logo || org) && (
+          <div className="relative z-10 flex items-center gap-1.5 px-3 pt-2">
+            {logo && <img src={logo} alt="Logo" className="h-6 w-6 object-contain rounded bg-white/90 p-0.5 shrink-0" />}
+            {org && <p className="text-[9px] font-extrabold text-white drop-shadow leading-tight truncate">{org}</p>}
+          </div>
+        )}
+        {isHoriz ? (
+          <div className="relative z-10 flex gap-2.5 px-3.5 pt-6 items-start">
+            <div className="w-[62px] h-[74px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+              {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[8px] font-bold text-[#64748B]">Photo</span>}
+            </div>
+            <div className="flex-1 min-w-0 bg-white/85 rounded-lg px-2 py-1">
+              <p className="text-[9.5px] font-extrabold truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+                {name}
+              </p>
+              <div className="mt-0.5 space-y-[1px] text-[6.8px] leading-[1.1]" style={{ color: template?.textColor || '#0F172A' }}>
+                {tplRows.slice(0, 6).map(([label, val]) => (
+                  <div key={label} className="grid grid-cols-[54px_6px_1fr] items-baseline">
+                    <span className="truncate font-semibold">{label}</span>
+                    <span>:</span>
+                    <span className="truncate font-bold">{val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="relative z-10 flex flex-col items-center px-4 pt-8">
+            <div className="w-[74px] h-[88px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+              {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[9px] font-bold text-[#64748B]">Photo</span>}
+            </div>
+            <div className="mt-2 w-full bg-white/85 rounded-lg px-2.5 py-1.5">
+              <p className="text-[9.5px] font-extrabold text-center truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+                {name}
+              </p>
+              <div className="mt-1 space-y-0.5 text-[7.2px] leading-[1.15]" style={{ color: template?.textColor || '#0F172A' }}>
+                {tplRows.slice(0, 6).map(([label, val]) => (
+                  <div key={label} className="grid grid-cols-[58px_6px_1fr] items-baseline">
+                    <span className="truncate font-semibold">{label}</span>
+                    <span>:</span>
+                    <span className="truncate font-bold">{val}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+        {signature && (
+          <img src={signature} alt="Signature" className="absolute bottom-5 right-3 z-10 h-5 w-12 object-contain" />
+        )}
       </div>
     );
   }
