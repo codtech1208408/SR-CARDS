@@ -241,7 +241,13 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         )}
         <div className="shrink-0">
           <div className="h-[4px] bg-[#2E86DE]" />
-          <div className={isHoriz ? 'h-[12px]' : 'h-[16px]'} style={{ backgroundColor: tplPrimary }} />
+          <div className={`${isHoriz ? 'h-[12px]' : 'h-[16px]'} flex items-center justify-center px-2`} style={{ backgroundColor: tplPrimary }}>
+            {(tplEnabled.includes('address') || cardData?.address) && (
+              <p className="text-center text-[6.5px] font-semibold text-white truncate">
+                {cardData?.address || 'Residential Address'}
+              </p>
+            )}
+          </div>
         </div>
       </div>
     );
