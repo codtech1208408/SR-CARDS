@@ -48,32 +48,38 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
 
     return (
       <div
-        className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none ${
+        className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none flex flex-col ${
           isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
         }`}
         style={{ fontFamily: bodyFont }}
       >
-        <img src={template.cardImage} alt={template.name} className="absolute inset-0 h-full w-full object-fill pointer-events-none" />
-        {(logo || org || subOrg) && (
-          <div className={`relative z-10 flex items-center gap-1.5 px-3 pt-2 ${logoPos === 'right' ? 'flex-row-reverse' : ''}`} style={{ fontFamily: headerFont }}>
-            {logo ? (
-              <img src={logo} alt="Logo" className="object-contain shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />
-            ) : (
-              <div className="shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />
-            )}
-            <div className="min-w-0 flex-1">
-              {org && <p className={`font-extrabold text-white drop-shadow leading-tight truncate ${orgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: orgFontSize }}>{org}</p>}
-              {subOrg && <p className={`font-semibold text-white/90 drop-shadow leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize }}>{subOrg}</p>}
-            </div>
+        {/* Clean Glossy Header (no baked-in sample text) */}
+        <div
+          className={`relative z-10 shrink-0 flex items-center gap-1.5 px-3 ${isHoriz ? 'h-[40px]' : 'h-[50px]'} ${
+            logoPos === 'right' ? 'flex-row-reverse' : ''
+          }`}
+          style={{
+            background: `linear-gradient(135deg, ${tplPrimary} 0%, ${tplPrimary}dd 65%, ${tplPrimary}aa 100%)`,
+            fontFamily: headerFont,
+          }}
+        >
+          {logo ? (
+            <img src={logo} alt="Logo" className="object-contain shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />
+          ) : (
+            <div className="shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />
+          )}
+          <div className="min-w-0 flex-1">
+            {org && <p className={`font-extrabold text-white drop-shadow leading-tight truncate ${orgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: orgFontSize }}>{org}</p>}
+            {subOrg && <p className={`font-semibold text-white/90 drop-shadow leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize }}>{subOrg}</p>}
           </div>
-        )}
+        </div>
         {isHoriz ? (
-          <div className="relative z-10 flex gap-2.5 px-3.5 pt-8 items-start">
-            <div className="w-[58px] h-[70px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+          <div className="relative z-10 flex-1 flex gap-3 px-3.5 pt-2.5 items-start">
+            <div className="w-[58px] h-[70px] rounded border-[1.5px] bg-[#F8FAFC] overflow-hidden flex items-center justify-center shrink-0" style={{ borderColor: tplPrimary }}>
               {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[8px] font-bold text-[#64748B]">Photo</span>}
             </div>
-            <div className="flex-1 min-w-0 bg-white/85 rounded-lg px-2 py-1">
-              <p className="text-[9.5px] font-extrabold truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+            <div className="flex-1 min-w-0 pr-3">
+              <p className="text-[9.5px] font-extrabold truncate" style={{ color: template?.nameColor || tplPrimary }}>
                 {name}
               </p>
               <div className="mt-0.5 space-y-[1px] text-[6.8px] leading-[1.1]" style={{ color: template?.textColor || '#0F172A' }}>
@@ -88,16 +94,16 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             </div>
           </div>
         ) : (
-          <div className="relative z-10 flex flex-col items-center px-4 pt-8">
-            <div className="w-[74px] h-[88px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+          <div className="relative z-10 flex-1 flex flex-col items-center px-4 pt-3">
+            <div className="w-[74px] h-[88px] rounded border-[1.5px] bg-[#F8FAFC] overflow-hidden flex items-center justify-center shrink-0" style={{ borderColor: tplPrimary }}>
               {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[9px] font-bold text-[#64748B]">Photo</span>}
             </div>
-            <div className="mt-2 w-full bg-white/85 rounded-lg px-2.5 py-1.5">
-              <p className="text-[9.5px] font-extrabold text-center truncate" style={{ color: template?.nameColor || template?.accent || '#0F172A' }}>
+            <div className="mt-2 w-full">
+              <p className="text-[10px] font-extrabold text-center truncate" style={{ color: template?.nameColor || tplPrimary }}>
                 {name}
               </p>
               <div className="mt-1 space-y-0.5 text-[7.2px] leading-[1.15]" style={{ color: template?.textColor || '#0F172A' }}>
-                {tplRows.slice(0, 6).map(([label, val]) => (
+                {tplRows.slice(0, 7).map(([label, val]) => (
                   <div key={label} className="grid grid-cols-[58px_6px_1fr] items-baseline">
                     <span className="truncate font-semibold">{label}</span>
                     <span>:</span>
@@ -117,23 +123,29 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </div>
         )}
         {showBarcode && (
-          <div className="absolute bottom-5 left-3 z-10 flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded">
+          <div className={`absolute ${isHoriz ? 'bottom-5' : 'bottom-7'} left-3 z-10 flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded`}>
             {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
               <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
             ))}
           </div>
         )}
         {signature && (
-          <div className="absolute bottom-4 right-3 z-10 flex flex-col items-center">
+          <div className={`absolute ${isHoriz ? 'bottom-4' : 'bottom-6'} right-3 z-10 flex flex-col items-center`}>
             <img src={signature} alt="Signature" className="h-5 w-12 object-contain" />
             <span className="text-[5.5px] font-bold text-[#334155] leading-none">{signatureLabel}</span>
           </div>
         )}
-        {(tplEnabled.includes('address') || cardData?.address) && (
-          <p className={`absolute bottom-0.5 left-2 right-2 z-10 text-center text-[6px] font-semibold text-white leading-[1.15] ${isHoriz ? 'truncate' : 'line-clamp-2 break-words'}`}>
-            {cardData?.address || 'Residential Address'}
-          </p>
-        )}
+        {/* Clean Glossy Footer */}
+        <div
+          className={`relative z-10 shrink-0 flex items-center justify-center px-2 ${isHoriz ? 'h-[16px]' : 'h-[22px]'}`}
+          style={{ backgroundColor: tplPrimary }}
+        >
+          {(tplEnabled.includes('address') || cardData?.address) && (
+            <p className={`text-center text-[6px] font-semibold text-white leading-[1.15] ${isHoriz ? 'truncate' : 'line-clamp-2 break-words'}`}>
+              {cardData?.address || 'Residential Address'}
+            </p>
+          )}
+        </div>
       </div>
     );
   }
