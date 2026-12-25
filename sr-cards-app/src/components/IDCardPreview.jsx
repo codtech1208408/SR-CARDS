@@ -19,7 +19,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
   const subOrgFontSize = `${template?.subOrgFontSize || 7}px`;
 
   const tplNum = template?.id?.startsWith('tpl-') ? Number(template.id.slice(4)) : 0;
-  if (tplNum >= 22 && tplNum <= 35 && !compact && template?.cardImage) {
+  if (tplNum >= 22 && tplNum <= 35 && !compact && side !== 'back' && template?.cardImage) {
     const isHoriz = (template?.orientation || 'Horizontal') === 'Horizontal';
     const tplPrimary = template?.accent || template?.accentColor || '#15803D';
     const photo = cardData?.photo || null;
@@ -51,36 +51,65 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none flex flex-col ${
           isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
         }`}
-        style={{ fontFamily: bodyFont }}
+        style={{ fontFamily: bodyFont, ...(tplNum === 31 ? { borderColor: tplPrimary, borderWidth: '2px' } : {}) }}
       >
         {/* Per-template Exact SVG Header & Footer Shape (zero baked-in text) */}
         {[28, 29, 30, 31, 32, 33, 34, 35].includes(tplNum) && (
           <>
             <svg viewBox={isHoriz ? '0 0 300 68' : '0 0 216 90'} className={`absolute top-0 left-0 w-full pointer-events-none ${isHoriz ? 'h-[68px]' : 'h-[90px]'}`}>
               <defs>
-                <linearGradient id={`waveTop-${tplNum}`} x1="0" y1="0" x2="1" y2="0.4">
-                  <stop offset="0%" stopColor={tplPrimary} />
-                  <stop offset="65%" stopColor={tplPrimary} stopOpacity="0.88" />
-                  <stop offset="100%" stopColor={tplPrimary} stopOpacity="0.72" />
+                <linearGradient id={`waveTop-${tplNum}`} x1="0" y1="0" x2="1" y2="0.6">
+                  {tplNum === 29 || tplNum === 30 ? (
+                    <>
+                      <stop offset="0%" stopColor={tplPrimary} />
+                      <stop offset="35%" stopColor="#FFFFFF" stopOpacity="0.65" />
+                      <stop offset="72%" stopColor={tplPrimary} stopOpacity="0.78" />
+                      <stop offset="100%" stopColor={tplPrimary} />
+                    </>
+                  ) : (
+                    <>
+                      <stop offset="0%" stopColor={tplPrimary} />
+                      <stop offset="65%" stopColor={tplPrimary} stopOpacity="0.88" />
+                      <stop offset="100%" stopColor={tplPrimary} stopOpacity="0.72" />
+                    </>
+                  )}
                 </linearGradient>
               </defs>
               {isHoriz ? (
                 <>
                   <path d="M0,0 H300 V46 Q210,64 120,46 T0,54 Z" fill={`url(#waveTop-${tplNum})`} />
+                  {tplNum === 28 && (
+                    <path d="M0,46 Q90,32 190,46 T300,34 V44 Q190,56 90,42 T0,54 Z" fill={tplPrimary} style={{ filter: 'brightness(0.75) saturate(1.25)' }} opacity="0.9" />
+                  )}
+                  {(tplNum === 29 || tplNum === 30) && (
+                    <path d="M0,48 Q90,34 190,48 T300,32 V44 Q190,56 90,42 T0,54 Z" fill={tplPrimary} style={{ filter: 'brightness(0.55)' }} opacity="0.92" />
+                  )}
                   <path d="M0,54 Q90,38 190,54 T300,46 V52 Q190,62 90,46 T0,60 Z" fill={tplPrimary} opacity="0.35" />
                 </>
               ) : (
                 <>
                   <path d="M0,0 H216 V62 Q140,82 70,62 T0,72 Z" fill={`url(#waveTop-${tplNum})`} />
+                  {tplNum === 28 && (
+                    <path d="M0,64 Q70,48 140,64 T216,50 V60 Q140,74 70,58 T0,72 Z" fill={tplPrimary} style={{ filter: 'brightness(0.75) saturate(1.25)' }} opacity="0.9" />
+                  )}
+                  {(tplNum === 29 || tplNum === 30) && (
+                    <path d="M0,66 Q70,50 140,66 T216,48 V60 Q140,74 70,58 T0,72 Z" fill={tplPrimary} style={{ filter: 'brightness(0.55)' }} opacity="0.92" />
+                  )}
                   <path d="M0,72 Q70,54 140,72 T216,62 V68 Q140,80 70,62 T0,78 Z" fill={tplPrimary} opacity="0.35" />
                 </>
               )}
             </svg>
             <svg viewBox={isHoriz ? '0 0 300 32' : '0 0 216 42'} className={`absolute bottom-0 left-0 w-full pointer-events-none ${isHoriz ? 'h-[32px]' : 'h-[42px]'}`}>
               {isHoriz ? (
-                <path d="M0,16 Q90,4 190,18 T300,10 V32 H0 Z" fill={tplPrimary} />
+                <>
+                  <path d="M0,18 Q90,30 190,14 T300,4 V32 H0 Z" fill={tplPrimary} style={tplNum === 28 ? { filter: 'brightness(0.75) saturate(1.25)' } : undefined} opacity={tplNum === 28 ? '0.9' : '0.45'} />
+                  <path d="M0,22 Q85,32 185,18 T300,10 V32 H0 Z" fill={tplPrimary} style={tplNum === 29 || tplNum === 30 ? { filter: 'brightness(0.55)' } : undefined} />
+                </>
               ) : (
-                <path d="M0,18 Q70,4 140,20 T216,12 V42 H0 Z" fill={tplPrimary} />
+                <>
+                  <path d="M0,28 Q80,34 150,16 T216,8 V42 H0 Z" fill={tplPrimary} style={tplNum === 28 ? { filter: 'brightness(0.75) saturate(1.25)' } : undefined} opacity={tplNum === 28 ? '0.9' : '0.45'} />
+                  <path d="M0,22 Q75,34 145,18 T216,14 V42 H0 Z" fill={tplPrimary} style={tplNum === 29 || tplNum === 30 ? { filter: 'brightness(0.55)' } : undefined} />
+                </>
               )}
             </svg>
           </>
@@ -97,34 +126,67 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           <>
             <div className="absolute top-0 left-0 right-0 z-10 pointer-events-none">
               <div className={isHoriz ? 'h-[38px]' : 'h-[48px]'} style={{ backgroundColor: tplPrimary }} />
-              <div className="h-[4px] bg-[#2E86DE]" />
-              <div className="h-[4px] bg-[#A3D2FA]" />
+              <div className="h-[4px]" style={{ backgroundColor: tplPrimary, opacity: 0.65 }} />
+              <div className="h-[4px]" style={{ backgroundColor: tplPrimary, opacity: 0.3 }} />
             </div>
             <div className="absolute bottom-0 left-0 right-0 z-10 pointer-events-none">
-              <div className="h-[4px] bg-[#A3D2FA]" />
-              <div className="h-[4px] bg-[#2E86DE]" />
+              <div className="h-[4px]" style={{ backgroundColor: tplPrimary, opacity: 0.3 }} />
+              <div className="h-[4px]" style={{ backgroundColor: tplPrimary, opacity: 0.65 }} />
               <div className={isHoriz ? 'h-[14px]' : 'h-[20px]'} style={{ backgroundColor: tplPrimary }} />
             </div>
           </>
         )}
-        {[22, 23, 26].includes(tplNum) && (
+        {[23, 26].includes(tplNum) && (
           <>
             <div className={`absolute top-0 left-0 right-0 z-10 pointer-events-none ${isHoriz ? 'h-[40px]' : 'h-[50px]'}`} style={{ backgroundColor: tplPrimary }} />
             <div className={`absolute bottom-0 left-0 right-0 z-10 pointer-events-none ${isHoriz ? 'h-[18px]' : 'h-[24px]'}`} style={{ backgroundColor: tplPrimary }} />
+          </>
+        )}
+        {tplNum === 22 && (
+          <>
+            <div
+              className={`absolute top-0 left-0 right-0 z-10 pointer-events-none bg-white border-b-[2px] ${isHoriz ? 'h-[40px]' : 'h-[50px]'}`}
+              style={{ borderColor: tplPrimary }}
+            />
+            <div
+              className={`absolute bottom-0 left-0 right-0 z-10 pointer-events-none border-t-[2px] ${isHoriz ? 'h-[28px]' : 'h-[32px]'}`}
+              style={{ backgroundColor: tplPrimary, borderColor: tplPrimary }}
+            >
+              {showBarcode && (
+                <div className="absolute right-0 bottom-0 top-[2px] bg-white rounded-tl-full pl-4 pr-2.5 flex items-center justify-center">
+                  <div className="flex gap-[1.5px] h-4">
+                    {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
+                      <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </>
         )}
 
         {tplNum === 23 && (
           <svg
             viewBox="0 0 120 120"
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 pointer-events-none opacity-[0.14]"
+            className={`absolute left-1/2 -translate-x-1/2 w-24 h-24 pointer-events-none opacity-[0.35] ${
+              isHoriz ? 'top-1/2 -translate-y-1/2' : 'top-[58%]'
+            }`}
           >
-            <circle cx="40" cy="36" r="7" fill={tplPrimary} />
-            <rect x="34" y="46" width="12" height="44" rx="6" fill={tplPrimary} />
-            <circle cx="60" cy="26" r="8" fill={tplPrimary} />
-            <rect x="53" y="37" width="14" height="58" rx="7" fill={tplPrimary} />
-            <circle cx="80" cy="36" r="7" fill={tplPrimary} />
-            <rect x="74" y="46" width="12" height="44" rx="6" fill={tplPrimary} />
+            {/* Outer left */}
+            <circle cx="24" cy="40" r="5" fill="#93C5FD" />
+            <path d="M18,48 Q24,46 30,48 L29,82 Q24,86 19,82 Z" fill="#93C5FD" />
+            {/* Inner left */}
+            <circle cx="42" cy="30" r="6" fill="#93C5FD" />
+            <path d="M35,39 Q42,37 49,39 L48,88 Q42,93 36,88 Z" fill="#93C5FD" />
+            {/* Center */}
+            <circle cx="60" cy="20" r="7" fill="#93C5FD" />
+            <path d="M52,30 Q60,28 68,30 L66,95 Q60,101 54,95 Z" fill="#93C5FD" />
+            {/* Inner right */}
+            <circle cx="78" cy="30" r="6" fill="#93C5FD" />
+            <path d="M71,39 Q78,37 85,39 L84,88 Q78,93 72,88 Z" fill="#93C5FD" />
+            {/* Outer right */}
+            <circle cx="96" cy="40" r="5" fill="#93C5FD" />
+            <path d="M90,48 Q96,46 102,48 L101,82 Q96,86 91,82 Z" fill="#93C5FD" />
           </svg>
         )}
         {[29, 30, 35].includes(tplNum) && (
@@ -176,8 +238,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             <div className="shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />
           )}
           <div className="min-w-0 flex-1">
-            {org && <p className={`font-extrabold ${[24, 25].includes(tplNum) ? 'text-[#0F172A]' : 'text-white drop-shadow'} leading-tight truncate ${orgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: orgFontSize }}>{org}</p>}
-            {subOrg && <p className={`font-semibold ${[24, 25].includes(tplNum) ? 'text-[#475569]' : 'text-white/90 drop-shadow'} leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize }}>{subOrg}</p>}
+            {org && <p className={`font-extrabold ${[22, 24, 25].includes(tplNum) ? '' : 'text-white drop-shadow'} leading-tight truncate ${orgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: orgFontSize, ...([22, 24, 25].includes(tplNum) ? { color: tplPrimary } : {}) }}>{org}</p>}
+            {subOrg && <p className={`font-semibold ${[22, 24, 25].includes(tplNum) ? 'text-[#475569]' : 'text-white/90 drop-shadow'} leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize }}>{subOrg}</p>}
           </div>
         </div>
         {isHoriz ? (
@@ -186,14 +248,51 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
               {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[8px] font-bold text-[#64748B]">Photo</span>}
             </div>
             <div className="flex-1 min-w-0 pr-3">
-              <p className="text-[9.5px] font-extrabold truncate" style={{ color: template?.nameColor || tplPrimary }}>
+              {(tplNum === 29 || tplNum === 30) && (
+                <div className="mb-1 flex justify-start">
+                  <span
+                    className="inline-block rounded-full px-2.5 py-[1.5px] text-[6.5px] font-extrabold tracking-wider text-white uppercase shadow-sm"
+                    style={{ backgroundColor: tplPrimary }}
+                  >
+                    {tplNum === 30 ? 'STUDENT ID CARD' : 'IDENTITY CARD'}
+                  </span>
+                </div>
+              )}
+              {tplNum === 31 && (
+                <div className="mb-1 flex items-center gap-1.5">
+                  <div className="h-[1px] flex-1" style={{ backgroundColor: tplPrimary }} />
+                  <span
+                    className="inline-block rounded-full px-2.5 py-[1px] text-[6px] font-extrabold tracking-wider text-white uppercase"
+                    style={{ backgroundColor: tplPrimary }}
+                  >
+                    IDENTITY CARD
+                  </span>
+                  <div className="h-[1px] flex-1" style={{ backgroundColor: tplPrimary }} />
+                </div>
+              )}
+              <p
+                className={`text-[9.5px] font-extrabold truncate ${tplNum === 31 ? 'inline-block rounded-full px-2.5 py-[1px] text-white mb-0.5' : ''}`}
+                style={{
+                  color: tplNum === 31 ? '#FFFFFF' : (template?.nameColor || tplPrimary),
+                  ...(tplNum === 31 ? { backgroundColor: tplPrimary } : {}),
+                }}
+              >
                 {name}
               </p>
-              <div className="mt-0.5 space-y-[1px] text-[6.8px] leading-[1.1]" style={{ color: template?.textColor || '#0F172A' }}>
+              <div className="mt-0.5 space-y-[1.5px] text-[6.8px] leading-[1.1]" style={{ color: template?.textColor || '#0F172A' }}>
                 {tplRows.slice(0, 6).map(([label, val]) => (
-                  <div key={label} className="grid grid-cols-[54px_6px_1fr] items-baseline">
-                    <span className="truncate font-semibold">{label}</span>
-                    <span>:</span>
+                  <div
+                    key={label}
+                    className={`grid grid-cols-[54px_6px_1fr] items-center ${tplNum === 28 ? 'border-b pb-[1px]' : ''}`}
+                    style={tplNum === 28 ? { borderColor: tplPrimary } : undefined}
+                  >
+                    <span
+                      className={`truncate font-semibold ${tplNum === 28 ? 'rounded-full px-1.5 py-[0.5px] text-[#111827] font-bold' : ''}`}
+                      style={tplNum === 28 ? { backgroundColor: tplPrimary } : undefined}
+                    >
+                      {label}
+                    </span>
+                    <span className="pl-0.5">:</span>
                     <span className="truncate font-bold">{val}</span>
                   </div>
                 ))}
@@ -202,18 +301,55 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </div>
         ) : (
           <div className="relative z-10 flex-1 flex flex-col items-center px-4 pt-6">
+            {tplNum === 31 && (
+              <div className="mb-1.5 w-full flex items-center gap-1.5">
+                <div className="h-[1px] flex-1" style={{ backgroundColor: tplPrimary }} />
+                <span
+                  className="inline-block rounded-full px-2.5 py-[1px] text-[6.5px] font-extrabold tracking-wider text-white uppercase"
+                  style={{ backgroundColor: tplPrimary }}
+                >
+                  IDENTITY CARD
+                </span>
+                <div className="h-[1px] flex-1" style={{ backgroundColor: tplPrimary }} />
+              </div>
+            )}
             <div className="w-[74px] h-[88px] rounded border-[1.5px] bg-[#F8FAFC] overflow-hidden flex items-center justify-center shrink-0" style={{ borderColor: tplPrimary }}>
               {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[9px] font-bold text-[#64748B]">Photo</span>}
             </div>
             <div className="mt-2 w-full">
-              <p className="text-[10px] font-extrabold text-center truncate" style={{ color: template?.nameColor || tplPrimary }}>
+              {(tplNum === 29 || tplNum === 30) && (
+                <div className="mb-1 flex justify-center">
+                  <span
+                    className="inline-block rounded-full px-3 py-[1.5px] text-[7px] font-extrabold tracking-wider text-white uppercase shadow-sm"
+                    style={{ backgroundColor: tplPrimary }}
+                  >
+                    {tplNum === 30 ? 'STUDENT ID CARD' : 'IDENTITY CARD'}
+                  </span>
+                </div>
+              )}
+              <p
+                className={`text-[10px] font-extrabold text-center truncate ${tplNum === 31 ? 'mx-auto w-fit rounded-full px-4 py-[1.5px] text-white' : ''}`}
+                style={{
+                  color: tplNum === 31 ? '#FFFFFF' : (template?.nameColor || tplPrimary),
+                  ...(tplNum === 31 ? { backgroundColor: tplPrimary } : {}),
+                }}
+              >
                 {name}
               </p>
-              <div className="mt-1 space-y-0.5 text-[7.2px] leading-[1.15]" style={{ color: template?.textColor || '#0F172A' }}>
+              <div className="mt-1 space-y-[2px] text-[7.2px] leading-[1.15]" style={{ color: template?.textColor || '#0F172A' }}>
                 {tplRows.slice(0, 7).map(([label, val]) => (
-                  <div key={label} className="grid grid-cols-[58px_6px_1fr] items-baseline">
-                    <span className="truncate font-semibold">{label}</span>
-                    <span>:</span>
+                  <div
+                    key={label}
+                    className={`grid grid-cols-[58px_6px_1fr] items-center ${tplNum === 28 ? 'border-b pb-[1px]' : ''}`}
+                    style={tplNum === 28 ? { borderColor: tplPrimary } : undefined}
+                  >
+                    <span
+                      className={`truncate font-semibold ${tplNum === 28 ? 'rounded-full px-1.5 py-[0.5px] text-[#111827] font-bold' : ''}`}
+                      style={tplNum === 28 ? { backgroundColor: tplPrimary } : undefined}
+                    >
+                      {label}
+                    </span>
+                    <span className="pl-0.5">:</span>
                     <span className="truncate font-bold">{val}</span>
                   </div>
                 ))}
@@ -229,7 +365,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             {cardData?.academicYear || '2026-27'}
           </div>
         )}
-        {showBarcode && (
+        {showBarcode && tplNum !== 22 && (
           <div className={`absolute ${isHoriz ? 'bottom-5' : 'bottom-7'} left-3 z-10 flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded`}>
             {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
               <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
@@ -237,15 +373,15 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </div>
         )}
         {signature && (
-          <div className={`absolute ${isHoriz ? 'bottom-4' : 'bottom-6'} right-3 z-10 flex flex-col items-center`}>
-            <img src={signature} alt="Signature" className="h-5 w-12 object-contain" />
+          <div className={`absolute ${isHoriz ? 'bottom-[28px]' : 'bottom-[44px]'} right-3 z-10 flex flex-col items-center gap-0.5`}>
+            <img src={signature} alt="Signature" className={`${isHoriz ? 'h-3.5' : 'h-4'} w-11 object-contain`} />
             <span className="text-[5.5px] font-bold text-[#334155] leading-none">{signatureLabel}</span>
           </div>
         )}
         {/* Clean Glossy Footer */}
         <div
           className={`relative z-10 shrink-0 flex items-center justify-center px-2 ${isHoriz ? 'h-[16px]' : 'h-[22px]'}`}
-          style={{ backgroundColor: tplPrimary }}
+          style={{ backgroundColor: tplNum === 22 ? 'transparent' : tplPrimary }}
         >
           {(tplEnabled.includes('address') || cardData?.address) && (
             <p className={`text-center text-[6px] font-semibold text-white leading-[1.15] ${isHoriz ? 'truncate' : 'line-clamp-2 break-words'}`}>
@@ -290,7 +426,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none flex flex-col ${
           isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
         }`}
-        style={{ fontFamily: bodyFont }}
+        style={{ fontFamily: bodyFont, ...(tplNum === 31 ? { borderColor: tplPrimary, borderWidth: '2px' } : {}) }}
       >
         <div className="shrink-0">
           <div className={`${isHoriz ? 'h-[36px]' : 'h-[48px]'} px-3 flex items-center gap-2 ${logoPos === 'right' ? 'flex-row-reverse' : ''}`} style={{ backgroundColor: tplPrimary, fontFamily: headerFont }}>
@@ -304,8 +440,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
               {subOrg && <p className={`font-semibold text-white/90 leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize }}>{subOrg}</p>}
             </div>
           </div>
-          <div className="h-[4px] bg-[#2E86DE]" />
-          <div className="h-[4px] bg-[#A3D2FA]" />
+          <div className="h-[4px]" style={{ backgroundColor: tplPrimary, opacity: 0.65 }} />
+          <div className="h-[4px]" style={{ backgroundColor: tplPrimary, opacity: 0.3 }} />
         </div>
         {isHoriz ? (
           <div className="flex-1 flex items-center gap-3 px-3.5 py-1.5">
@@ -354,7 +490,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             {cardData?.academicYear || '2026-27'}
           </div>
         )}
-        {showBarcode && (
+        {showBarcode && tplNum !== 22 && (
           <div className={`absolute ${isHoriz ? 'bottom-5' : 'bottom-7'} left-3 z-10 flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded`}>
             {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
               <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
@@ -362,13 +498,13 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </div>
         )}
         {signature && (
-          <div className={`absolute ${isHoriz ? 'bottom-4' : 'bottom-6'} right-3 z-10 flex flex-col items-center`}>
-            <img src={signature} alt="Signature" className="h-5 w-12 object-contain" />
+          <div className={`absolute ${isHoriz ? 'bottom-[28px]' : 'bottom-[44px]'} right-3 z-10 flex flex-col items-center gap-0.5`}>
+            <img src={signature} alt="Signature" className={`${isHoriz ? 'h-3.5' : 'h-4'} w-11 object-contain`} />
             <span className="text-[5.5px] font-bold text-[#334155] leading-none">{signatureLabel}</span>
           </div>
         )}
         <div className="shrink-0">
-          <div className="h-[4px] bg-[#2E86DE]" />
+          <div className="h-[4px]" style={{ backgroundColor: tplPrimary, opacity: 0.65 }} />
           <div className={`${isHoriz ? 'h-[14px]' : 'h-[22px]'} flex items-center justify-center px-2`} style={{ backgroundColor: tplPrimary }}>
             {(tplEnabled.includes('address') || cardData?.address) && (
               <p className={`text-center text-[6px] font-semibold text-white leading-[1.15] ${isHoriz ? 'truncate' : 'line-clamp-2 break-words'}`}>
@@ -413,7 +549,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none ${
           isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
         }`}
-        style={{ fontFamily: bodyFont }}
+        style={{ fontFamily: bodyFont, ...(tplNum === 31 ? { borderColor: tplPrimary, borderWidth: '2px' } : {}) }}
       >
         {/* Exact Top Aqua Gradient Wave + Grey Border */}
         <svg
