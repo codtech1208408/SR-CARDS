@@ -395,16 +395,6 @@ export const templatesData = [
     isCustomBuiltIn: true,
   },
   {
-    id: 'tpl-27',
-    name: 'Royal Blue Glossy Vertical',
-    orientation: 'Vertical',
-    category: 'College',
-    accentColor: '#004B93',
-    cardImage: '/app/images/templates/tpl-27.png',
-    description: 'Vertical royal-blue glossy layered stripe ID card.',
-    isCustomBuiltIn: true,
-  },
-  {
     id: 'tpl-28',
     name: 'Golden Sun Wave Vertical',
     orientation: 'Vertical',
