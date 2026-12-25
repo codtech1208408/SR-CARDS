@@ -425,18 +425,11 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
   const name = cardData?.fullName || 'Student / Member Name';
   const org = cardData?.organization || template?.orgName || 'Enter Institution Name';
   const subOrg = template?.subOrg || '';
-  const orgAlign = template?.orgAlign || 'left';
-  const subOrgAlign = template?.subOrgAlign || 'left';
   const logoShape = template?.logoShape || 'square';
-  const logoSize = template?.logoSize || 36;
-  const logoPos = template?.logoPos || 'left';
   const photo = cardData?.photo || null;
   const signature = cardData?.signature || template?.signature || null;
   const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
   const logo = template?.logo || null;
-
-  const orgFontSize = `${template?.orgFontSize || 8}px`;
-  const subOrgFontSize = `${template?.subOrgFontSize || 8}px`;
 
   const enabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
   const customRows = (template?.customFields || []).map((cf) => [
