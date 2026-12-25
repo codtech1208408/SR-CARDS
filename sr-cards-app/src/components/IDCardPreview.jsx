@@ -67,8 +67,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </div>
         )}
         {isHoriz ? (
-          <div className="relative z-10 flex gap-2.5 px-3.5 pt-6 items-start">
-            <div className="w-[62px] h-[74px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
+          <div className="relative z-10 flex gap-2.5 px-3.5 pt-8 items-start">
+            <div className="w-[58px] h-[70px] rounded border border-black/20 bg-white/80 overflow-hidden flex items-center justify-center shrink-0">
               {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[8px] font-bold text-[#64748B]">Photo</span>}
             </div>
             <div className="flex-1 min-w-0 bg-white/85 rounded-lg px-2 py-1">
@@ -336,8 +336,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         )}
 
         {isHoriz ? (
-          <div className={`relative z-10 flex gap-3 px-4 items-start ${logo || org || subOrg ? 'mt-[32px]' : 'mt-[56px]'}`}>
-            <div className="w-[64px] h-[78px] border-[2px] border-[#001A8C] bg-[#BDE0FE] overflow-hidden flex items-center justify-center shrink-0">
+          <div className={`relative z-10 flex gap-3 px-4 items-start ${logo || org || subOrg ? 'mt-[36px]' : 'mt-[68px]'}`}>
+            <div className="w-[58px] h-[70px] border-[2px] border-[#001A8C] bg-[#BDE0FE] overflow-hidden flex items-center justify-center shrink-0">
               {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[9px] font-bold text-[#1E3A8A]">Photo</span>}
             </div>
             <div className="flex-1 min-w-0 space-y-0.5 text-[7.2px] leading-[1.15]" style={{ color: tplText }}>
