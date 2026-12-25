@@ -670,7 +670,10 @@ export default function CustomizeTemplate() {
 
         {/* 8-Tool Grid */}
         <div className="w-full grid grid-cols-4 gap-2 bg-white p-2.5 rounded-2xl border border-[#E2E8F0] shadow-sm">
-          {TOOLS.map(({ id, label, icon: Icon }) => (
+          {TOOLS.filter(({ id }) => {
+            const n = selectedTemplate?.id?.startsWith('tpl-') ? Number(selectedTemplate.id.slice(4)) : 0;
+            return !(n >= 20 && id === 'layout');
+          }).map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
