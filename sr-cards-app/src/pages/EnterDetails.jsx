@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Upload, Crop, RotateCw } from 'lucide-react';
+import { ArrowLeft, Upload, Crop, RotateCw, Home, ShoppingCart } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import IDCardPreview from '../components/IDCardPreview';
 
@@ -19,7 +19,7 @@ const DEFAULT_FIELDS = [
 export default function EnterDetails() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { addCard, updateCard, generatedCards, selectedTemplate } = useApp();
+  const { addCard, updateCard, generatedCards, selectedTemplate, setCartIds } = useApp();
   const editId = searchParams.get('id');
   const existingCard = editId ? generatedCards.find((c) => c.id === editId) : null;
   const draft = (() => {
@@ -199,12 +199,15 @@ export default function EnterDetails() {
     if (existingCard) {
       updateCard(existingCard.id, pendingSavePayload);
     } else {
-      addCard(pendingSavePayload);
+      const saved = addCard(pendingSavePayload);
+      if (searchParams.get('new') === '1' && saved?.id) {
+        setCartIds((prev) => (prev.includes(saved.id) ? prev : [saved.id, ...prev]));
+      }
     }
     setPendingSavePayload(null);
     setSaveSuccess(true);
     setTimeout(() => {
-      navigate('/generated-cards');
+      navigate(searchParams.get('new') === '1' ? '/cart' : '/generated-cards');
     }, 900);
   };
 
@@ -215,6 +218,24 @@ export default function EnterDetails() {
           <ArrowLeft className="h-5 w-5" />
         </button>
         <h1 className="text-base font-bold text-[#172B20]">Enter Details</h1>
+        <div className="ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => navigate('/cart')}
+            className="p-1.5 rounded-lg text-[#15803D] hover:bg-[#F0FDF4]"
+            title="Cart"
+          >
+            <ShoppingCart className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/home')}
+            className="p-1.5 rounded-lg text-[#15803D] hover:bg-[#F0FDF4]"
+            title="Go to Home"
+          >
+            <Home className="h-5 w-5" />
+          </button>
+        </div>
       </header>
 
       <div className="px-2 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] shrink-0 flex justify-center overflow-hidden">
@@ -566,7 +587,7 @@ export default function EnterDetails() {
           form="details-form"
           className="w-full rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
         >
-          Save &amp; Next →
+          {searchParams.get('new') === '1' ? 'Save & Add to Cart' : 'Save & Next →'}
         </button>
         {pendingSavePayload && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/90 p-4">
