@@ -18,11 +18,6 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     const name = cardData?.fullName || 'Student / Member Name';
     const logo = template?.logo || null;
     const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
-    const subOrg = template?.subOrg || '';
-    const signature = cardData?.signature || template?.signature || null;
-    const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
-    const showBarcode = template?.showBarcode !== false;
-    const bodyFont = template?.fontFamily || 'Inter, sans-serif';
     const signature = cardData?.signature || template?.signature || null;
     const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
     const subOrg = template?.subOrg || '';
@@ -128,11 +123,6 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
     const showBarcode = template?.showBarcode !== false;
     const bodyFont = template?.fontFamily || 'Inter, sans-serif';
-    const subOrg = template?.subOrg || '';
-    const signature = cardData?.signature || template?.signature || null;
-    const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
-    const showBarcode = template?.showBarcode !== false;
-    const bodyFont = template?.fontFamily || 'Inter, sans-serif';
     const tplPrimary = template?.accent || template?.accentColor || '#004080';
     const tplText = template?.textColor || '#C8102E';
     const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
@@ -230,15 +220,15 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     const isHoriz = (template?.orientation || 'Vertical') === 'Horizontal';
     const tplPrimary = template?.accent || template?.accentColor || '#00CEB8';
     const tplText = template?.textColor || '#0F172A';
-    const photo = cardData?.photo || null;
-    const name = cardData?.fullName || 'Student / Member Name';
-    const logo = template?.logo || null;
-    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
     const subOrg = template?.subOrg || '';
     const signature = cardData?.signature || template?.signature || null;
     const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
     const showBarcode = template?.showBarcode !== false;
     const bodyFont = template?.fontFamily || 'Inter, sans-serif';
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || 'Student / Member Name';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
     const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
     const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
     const tplRows = [
