@@ -118,6 +118,11 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     const name = cardData?.fullName || 'Student / Member Name';
     const logo = template?.logo || null;
     const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const subOrg = template?.subOrg || '';
+    const signature = cardData?.signature || template?.signature || null;
+    const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
+    const showBarcode = template?.showBarcode !== false;
+    const bodyFont = template?.fontFamily || 'Inter, sans-serif';
     const tplPrimary = template?.accent || template?.accentColor || '#004080';
     const tplText = template?.textColor || '#C8102E';
     const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
@@ -139,11 +144,15 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none flex flex-col ${
           isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
         }`}
+        style={{ fontFamily: bodyFont }}
       >
         <div className="shrink-0">
-          <div className={`${isHoriz ? 'h-[34px]' : 'h-[46px]'} px-3 flex items-center gap-2`} style={{ backgroundColor: tplPrimary }}>
+          <div className={`${isHoriz ? 'h-[36px]' : 'h-[48px]'} px-3 flex items-center gap-2`} style={{ backgroundColor: tplPrimary }}>
             {logo && <img src={logo} alt="Logo" className="h-6 w-6 object-contain rounded bg-white p-0.5 shrink-0" />}
-            {org && <p className="text-[9px] font-extrabold text-white leading-tight truncate">{org}</p>}
+            <div className="min-w-0 flex-1">
+              {org && <p className="text-[9px] font-extrabold text-white leading-tight truncate">{org}</p>}
+              {subOrg && <p className="text-[7px] font-semibold text-white/90 leading-tight truncate">{subOrg}</p>}
+            </div>
           </div>
           <div className="h-[4px] bg-[#2E86DE]" />
           <div className="h-[4px] bg-[#A3D2FA]" />
@@ -187,8 +196,20 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             </div>
           </div>
         )}
+        {showBarcode && (
+          <div className={`absolute ${isHoriz ? 'bottom-5' : 'bottom-7'} left-3 z-10 flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded`}>
+            {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
+              <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
+            ))}
+          </div>
+        )}
+        {signature && (
+          <div className={`absolute ${isHoriz ? 'bottom-4' : 'bottom-6'} right-3 z-10 flex flex-col items-center`}>
+            <img src={signature} alt="Signature" className="h-5 w-12 object-contain" />
+            <span className="text-[5.5px] font-bold text-[#334155] leading-none">{signatureLabel}</span>
+          </div>
+        )}
         <div className="shrink-0">
-          <div className="h-[4px] bg-[#A3D2FA]" />
           <div className="h-[4px] bg-[#2E86DE]" />
           <div className={isHoriz ? 'h-[12px]' : 'h-[16px]'} style={{ backgroundColor: tplPrimary }} />
         </div>
