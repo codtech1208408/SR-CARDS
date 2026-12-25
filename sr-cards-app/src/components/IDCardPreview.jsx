@@ -21,6 +21,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
   const tplNum = template?.id?.startsWith('tpl-') ? Number(template.id.slice(4)) : 0;
   if (tplNum >= 22 && tplNum <= 35 && !compact && template?.cardImage) {
     const isHoriz = (template?.orientation || 'Horizontal') === 'Horizontal';
+    const tplPrimary = template?.accent || template?.accentColor || '#15803D';
     const photo = cardData?.photo || null;
     const name = cardData?.fullName || 'Student / Member Name';
     const logo = template?.logo || null;
