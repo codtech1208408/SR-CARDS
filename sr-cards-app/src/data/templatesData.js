@@ -334,4 +334,14 @@ export const templatesData = [
     description: 'Vertical aqua-teal wave staff ID card with centered photo box and clean details.',
     isCustomBuiltIn: true,
   },
+  {
+    id: 'tpl-21',
+    name: 'Navy Glossy Stripe',
+    orientation: 'Vertical',
+    category: 'College',
+    accentColor: '#004080',
+    cardImage: '/app/images/templates/tpl-21.png',
+    description: 'Vertical navy-blue ID card with glossy layered stripes, centered photo box, and bold details.',
+    isCustomBuiltIn: true,
+  },
 ];

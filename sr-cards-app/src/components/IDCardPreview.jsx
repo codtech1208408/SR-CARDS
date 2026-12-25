@@ -1,8 +1,152 @@
 import { GraduationCap } from 'lucide-react';
 
 function isLightColor(hex) {
+  if (
+    template?.id === 'tpl-21' &&
+    !compact &&
+    (template?.orientation || 'Vertical') === 'Vertical' &&
+    (!template?.layout || template.layout === 'Classic Banner')
+  ) {
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || 'Student / Member Name';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const tplPrimary = template?.accent || template?.accentColor || '#004080';
+    const tplText = template?.textColor || '#C8102E';
+    const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
+    const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
+    const tplRows = [
+      ['father', 'Father', cardData?.father || '—'],
+      ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
+      ['section', 'Section', cardData?.section || '—'],
+      ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
+      ['phone', 'Cell No.', cardData?.phone || '—'],
+      ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
+      ...tplCustom,
+    ]
+      .filter(([key]) => tplEnabled.includes(key))
+      .map(([, label, val]) => [label, val]);
+
+    return (
+      <div className="relative mx-auto w-[216px] h-[342px] overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none flex flex-col">
+        {/* Top Navy Header + Glossy Layered Stripes */}
+        <div className="shrink-0">
+          <div className="h-[46px] px-3 flex items-center gap-2" style={{ backgroundColor: tplPrimary }}>
+            {logo && <img src={logo} alt="Logo" className="h-7 w-7 object-contain rounded bg-white p-0.5 shrink-0" />}
+            {org && <p className="text-[9px] font-extrabold text-white leading-tight truncate">{org}</p>}
+          </div>
+          <div className="h-[5px] bg-[#2E86DE]" />
+          <div className="h-[5px] bg-[#A3D2FA]" />
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 flex flex-col items-center px-4 pt-2 pb-1">
+          <p className="text-[11px] font-extrabold tracking-wide text-[#7D0066]">IDENTITY CARD</p>
+          <div className="mt-1.5 w-[76px] h-[92px] rounded border-[2px] border-[#002266] bg-[#BDE0FE] overflow-hidden flex items-center justify-center shrink-0">
+            {photo ? (
+              <img src={photo} alt={name} className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-[10px] font-bold text-[#1E3A8A]">Photo</span>
+            )}
+          </div>
+          <p className="mt-2 text-[10px] font-extrabold text-center truncate w-full" style={{ color: template?.nameColor || '#C8102E' }}>
+            {name}
+          </p>
+          <div className="mt-1 w-full space-y-0.5 text-[7.5px] leading-[1.15] font-bold" style={{ color: tplText }}>
+            {tplRows.slice(0, 7).map(([label, val]) => (
+              <div key={label} className="grid grid-cols-[62px_8px_1fr] items-baseline">
+                <span className="truncate">{label}</span>
+                <span>:</span>
+                <span className="truncate">{val}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Glossy Layered Stripes + Navy Footer */}
+        <div className="shrink-0">
+          <div className="h-[5px] bg-[#A3D2FA]" />
+          <div className="h-[5px] bg-[#2E86DE]" />
+          <div className="h-[16px]" style={{ backgroundColor: tplPrimary }} />
+        </div>
+      </div>
+    );
+  }
+
   if (!hex || typeof hex !== 'string') return false;
   const c = hex.replace('#', '');
+  if (
+    template?.id === 'tpl-21' &&
+    !compact &&
+    (template?.orientation || 'Vertical') === 'Vertical' &&
+    (!template?.layout || template.layout === 'Classic Banner')
+  ) {
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || 'Student / Member Name';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const tplPrimary = template?.accent || template?.accentColor || '#004080';
+    const tplText = template?.textColor || '#C8102E';
+    const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
+    const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
+    const tplRows = [
+      ['father', 'Father', cardData?.father || '—'],
+      ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
+      ['section', 'Section', cardData?.section || '—'],
+      ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
+      ['phone', 'Cell No.', cardData?.phone || '—'],
+      ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
+      ...tplCustom,
+    ]
+      .filter(([key]) => tplEnabled.includes(key))
+      .map(([, label, val]) => [label, val]);
+
+    return (
+      <div className="relative mx-auto w-[216px] h-[342px] overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none flex flex-col">
+        {/* Top Navy Header + Glossy Layered Stripes */}
+        <div className="shrink-0">
+          <div className="h-[46px] px-3 flex items-center gap-2" style={{ backgroundColor: tplPrimary }}>
+            {logo && <img src={logo} alt="Logo" className="h-7 w-7 object-contain rounded bg-white p-0.5 shrink-0" />}
+            {org && <p className="text-[9px] font-extrabold text-white leading-tight truncate">{org}</p>}
+          </div>
+          <div className="h-[5px] bg-[#2E86DE]" />
+          <div className="h-[5px] bg-[#A3D2FA]" />
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 flex flex-col items-center px-4 pt-2 pb-1">
+          <p className="text-[11px] font-extrabold tracking-wide text-[#7D0066]">IDENTITY CARD</p>
+          <div className="mt-1.5 w-[76px] h-[92px] rounded border-[2px] border-[#002266] bg-[#BDE0FE] overflow-hidden flex items-center justify-center shrink-0">
+            {photo ? (
+              <img src={photo} alt={name} className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-[10px] font-bold text-[#1E3A8A]">Photo</span>
+            )}
+          </div>
+          <p className="mt-2 text-[10px] font-extrabold text-center truncate w-full" style={{ color: template?.nameColor || '#C8102E' }}>
+            {name}
+          </p>
+          <div className="mt-1 w-full space-y-0.5 text-[7.5px] leading-[1.15] font-bold" style={{ color: tplText }}>
+            {tplRows.slice(0, 7).map(([label, val]) => (
+              <div key={label} className="grid grid-cols-[62px_8px_1fr] items-baseline">
+                <span className="truncate">{label}</span>
+                <span>:</span>
+                <span className="truncate">{val}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Glossy Layered Stripes + Navy Footer */}
+        <div className="shrink-0">
+          <div className="h-[5px] bg-[#A3D2FA]" />
+          <div className="h-[5px] bg-[#2E86DE]" />
+          <div className="h-[16px]" style={{ backgroundColor: tplPrimary }} />
+        </div>
+      </div>
+    );
+  }
+
   if (c.length !== 6) return false;
   const r = parseInt(c.slice(0, 2), 16);
   const g = parseInt(c.slice(2, 4), 16);
@@ -11,6 +155,78 @@ function isLightColor(hex) {
 }
 
 export default function IDCardPreview({ template, cardData, compact = false, side = 'front' }) {
+  if (
+    template?.id === 'tpl-21' &&
+    !compact &&
+    (template?.orientation || 'Vertical') === 'Vertical' &&
+    (!template?.layout || template.layout === 'Classic Banner')
+  ) {
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || 'Student / Member Name';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const tplPrimary = template?.accent || template?.accentColor || '#004080';
+    const tplText = template?.textColor || '#C8102E';
+    const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
+    const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
+    const tplRows = [
+      ['father', 'Father', cardData?.father || '—'],
+      ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
+      ['section', 'Section', cardData?.section || '—'],
+      ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
+      ['phone', 'Cell No.', cardData?.phone || '—'],
+      ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
+      ...tplCustom,
+    ]
+      .filter(([key]) => tplEnabled.includes(key))
+      .map(([, label, val]) => [label, val]);
+
+    return (
+      <div className="relative mx-auto w-[216px] h-[342px] overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none flex flex-col">
+        {/* Top Navy Header + Glossy Layered Stripes */}
+        <div className="shrink-0">
+          <div className="h-[46px] px-3 flex items-center gap-2" style={{ backgroundColor: tplPrimary }}>
+            {logo && <img src={logo} alt="Logo" className="h-7 w-7 object-contain rounded bg-white p-0.5 shrink-0" />}
+            {org && <p className="text-[9px] font-extrabold text-white leading-tight truncate">{org}</p>}
+          </div>
+          <div className="h-[5px] bg-[#2E86DE]" />
+          <div className="h-[5px] bg-[#A3D2FA]" />
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 flex flex-col items-center px-4 pt-2 pb-1">
+          <p className="text-[11px] font-extrabold tracking-wide text-[#7D0066]">IDENTITY CARD</p>
+          <div className="mt-1.5 w-[76px] h-[92px] rounded border-[2px] border-[#002266] bg-[#BDE0FE] overflow-hidden flex items-center justify-center shrink-0">
+            {photo ? (
+              <img src={photo} alt={name} className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-[10px] font-bold text-[#1E3A8A]">Photo</span>
+            )}
+          </div>
+          <p className="mt-2 text-[10px] font-extrabold text-center truncate w-full" style={{ color: template?.nameColor || '#C8102E' }}>
+            {name}
+          </p>
+          <div className="mt-1 w-full space-y-0.5 text-[7.5px] leading-[1.15] font-bold" style={{ color: tplText }}>
+            {tplRows.slice(0, 7).map(([label, val]) => (
+              <div key={label} className="grid grid-cols-[62px_8px_1fr] items-baseline">
+                <span className="truncate">{label}</span>
+                <span>:</span>
+                <span className="truncate">{val}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Glossy Layered Stripes + Navy Footer */}
+        <div className="shrink-0">
+          <div className="h-[5px] bg-[#A3D2FA]" />
+          <div className="h-[5px] bg-[#2E86DE]" />
+          <div className="h-[16px]" style={{ backgroundColor: tplPrimary }} />
+        </div>
+      </div>
+    );
+  }
+
   if (
     template?.id === 'tpl-20' &&
     !compact &&
@@ -152,10 +368,154 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     .map(([, label, val]) => [label, val]);
 
   // In compact mode without cardData (Select Template grid), show the template thumbnail image
+  if (
+    template?.id === 'tpl-21' &&
+    !compact &&
+    (template?.orientation || 'Vertical') === 'Vertical' &&
+    (!template?.layout || template.layout === 'Classic Banner')
+  ) {
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || 'Student / Member Name';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const tplPrimary = template?.accent || template?.accentColor || '#004080';
+    const tplText = template?.textColor || '#C8102E';
+    const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
+    const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
+    const tplRows = [
+      ['father', 'Father', cardData?.father || '—'],
+      ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
+      ['section', 'Section', cardData?.section || '—'],
+      ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
+      ['phone', 'Cell No.', cardData?.phone || '—'],
+      ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
+      ...tplCustom,
+    ]
+      .filter(([key]) => tplEnabled.includes(key))
+      .map(([, label, val]) => [label, val]);
+
+    return (
+      <div className="relative mx-auto w-[216px] h-[342px] overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none flex flex-col">
+        {/* Top Navy Header + Glossy Layered Stripes */}
+        <div className="shrink-0">
+          <div className="h-[46px] px-3 flex items-center gap-2" style={{ backgroundColor: tplPrimary }}>
+            {logo && <img src={logo} alt="Logo" className="h-7 w-7 object-contain rounded bg-white p-0.5 shrink-0" />}
+            {org && <p className="text-[9px] font-extrabold text-white leading-tight truncate">{org}</p>}
+          </div>
+          <div className="h-[5px] bg-[#2E86DE]" />
+          <div className="h-[5px] bg-[#A3D2FA]" />
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 flex flex-col items-center px-4 pt-2 pb-1">
+          <p className="text-[11px] font-extrabold tracking-wide text-[#7D0066]">IDENTITY CARD</p>
+          <div className="mt-1.5 w-[76px] h-[92px] rounded border-[2px] border-[#002266] bg-[#BDE0FE] overflow-hidden flex items-center justify-center shrink-0">
+            {photo ? (
+              <img src={photo} alt={name} className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-[10px] font-bold text-[#1E3A8A]">Photo</span>
+            )}
+          </div>
+          <p className="mt-2 text-[10px] font-extrabold text-center truncate w-full" style={{ color: template?.nameColor || '#C8102E' }}>
+            {name}
+          </p>
+          <div className="mt-1 w-full space-y-0.5 text-[7.5px] leading-[1.15] font-bold" style={{ color: tplText }}>
+            {tplRows.slice(0, 7).map(([label, val]) => (
+              <div key={label} className="grid grid-cols-[62px_8px_1fr] items-baseline">
+                <span className="truncate">{label}</span>
+                <span>:</span>
+                <span className="truncate">{val}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Glossy Layered Stripes + Navy Footer */}
+        <div className="shrink-0">
+          <div className="h-[5px] bg-[#A3D2FA]" />
+          <div className="h-[5px] bg-[#2E86DE]" />
+          <div className="h-[16px]" style={{ backgroundColor: tplPrimary }} />
+        </div>
+      </div>
+    );
+  }
+
   if (compact && !cardData && template?.cardImage) {
     return (
       <div className="relative mx-auto w-36 h-48 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm">
         <img src={template.cardImage} alt={template.name} className="h-full w-full object-contain" />
+      </div>
+    );
+  }
+
+  if (
+    template?.id === 'tpl-21' &&
+    !compact &&
+    (template?.orientation || 'Vertical') === 'Vertical' &&
+    (!template?.layout || template.layout === 'Classic Banner')
+  ) {
+    const photo = cardData?.photo || null;
+    const name = cardData?.fullName || 'Student / Member Name';
+    const logo = template?.logo || null;
+    const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const tplPrimary = template?.accent || template?.accentColor || '#004080';
+    const tplText = template?.textColor || '#C8102E';
+    const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
+    const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
+    const tplRows = [
+      ['father', 'Father', cardData?.father || '—'],
+      ['classOrDesig', 'Class / Desig.', cardData?.classOrDesig || '—'],
+      ['section', 'Section', cardData?.section || '—'],
+      ['idNumber', 'ID / Roll No.', cardData?.idNumber || '—'],
+      ['phone', 'Cell No.', cardData?.phone || '—'],
+      ['bloodGroup', 'Blood Group', cardData?.bloodGroup || '—'],
+      ...tplCustom,
+    ]
+      .filter(([key]) => tplEnabled.includes(key))
+      .map(([, label, val]) => [label, val]);
+
+    return (
+      <div className="relative mx-auto w-[216px] h-[342px] overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none flex flex-col">
+        {/* Top Navy Header + Glossy Layered Stripes */}
+        <div className="shrink-0">
+          <div className="h-[46px] px-3 flex items-center gap-2" style={{ backgroundColor: tplPrimary }}>
+            {logo && <img src={logo} alt="Logo" className="h-7 w-7 object-contain rounded bg-white p-0.5 shrink-0" />}
+            {org && <p className="text-[9px] font-extrabold text-white leading-tight truncate">{org}</p>}
+          </div>
+          <div className="h-[5px] bg-[#2E86DE]" />
+          <div className="h-[5px] bg-[#A3D2FA]" />
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 flex flex-col items-center px-4 pt-2 pb-1">
+          <p className="text-[11px] font-extrabold tracking-wide text-[#7D0066]">IDENTITY CARD</p>
+          <div className="mt-1.5 w-[76px] h-[92px] rounded border-[2px] border-[#002266] bg-[#BDE0FE] overflow-hidden flex items-center justify-center shrink-0">
+            {photo ? (
+              <img src={photo} alt={name} className="h-full w-full object-cover" />
+            ) : (
+              <span className="text-[10px] font-bold text-[#1E3A8A]">Photo</span>
+            )}
+          </div>
+          <p className="mt-2 text-[10px] font-extrabold text-center truncate w-full" style={{ color: template?.nameColor || '#C8102E' }}>
+            {name}
+          </p>
+          <div className="mt-1 w-full space-y-0.5 text-[7.5px] leading-[1.15] font-bold" style={{ color: tplText }}>
+            {tplRows.slice(0, 7).map(([label, val]) => (
+              <div key={label} className="grid grid-cols-[62px_8px_1fr] items-baseline">
+                <span className="truncate">{label}</span>
+                <span>:</span>
+                <span className="truncate">{val}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom Glossy Layered Stripes + Navy Footer */}
+        <div className="shrink-0">
+          <div className="h-[5px] bg-[#A3D2FA]" />
+          <div className="h-[5px] bg-[#2E86DE]" />
+          <div className="h-[16px]" style={{ backgroundColor: tplPrimary }} />
+        </div>
       </div>
     );
   }
