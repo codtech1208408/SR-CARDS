@@ -53,15 +53,73 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         }`}
         style={{ fontFamily: bodyFont }}
       >
-        {/* Clean Glossy Header (no baked-in sample text) */}
+        {/* Per-template Exact SVG Header & Footer Shape (zero baked-in text) */}
+        {[28, 29, 30, 31, 32, 33, 34, 35].includes(tplNum) && (
+          <>
+            <svg viewBox={isHoriz ? '0 0 300 68' : '0 0 216 90'} className={`absolute top-0 left-0 w-full pointer-events-none ${isHoriz ? 'h-[68px]' : 'h-[90px]'}`}>
+              <defs>
+                <linearGradient id={`waveTop-${tplNum}`} x1="0" y1="0" x2="1" y2="0.4">
+                  <stop offset="0%" stopColor={tplPrimary} />
+                  <stop offset="65%" stopColor={tplPrimary} stopOpacity="0.88" />
+                  <stop offset="100%" stopColor={tplPrimary} stopOpacity="0.72" />
+                </linearGradient>
+              </defs>
+              {isHoriz ? (
+                <>
+                  <path d="M0,0 H300 V46 Q210,64 120,46 T0,54 Z" fill={`url(#waveTop-${tplNum})`} />
+                  <path d="M0,54 Q90,38 190,54 T300,46 V52 Q190,62 90,46 T0,60 Z" fill={tplPrimary} opacity="0.35" />
+                </>
+              ) : (
+                <>
+                  <path d="M0,0 H216 V62 Q140,82 70,62 T0,72 Z" fill={`url(#waveTop-${tplNum})`} />
+                  <path d="M0,72 Q70,54 140,72 T216,62 V68 Q140,80 70,62 T0,78 Z" fill={tplPrimary} opacity="0.35" />
+                </>
+              )}
+            </svg>
+            <svg viewBox={isHoriz ? '0 0 300 32' : '0 0 216 42'} className={`absolute bottom-0 left-0 w-full pointer-events-none ${isHoriz ? 'h-[32px]' : 'h-[42px]'}`}>
+              {isHoriz ? (
+                <path d="M0,16 Q90,4 190,18 T300,10 V32 H0 Z" fill={tplPrimary} />
+              ) : (
+                <path d="M0,18 Q70,4 140,20 T216,12 V42 H0 Z" fill={tplPrimary} />
+              )}
+            </svg>
+          </>
+        )}
+        {[24, 25].includes(tplNum) && (
+          <>
+            <div className="absolute top-0 left-0 h-2.5 w-3/4 z-10 pointer-events-none" style={{ backgroundColor: tplPrimary }} />
+            <div className="absolute top-0 left-0 w-2.5 h-1/2 z-10 pointer-events-none" style={{ backgroundColor: tplPrimary }} />
+            <div className="absolute bottom-0 right-0 h-2.5 w-3/4 z-10 pointer-events-none" style={{ backgroundColor: tplPrimary }} />
+            <div className="absolute bottom-0 right-0 w-2.5 h-1/2 z-10 pointer-events-none" style={{ backgroundColor: tplPrimary }} />
+          </>
+        )}
+        {tplNum === 27 && (
+          <>
+            <div className="absolute top-0 left-0 right-0 z-10 pointer-events-none">
+              <div className={isHoriz ? 'h-[38px]' : 'h-[48px]'} style={{ backgroundColor: tplPrimary }} />
+              <div className="h-[4px] bg-[#2E86DE]" />
+              <div className="h-[4px] bg-[#A3D2FA]" />
+            </div>
+            <div className="absolute bottom-0 left-0 right-0 z-10 pointer-events-none">
+              <div className="h-[4px] bg-[#A3D2FA]" />
+              <div className="h-[4px] bg-[#2E86DE]" />
+              <div className={isHoriz ? 'h-[14px]' : 'h-[20px]'} style={{ backgroundColor: tplPrimary }} />
+            </div>
+          </>
+        )}
+        {[22, 23, 26].includes(tplNum) && (
+          <>
+            <div className={`absolute top-0 left-0 right-0 z-10 pointer-events-none ${isHoriz ? 'h-[40px]' : 'h-[50px]'}`} style={{ backgroundColor: tplPrimary }} />
+            <div className={`absolute bottom-0 left-0 right-0 z-10 pointer-events-none ${isHoriz ? 'h-[18px]' : 'h-[24px]'}`} style={{ backgroundColor: tplPrimary }} />
+          </>
+        )}
+
+        {/* Header Content */}
         <div
           className={`relative z-10 shrink-0 flex items-center gap-1.5 px-3 ${isHoriz ? 'h-[40px]' : 'h-[50px]'} ${
             logoPos === 'right' ? 'flex-row-reverse' : ''
           }`}
-          style={{
-            background: `linear-gradient(135deg, ${tplPrimary} 0%, ${tplPrimary}dd 65%, ${tplPrimary}aa 100%)`,
-            fontFamily: headerFont,
-          }}
+          style={{ fontFamily: headerFont }}
         >
           {logo ? (
             <img src={logo} alt="Logo" className="object-contain shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />
@@ -69,8 +127,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             <div className="shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />
           )}
           <div className="min-w-0 flex-1">
-            {org && <p className={`font-extrabold text-white drop-shadow leading-tight truncate ${orgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: orgFontSize }}>{org}</p>}
-            {subOrg && <p className={`font-semibold text-white/90 drop-shadow leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize }}>{subOrg}</p>}
+            {org && <p className={`font-extrabold ${[24, 25].includes(tplNum) ? 'text-[#0F172A]' : 'text-white drop-shadow'} leading-tight truncate ${orgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: orgFontSize }}>{org}</p>}
+            {subOrg && <p className={`font-semibold ${[24, 25].includes(tplNum) ? 'text-[#475569]' : 'text-white/90 drop-shadow'} leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize }}>{subOrg}</p>}
           </div>
         </div>
         {isHoriz ? (
