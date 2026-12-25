@@ -11,6 +11,13 @@ function isLightColor(hex) {
 }
 
 export default function IDCardPreview({ template, cardData, compact = false, side = 'front' }) {
+  const logoPos = template?.logoPos || 'left';
+  const logoSize = template?.logoSize || 30;
+  const orgAlign = template?.orgAlign || 'left';
+  const subOrgAlign = template?.subOrgAlign || 'left';
+  const orgFontSize = `${template?.orgFontSize || 8}px`;
+  const subOrgFontSize = `${template?.subOrgFontSize || 7}px`;
+
   const tplNum = template?.id?.startsWith('tpl-') ? Number(template.id.slice(4)) : 0;
   if (tplNum >= 22 && tplNum <= 35 && !compact && template?.cardImage) {
     const isHoriz = (template?.orientation || 'Horizontal') === 'Horizontal';
@@ -46,32 +53,11 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
       >
         <img src={template.cardImage} alt={template.name} className="absolute inset-0 h-full w-full object-fill pointer-events-none" />
         {(logo || org || subOrg) && (
-          <div className={`relative z-10 flex items-center gap-1.5 px-3 pt-2 ${template?.logoPos === 'right' ? 'flex-row-reverse' : ''}`}>
-            {logo && (
-              <img
-                src={logo}
-                alt="Logo"
-                className="object-contain shrink-0"
-                style={{ width: `${Math.min(34, template?.logoSize || 26)}px`, height: `${Math.min(34, template?.logoSize || 26)}px` }}
-              />
-            )}
+          <div className={`relative z-10 flex items-center gap-1.5 px-3 pt-2 ${logoPos === 'right' ? 'flex-row-reverse' : ''}`}>
+            {logo && <img src={logo} alt="Logo" className="object-contain shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />}
             <div className="min-w-0 flex-1">
-              {org && (
-                <p
-                  className={`font-extrabold text-white drop-shadow leading-tight truncate ${template?.orgAlign === 'center' ? 'text-center' : 'text-left'}`}
-                  style={{ fontSize: `${template?.orgFontSize || 9}px` }}
-                >
-                  {org}
-                </p>
-              )}
-              {subOrg && (
-                <p
-                  className={`font-semibold text-white/90 drop-shadow leading-tight truncate ${template?.subOrgAlign === 'center' ? 'text-center' : 'text-left'}`}
-                  style={{ fontSize: `${template?.subOrgFontSize || 7}px` }}
-                >
-                  {subOrg}
-                </p>
-              )}
+              {org && <p className={`font-extrabold text-white drop-shadow leading-tight truncate ${orgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: orgFontSize }}>{org}</p>}
+              {subOrg && <p className={`font-semibold text-white/90 drop-shadow leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize }}>{subOrg}</p>}
             </div>
           </div>
         )}
@@ -176,32 +162,11 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         style={{ fontFamily: bodyFont }}
       >
         <div className="shrink-0">
-          <div className={`${isHoriz ? 'h-[36px]' : 'h-[48px]'} px-3 flex items-center gap-2 ${template?.logoPos === 'right' ? 'flex-row-reverse' : ''}`} style={{ backgroundColor: tplPrimary }}>
-            {logo && (
-              <img
-                src={logo}
-                alt="Logo"
-                className="object-contain shrink-0"
-                style={{ width: `${Math.min(34, template?.logoSize || 26)}px`, height: `${Math.min(34, template?.logoSize || 26)}px` }}
-              />
-            )}
+          <div className={`${isHoriz ? 'h-[36px]' : 'h-[48px]'} px-3 flex items-center gap-2 ${logoPos === 'right' ? 'flex-row-reverse' : ''}`} style={{ backgroundColor: tplPrimary }}>
+            {logo && <img src={logo} alt="Logo" className="object-contain shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />}
             <div className="min-w-0 flex-1">
-              {org && (
-                <p
-                  className={`font-extrabold text-white leading-tight truncate ${template?.orgAlign === 'center' ? 'text-center' : 'text-left'}`}
-                  style={{ fontSize: `${template?.orgFontSize || 9}px` }}
-                >
-                  {org}
-                </p>
-              )}
-              {subOrg && (
-                <p
-                  className={`font-semibold text-white/90 leading-tight truncate ${template?.subOrgAlign === 'center' ? 'text-center' : 'text-left'}`}
-                  style={{ fontSize: `${template?.subOrgFontSize || 7}px` }}
-                >
-                  {subOrg}
-                </p>
-              )}
+              {org && <p className={`font-extrabold text-white leading-tight truncate ${orgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: orgFontSize }}>{org}</p>}
+              {subOrg && <p className={`font-semibold text-white/90 leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize }}>{subOrg}</p>}
             </div>
           </div>
           <div className="h-[4px] bg-[#2E86DE]" />
@@ -335,32 +300,11 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
 
         {/* Optional Logo / Org in Header */}
         {(logo || org || subOrg) && (
-          <div className={`relative z-10 flex items-center gap-1.5 px-3 pt-2.5 ${template?.logoPos === 'right' ? 'flex-row-reverse' : ''}`}>
-            {logo && (
-              <img
-                src={logo}
-                alt="Logo"
-                className="object-contain shrink-0"
-                style={{ width: `${Math.min(34, template?.logoSize || 28)}px`, height: `${Math.min(34, template?.logoSize || 28)}px` }}
-              />
-            )}
+          <div className={`relative z-10 flex items-center gap-1.5 px-3 pt-2.5 ${logoPos === 'right' ? 'flex-row-reverse' : ''}`}>
+            {logo && <img src={logo} alt="Logo" className="object-contain shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />}
             <div className="min-w-0 flex-1">
-              {org && (
-                <p
-                  className={`font-extrabold text-[#0F172A] leading-tight truncate ${template?.orgAlign === 'center' ? 'text-center' : 'text-left'}`}
-                  style={{ fontSize: `${template?.orgFontSize || 9}px` }}
-                >
-                  {org}
-                </p>
-              )}
-              {subOrg && (
-                <p
-                  className={`font-semibold text-[#334155] leading-tight truncate ${template?.subOrgAlign === 'center' ? 'text-center' : 'text-left'}`}
-                  style={{ fontSize: `${template?.subOrgFontSize || 7}px` }}
-                >
-                  {subOrg}
-                </p>
-              )}
+              {org && <p className={`font-extrabold text-[#0F172A] leading-tight truncate ${orgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: orgFontSize }}>{org}</p>}
+              {subOrg && <p className={`font-semibold text-[#334155] leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize }}>{subOrg}</p>}
             </div>
           </div>
         )}
