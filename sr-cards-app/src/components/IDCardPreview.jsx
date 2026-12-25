@@ -54,7 +54,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
       >
         <img src={template.cardImage} alt={template.name} className="absolute inset-0 h-full w-full object-fill pointer-events-none" />
         {(logo || org || subOrg) && (
-          <div className={`relative z-10 flex items-center gap-1.5 px-3 pt-2 ${logoPos === 'right' ? 'flex-row-reverse' : ''}`}>
+          <div className={`relative z-10 flex items-center gap-1.5 px-3 pt-2 ${logoPos === 'right' ? 'flex-row-reverse' : ''}`} style={{ fontFamily: headerFont }}>
             {logo ? (
               <img src={logo} alt="Logo" className="object-contain shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />
             ) : (
@@ -129,7 +129,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </div>
         )}
         {(tplEnabled.includes('address') || cardData?.address) && (
-          <p className="absolute bottom-0.5 left-2 right-2 z-10 text-center text-[6.5px] font-semibold text-white truncate">
+          <p className={`absolute bottom-0.5 left-2 right-2 z-10 text-center text-[6px] font-semibold text-white leading-[1.15] ${isHoriz ? 'truncate' : 'line-clamp-2 break-words'}`}>
             {cardData?.address || 'Residential Address'}
           </p>
         )}
@@ -173,7 +173,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         style={{ fontFamily: bodyFont }}
       >
         <div className="shrink-0">
-          <div className={`${isHoriz ? 'h-[36px]' : 'h-[48px]'} px-3 flex items-center gap-2 ${logoPos === 'right' ? 'flex-row-reverse' : ''}`} style={{ backgroundColor: tplPrimary }}>
+          <div className={`${isHoriz ? 'h-[36px]' : 'h-[48px]'} px-3 flex items-center gap-2 ${logoPos === 'right' ? 'flex-row-reverse' : ''}`} style={{ backgroundColor: tplPrimary, fontFamily: headerFont }}>
             {logo ? (
               <img src={logo} alt="Logo" className="object-contain shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />
             ) : (
@@ -249,9 +249,9 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         )}
         <div className="shrink-0">
           <div className="h-[4px] bg-[#2E86DE]" />
-          <div className={`${isHoriz ? 'h-[12px]' : 'h-[16px]'} flex items-center justify-center px-2`} style={{ backgroundColor: tplPrimary }}>
+          <div className={`${isHoriz ? 'h-[14px]' : 'h-[22px]'} flex items-center justify-center px-2`} style={{ backgroundColor: tplPrimary }}>
             {(tplEnabled.includes('address') || cardData?.address) && (
-              <p className="text-center text-[6.5px] font-semibold text-white truncate">
+              <p className={`text-center text-[6px] font-semibold text-white leading-[1.15] ${isHoriz ? 'truncate' : 'line-clamp-2 break-words'}`}>
                 {cardData?.address || 'Residential Address'}
               </p>
             )}
@@ -322,7 +322,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
 
         {/* Optional Logo / Org in Header */}
         {(logo || org || subOrg) && (
-          <div className={`relative z-10 flex items-center gap-1.5 px-3 pt-2.5 ${logoPos === 'right' ? 'flex-row-reverse' : ''}`}>
+          <div className={`relative z-10 flex items-center gap-1.5 px-3 pt-2.5 ${logoPos === 'right' ? 'flex-row-reverse' : ''}`} style={{ fontFamily: headerFont }}>
             {logo ? (
               <img src={logo} alt="Logo" className="object-contain shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />
             ) : (
@@ -418,7 +418,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           )}
         </svg>
         {(tplEnabled.includes('address') || cardData?.address) && (
-          <p className="absolute bottom-1 left-2 right-2 z-10 text-center text-[6.5px] font-semibold text-white truncate">
+          <p className={`absolute bottom-1 left-2 right-2 z-10 text-center text-[6px] font-semibold text-white leading-[1.15] ${isHoriz ? 'truncate' : 'line-clamp-2 break-words'}`}>
             {cardData?.address || 'Residential Address'}
           </p>
         )}
