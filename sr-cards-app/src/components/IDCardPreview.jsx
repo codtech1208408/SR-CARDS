@@ -177,12 +177,10 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
       </div>
     );
   }
-  if (
-    template?.id === 'tpl-20' &&
-    !compact &&
-    (template?.orientation || 'Vertical') === 'Vertical' &&
-    (!template?.layoutStyle || template.layoutStyle === 'Curved Wave')
-  ) {
+  if (template?.id === 'tpl-20' && !compact) {
+    const isHoriz = (template?.orientation || 'Vertical') === 'Horizontal';
+    const tplPrimary = template?.accent || template?.accentColor || '#00CEB8';
+    const tplText = template?.textColor || '#0F172A';
     const photo = cardData?.photo || null;
     const name = cardData?.fullName || 'Student / Member Name';
     const logo = template?.logo || null;
@@ -202,18 +200,34 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
       .map(([, label, val]) => [label, val]);
 
     return (
-      <div className="relative mx-auto w-[216px] h-[342px] overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none">
+      <div
+        className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none ${
+          isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
+        }`}
+      >
         {/* Exact Top Aqua Gradient Wave + Grey Border */}
-        <svg viewBox="0 0 216 125" className="absolute top-0 left-0 w-full h-[125px] pointer-events-none">
+        <svg
+          viewBox={isHoriz ? '0 0 300 72' : '0 0 216 125'}
+          className={`absolute top-0 left-0 w-full pointer-events-none ${isHoriz ? 'h-[72px]' : 'h-[125px]'}`}
+        >
           <defs>
             <linearGradient id="aquaTop" x1="0" y1="0" x2="1" y2="0.3">
               <stop offset="0%" stopColor="#F8FAFC" />
-              <stop offset="45%" stopColor="#7DF2E6" />
-              <stop offset="100%" stopColor="#00CEB8" />
+              <stop offset="45%" stopColor={tplPrimary} stopOpacity="0.45" />
+              <stop offset="100%" stopColor={tplPrimary} />
             </linearGradient>
           </defs>
-          <path d="M0,0 H216 V92 Q130,52 0,118 Z" fill="url(#aquaTop)" />
-          <path d="M0,118 Q130,52 216,92" fill="none" stroke="#94A3B8" strokeWidth="2.5" />
+          {isHoriz ? (
+            <>
+              <path d="M0,0 H300 V50 Q180,28 0,66 Z" fill="url(#aquaTop)" />
+              <path d="M0,66 Q180,28 300,50" fill="none" stroke="#94A3B8" strokeWidth="2" />
+            </>
+          ) : (
+            <>
+              <path d="M0,0 H216 V92 Q130,52 0,118 Z" fill="url(#aquaTop)" />
+              <path d="M0,118 Q130,52 216,92" fill="none" stroke="#94A3B8" strokeWidth="2.5" />
+            </>
+          )}
         </svg>
 
         {/* Optional Logo / Org in Header */}
@@ -224,36 +238,65 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </div>
         )}
 
-        {/* Centered Photo Box */}
-        <div
-          className={`relative z-10 mx-auto w-[78px] h-[94px] border-[2px] border-[#001A8C] bg-[#BDE0FE] overflow-hidden flex items-center justify-center ${
-            logo || org ? 'mt-[66px]' : 'mt-[96px]'
-          }`}
-        >
-          {photo ? (
-            <img src={photo} alt={name} className="h-full w-full object-cover" />
-          ) : (
-            <span className="text-[10px] font-bold text-[#1E3A8A]">Photo</span>
-          )}
-        </div>
-
-        {/* Name + Selected Fields (staying cleanly above bottom wave) */}
-        <div className="relative z-10 mt-2.5 px-4 pb-11 space-y-0.5 text-[7.5px] leading-[1.15] text-[#0F172A]">
-          <p className="text-[10px] font-extrabold text-center truncate mb-1" style={{ color: template?.nameColor || '#001A8C' }}>
-            {name}
-          </p>
-          {tplRows.slice(0, 7).map(([label, val]) => (
-            <div key={label} className="grid grid-cols-[62px_8px_1fr] items-baseline">
-              <span className="text-[#475569] truncate">{label}</span>
-              <span className="text-[#475569] font-semibold">:</span>
-              <span className="font-semibold truncate">{val}</span>
+        {isHoriz ? (
+          <div className={`relative z-10 flex gap-3 px-4 items-start ${logo || org ? 'mt-[24px]' : 'mt-[52px]'}`}>
+            <div className="w-[64px] h-[78px] border-[2px] border-[#001A8C] bg-[#BDE0FE] overflow-hidden flex items-center justify-center shrink-0">
+              {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[9px] font-bold text-[#1E3A8A]">Photo</span>}
             </div>
-          ))}
-        </div>
+            <div className="flex-1 min-w-0 space-y-0.5 text-[7.2px] leading-[1.15]" style={{ color: tplText }}>
+              <p className="text-[10px] font-extrabold truncate mb-0.5" style={{ color: template?.nameColor || '#001A8C' }}>
+                {name}
+              </p>
+              {tplRows.slice(0, 6).map(([label, val]) => (
+                <div key={label} className="grid grid-cols-[58px_6px_1fr] items-baseline">
+                  <span className="text-[#475569] truncate">{label}</span>
+                  <span className="text-[#475569] font-semibold">:</span>
+                  <span className="font-semibold truncate">{val}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Centered Photo Box */}
+            <div
+              className={`relative z-10 mx-auto w-[78px] h-[94px] border-[2px] border-[#001A8C] bg-[#BDE0FE] overflow-hidden flex items-center justify-center ${
+                logo || org ? 'mt-[66px]' : 'mt-[96px]'
+              }`}
+            >
+              {photo ? (
+                <img src={photo} alt={name} className="h-full w-full object-cover" />
+              ) : (
+                <span className="text-[10px] font-bold text-[#1E3A8A]">Photo</span>
+              )}
+            </div>
+
+            {/* Name + Selected Fields (staying cleanly above bottom wave) */}
+            <div className="relative z-10 mt-2.5 px-4 pb-11 space-y-0.5 text-[7.5px] leading-[1.15]" style={{ color: tplText }}>
+              <p className="text-[10px] font-extrabold text-center truncate mb-1" style={{ color: template?.nameColor || '#001A8C' }}>
+                {name}
+              </p>
+              {tplRows.slice(0, 7).map(([label, val]) => (
+                <div key={label} className="grid grid-cols-[62px_8px_1fr] items-baseline">
+                  <span className="text-[#475569] truncate">{label}</span>
+                  <span className="text-[#475569] font-semibold">:</span>
+                  <span className="font-semibold truncate">{val}</span>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
 
         {/* Exact Bottom Aqua Wave */}
-        <svg viewBox="0 0 216 42" className="absolute bottom-0 left-0 w-full h-[42px] pointer-events-none">
-          <path d="M0,12 Q108,-6 216,12 V42 H0 Z" fill="#00CEB8" />
+        <svg
+          viewBox={isHoriz ? '0 0 300 28' : '0 0 216 42'}
+          className={`absolute bottom-0 left-0 w-full pointer-events-none ${isHoriz ? 'h-[28px]' : 'h-[42px]'}`}
+        >
+          {isHoriz ? (
+            <path d="M0,8 Q150,-4 300,8 V28 H0 Z" fill={tplPrimary} />
+          ) : (
+            <path d="M0,12 Q108,-6 216,12 V42 H0 Z" fill={tplPrimary} />
+          )}
         </svg>
       </div>
     );
