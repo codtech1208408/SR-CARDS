@@ -29,7 +29,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
     const subOrg = template?.subOrg || '';
     const showBarcode = template?.showBarcode !== false;
-    const bodyFont = template?.fontFamily || 'Inter, sans-serif';
+    const bodyFont = template?.bodyFontFamily || template?.fontFamily || 'Inter, sans-serif';
+    const headerFont = template?.headerFontFamily || template?.fontFamily || 'Inter, sans-serif';
     const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
     const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
     const tplRows = [
@@ -123,6 +124,11 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             <span className="text-[5.5px] font-bold text-[#334155] leading-none">{signatureLabel}</span>
           </div>
         )}
+        {(tplEnabled.includes('address') || cardData?.address) && (
+          <p className="absolute bottom-0.5 left-2 right-2 z-10 text-center text-[6.5px] font-semibold text-white truncate">
+            {cardData?.address || 'Residential Address'}
+          </p>
+        )}
       </div>
     );
   }
@@ -137,7 +143,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     const signature = cardData?.signature || template?.signature || null;
     const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
     const showBarcode = template?.showBarcode !== false;
-    const bodyFont = template?.fontFamily || 'Inter, sans-serif';
+    const bodyFont = template?.bodyFontFamily || template?.fontFamily || 'Inter, sans-serif';
+    const headerFont = template?.headerFontFamily || template?.fontFamily || 'Inter, sans-serif';
     const tplPrimary = template?.accent || template?.accentColor || '#004080';
     const tplText = template?.textColor || '#C8102E';
     const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
@@ -247,7 +254,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     const signature = cardData?.signature || template?.signature || null;
     const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
     const showBarcode = template?.showBarcode !== false;
-    const bodyFont = template?.fontFamily || 'Inter, sans-serif';
+    const bodyFont = template?.bodyFontFamily || template?.fontFamily || 'Inter, sans-serif';
+    const headerFont = template?.headerFontFamily || template?.fontFamily || 'Inter, sans-serif';
     const photo = cardData?.photo || null;
     const name = cardData?.fullName || 'Student / Member Name';
     const logo = template?.logo || null;
