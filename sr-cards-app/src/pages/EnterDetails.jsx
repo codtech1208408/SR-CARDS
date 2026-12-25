@@ -207,7 +207,11 @@ export default function EnterDetails() {
     setPendingSavePayload(null);
     setSaveSuccess(true);
     setTimeout(() => {
-      navigate(searchParams.get('new') === '1' ? '/cart' : '/generated-cards');
+      if (searchParams.get('fromCart') === '1') {
+        navigate('/cart');
+      } else {
+        navigate(searchParams.get('new') === '1' ? '/cart' : '/generated-cards');
+      }
     }, 900);
   };
 
