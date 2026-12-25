@@ -95,6 +95,14 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             </div>
           </div>
         )}
+        {tplEnabled.includes('academicYear') && (
+          <div
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 text-[8px] font-extrabold tracking-widest select-none"
+            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', color: tplPrimary }}
+          >
+            {cardData?.academicYear || '2026-27'}
+          </div>
+        )}
         {showBarcode && (
           <div className="absolute bottom-5 left-3 z-10 flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded">
             {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
@@ -194,6 +202,14 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
                 </div>
               ))}
             </div>
+          </div>
+        )}
+        {tplEnabled.includes('academicYear') && (
+          <div
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 text-[8px] font-extrabold tracking-widest select-none"
+            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', color: tplPrimary }}
+          >
+            {cardData?.academicYear || '2026-27'}
           </div>
         )}
         {showBarcode && (
@@ -335,6 +351,14 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </>
         )}
 
+        {tplEnabled.includes('academicYear') && (
+          <div
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-10 text-[8px] font-extrabold tracking-widest select-none"
+            style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', color: tplPrimary }}
+          >
+            {cardData?.academicYear || '2026-27'}
+          </div>
+        )}
         {showBarcode && (
           <div className={`absolute ${isHoriz ? 'bottom-7' : 'bottom-10'} left-3 z-10 flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded`}>
             {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
