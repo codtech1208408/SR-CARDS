@@ -114,6 +114,19 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </>
         )}
 
+        {[23, 29, 30, 33, 34, 35].includes(tplNum) && (
+          <svg
+            viewBox="0 0 120 120"
+            className={`absolute pointer-events-none opacity-[0.16] ${
+              isHoriz ? 'right-4 top-1/2 -translate-y-1/2 w-20 h-20' : 'right-3 bottom-12 w-24 h-24'
+            }`}
+          >
+            <polygon points="60,8 64,19 76,19 66,26 70,37 60,30 50,37 54,26 44,19 56,19" fill={tplPrimary} />
+            <circle cx="60" cy="45" r="8" fill={tplPrimary} />
+            <path d="M60,55 C45,45 25,45 15,55 L15,102 C30,94 45,94 60,104 C75,94 90,94 105,102 L105,55 C95,45 75,45 60,55 Z" fill={tplPrimary} />
+          </svg>
+        )}
+
         {/* Header Content */}
         <div
           className={`relative z-10 shrink-0 flex items-center gap-1.5 px-3 ${isHoriz ? 'h-[40px]' : 'h-[50px]'} ${
