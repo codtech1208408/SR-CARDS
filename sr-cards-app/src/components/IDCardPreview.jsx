@@ -114,7 +114,20 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </>
         )}
 
-        {[23, 29, 30, 33, 34, 35].includes(tplNum) && (
+        {tplNum === 23 && (
+          <svg
+            viewBox="0 0 120 120"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 pointer-events-none opacity-[0.14]"
+          >
+            <circle cx="40" cy="36" r="7" fill={tplPrimary} />
+            <rect x="34" y="46" width="12" height="44" rx="6" fill={tplPrimary} />
+            <circle cx="60" cy="26" r="8" fill={tplPrimary} />
+            <rect x="53" y="37" width="14" height="58" rx="7" fill={tplPrimary} />
+            <circle cx="80" cy="36" r="7" fill={tplPrimary} />
+            <rect x="74" y="46" width="12" height="44" rx="6" fill={tplPrimary} />
+          </svg>
+        )}
+        {[29, 30, 35].includes(tplNum) && (
           <svg
             viewBox="0 0 120 120"
             className={`absolute pointer-events-none opacity-[0.16] ${
@@ -124,6 +137,29 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             <polygon points="60,8 64,19 76,19 66,26 70,37 60,30 50,37 54,26 44,19 56,19" fill={tplPrimary} />
             <circle cx="60" cy="45" r="8" fill={tplPrimary} />
             <path d="M60,55 C45,45 25,45 15,55 L15,102 C30,94 45,94 60,104 C75,94 90,94 105,102 L105,55 C95,45 75,45 60,55 Z" fill={tplPrimary} />
+          </svg>
+        )}
+        {[33, 34].includes(tplNum) && (
+          <svg
+            viewBox="0 0 120 120"
+            className={`absolute pointer-events-none opacity-[0.16] ${
+              isHoriz ? 'right-4 top-1/2 -translate-y-1/2 w-20 h-20' : 'right-3 bottom-12 w-24 h-24'
+            }`}
+          >
+            <path d="M35,55 A25,25 0 0,1 85,55 Z" fill={tplPrimary} />
+            {[0, 30, 60, 90, 120, 150, 180].map((deg) => (
+              <line
+                key={deg}
+                x1="60"
+                y1="55"
+                x2={60 + 42 * Math.cos((-deg * Math.PI) / 180)}
+                y2={55 + 42 * Math.sin((-deg * Math.PI) / 180)}
+                stroke={tplPrimary}
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+            ))}
+            <path d="M60,62 C45,54 25,54 15,62 L15,100 C30,93 45,93 60,102 C75,93 90,93 105,100 L105,62 C95,54 75,54 60,62 Z" fill={tplPrimary} />
           </svg>
         )}
 
