@@ -18,6 +18,11 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     const name = cardData?.fullName || 'Student / Member Name';
     const logo = template?.logo || null;
     const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const subOrg = template?.subOrg || '';
+    const signature = cardData?.signature || template?.signature || null;
+    const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
+    const showBarcode = template?.showBarcode !== false;
+    const bodyFont = template?.fontFamily || 'Inter, sans-serif';
     const signature = cardData?.signature || template?.signature || null;
     const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
     const subOrg = template?.subOrg || '';
@@ -118,6 +123,11 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     const name = cardData?.fullName || 'Student / Member Name';
     const logo = template?.logo || null;
     const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const subOrg = template?.subOrg || '';
+    const signature = cardData?.signature || template?.signature || null;
+    const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
+    const showBarcode = template?.showBarcode !== false;
+    const bodyFont = template?.fontFamily || 'Inter, sans-serif';
     const subOrg = template?.subOrg || '';
     const signature = cardData?.signature || template?.signature || null;
     const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
@@ -224,6 +234,11 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
     const name = cardData?.fullName || 'Student / Member Name';
     const logo = template?.logo || null;
     const org = cardData?.organization || (template?.orgName && template.orgName !== 'Enter Institution Name' ? template.orgName : '');
+    const subOrg = template?.subOrg || '';
+    const signature = cardData?.signature || template?.signature || null;
+    const signatureLabel = template?.signatureLabel || 'Authorized Signatory';
+    const showBarcode = template?.showBarcode !== false;
+    const bodyFont = template?.fontFamily || 'Inter, sans-serif';
     const tplEnabled = template?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
     const tplCustom = (template?.customFields || []).map((cf) => [cf.key, cf.name || cf.label, cardData?.[cf.key] || '—']);
     const tplRows = [
@@ -243,6 +258,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         className={`relative mx-auto overflow-hidden rounded-xl border border-[#CBD5E1] bg-white shadow-md select-none ${
           isHoriz ? 'w-[300px] h-[190px]' : 'w-[216px] h-[342px]'
         }`}
+        style={{ fontFamily: bodyFont }}
       >
         {/* Exact Top Aqua Gradient Wave + Grey Border */}
         <svg
@@ -270,10 +286,13 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
         </svg>
 
         {/* Optional Logo / Org in Header */}
-        {(logo || org) && (
+        {(logo || org || subOrg) && (
           <div className="relative z-10 flex items-center gap-1.5 px-3 pt-2.5">
             {logo && <img src={logo} alt="Logo" className="h-7 w-7 object-contain rounded" />}
-            {org && <p className="text-[9px] font-extrabold text-[#0F172A] leading-tight truncate">{org}</p>}
+            <div className="min-w-0 flex-1">
+              {org && <p className="text-[9px] font-extrabold text-[#0F172A] leading-tight truncate">{org}</p>}
+              {subOrg && <p className="text-[7px] font-semibold text-[#334155] leading-tight truncate">{subOrg}</p>}
+            </div>
           </div>
         )}
 
@@ -324,6 +343,20 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
               ))}
             </div>
           </>
+        )}
+
+        {showBarcode && (
+          <div className={`absolute ${isHoriz ? 'bottom-7' : 'bottom-10'} left-3 z-10 flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded`}>
+            {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
+              <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
+            ))}
+          </div>
+        )}
+        {signature && (
+          <div className={`absolute ${isHoriz ? 'bottom-6' : 'bottom-9'} right-3 z-10 flex flex-col items-center`}>
+            <img src={signature} alt="Signature" className="h-5 w-12 object-contain" />
+            <span className="text-[5.5px] font-bold text-[#334155] leading-none">{signatureLabel}</span>
+          </div>
         )}
 
         {/* Exact Bottom Aqua Wave */}
