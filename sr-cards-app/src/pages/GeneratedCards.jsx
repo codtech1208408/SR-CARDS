@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Bookmark, ShoppingCart, Plus, Trash2, Pencil, Home, CreditCard, Folder, ChevronRight, Check, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import IDCardPreview from '../components/IDCardPreview';
 
 export default function GeneratedCards() {
   const navigate = useNavigate();
-  const { generatedCards, addCard, removeCard, cartIds, setCartIds, templates, setSelectedTemplate, folders, createFolder, renameFolder } = useApp();
+  const { generatedCards, addCard, removeCard, cartIds, setCartIds, templates, setSelectedTemplate, folders, createFolder, renameFolder, updateCardInFolder } = useApp();
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [activeTab, setActiveTab] = useState('cards');
   const [selectedFolderIds, setSelectedFolderIds] = useState([]);
@@ -14,6 +15,11 @@ export default function GeneratedCards() {
   const [newFolderName, setNewFolderName] = useState('');
   const [renameTarget, setRenameTarget] = useState(null);
   const [renameValue, setRenameValue] = useState('');
+  const [previewFolderCard, setPreviewFolderCard] = useState(null);
+  const [previewSide, setPreviewSide] = useState('front');
+  const [editFolderCard, setEditFolderCard] = useState(null);
+  const [editForm, setEditForm] = useState({});
+  const [confirmFolderSave, setConfirmFolderSave] = useState(false);
   const myCards = generatedCards.filter((c) => !c.cartOnly);
 
   const allSelected = myCards.length > 0 && myCards.every((c) => cartIds.includes(c.id));
@@ -96,13 +102,41 @@ export default function GeneratedCards() {
                   ) : (
                     (opened.cards || []).map((c) => (
                       <div key={c.id} className="rounded-2xl bg-white p-3.5 shadow-sm border border-[#E2E8F0] flex items-center gap-3">
-                        <div className="h-11 w-11 rounded-lg bg-[#E2E8F0] overflow-hidden shrink-0 flex items-center justify-center">
-                          {c.photo ? <img src={c.photo} alt={c.fullName} className="h-full w-full object-cover" /> : <span className="text-[9px] text-[#64748B]">Photo</span>}
+                        <div
+                          onClick={() => {
+                            setPreviewSide('front');
+                            setPreviewFolderCard(c);
+                          }}
+                          className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
+                        >
+                          <div className="h-11 w-11 rounded-lg bg-[#E2E8F0] overflow-hidden shrink-0 flex items-center justify-center">
+                            {c.photo ? <img src={c.photo} alt={c.fullName} className="h-full w-full object-cover" /> : <span className="text-[9px] text-[#64748B]">Photo</span>}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-bold text-[#172B20] truncate">{c.fullName || 'Unnamed'}</p>
+                            <p className="text-[11px] text-[#64748B] truncate">{c.classOrDesig || ''} {c.idNumber ? `| ${c.idNumber}` : ''}</p>
+                          </div>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-[#172B20] truncate">{c.fullName || 'Unnamed'}</p>
-                          <p className="text-[11px] text-[#64748B] truncate">{c.classOrDesig || ''} {c.idNumber ? `| ${c.idNumber}` : ''}</p>
-                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditFolderCard(c);
+                            setEditForm({
+                              fullName: c.fullName || '',
+                              father: c.father || '',
+                              classOrDesig: c.classOrDesig || '',
+                              section: c.section || '',
+                              idNumber: c.idNumber || '',
+                              phone: c.phone || '',
+                              bloodGroup: c.bloodGroup || '',
+                              address: c.address || '',
+                            });
+                          }}
+                          className="p-1.5 text-[#15803D] hover:bg-[#F0FDF4] rounded-lg shrink-0"
+                          title="Edit Card"
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </button>
                       </div>
                     ))
                   )}
@@ -402,6 +436,152 @@ export default function GeneratedCards() {
             >
               Save Name
             </button>
+          </div>
+        </div>
+      )}
+
+      {previewFolderCard && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[340px] rounded-2xl bg-white p-4 space-y-3 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-[#172B20]">Card Preview</h3>
+              <button type="button" onClick={() => setPreviewFolderCard(null)} className="text-[#64748B]">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => setPreviewSide('front')}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold ${previewSide === 'front' ? 'bg-[#15803D] text-white' : 'bg-[#F1F5F9] text-[#475569]'}`}
+              >
+                Front Side
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewSide('back')}
+                className={`rounded-full px-3 py-1 text-[11px] font-bold ${previewSide === 'back' ? 'bg-[#15803D] text-white' : 'bg-[#F1F5F9] text-[#475569]'}`}
+              >
+                Back Side
+              </button>
+            </div>
+            <div className="flex justify-center overflow-x-auto py-1">
+              <IDCardPreview
+                template={previewFolderCard.template || templates.find((t) => t.id === previewFolderCard.templateId) || templates[0]}
+                cardData={previewFolderCard}
+                side={previewSide}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const c = previewFolderCard;
+                  setPreviewFolderCard(null);
+                  setEditFolderCard(c);
+                  setEditForm({
+                    fullName: c.fullName || '',
+                    father: c.father || '',
+                    classOrDesig: c.classOrDesig || '',
+                    section: c.section || '',
+                    idNumber: c.idNumber || '',
+                    phone: c.phone || '',
+                    bloodGroup: c.bloodGroup || '',
+                    address: c.address || '',
+                  });
+                }}
+                className="rounded-xl border border-[#15803D] bg-[#F0FDF4] py-2 text-xs font-bold text-[#15803D]"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewFolderCard(null)}
+                className="rounded-xl bg-[#15803D] py-2 text-xs font-bold text-white"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {editFolderCard && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[340px] rounded-2xl bg-white p-4 space-y-3 shadow-xl max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-[#172B20]">Edit Card Details</h3>
+              <button type="button" onClick={() => setEditFolderCard(null)} className="text-[#64748B]">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {[
+              ['fullName', 'Name'],
+              ['father', 'Father'],
+              ['classOrDesig', 'Class / Desig.'],
+              ['section', 'Section'],
+              ['idNumber', 'ID / Roll No.'],
+              ['phone', 'Phone'],
+              ['bloodGroup', 'Blood Group'],
+              ['address', 'Address'],
+            ].map(([key, label]) => (
+              <div key={key} className="space-y-1">
+                <label className="text-[11px] font-bold text-[#475569]">{label}</label>
+                <input
+                  type="text"
+                  value={editForm[key] || ''}
+                  onChange={(e) => setEditForm((prev) => ({ ...prev, [key]: e.target.value }))}
+                  className="w-full rounded-xl border border-[#E2E8F0] px-3 py-2 text-xs text-[#172B20] focus:border-[#15803D] focus:outline-none"
+                />
+              </div>
+            ))}
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setEditFolderCard(null)}
+                className="rounded-xl border border-[#E2E8F0] py-2.5 text-xs font-bold text-[#475569]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmFolderSave(true)}
+                className="rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmFolderSave && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[300px] rounded-2xl bg-white p-5 space-y-4 shadow-xl text-center">
+            <h3 className="text-sm font-bold text-[#172B20]">Are you sure?</h3>
+            <p className="text-xs text-[#64748B]">Do you want to save these changes?</p>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setConfirmFolderSave(false)}
+                className="rounded-xl border border-[#E2E8F0] py-2 text-xs font-bold text-[#475569]"
+              >
+                No
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (openFolderId && editFolderCard) {
+                    updateCardInFolder(openFolderId, editFolderCard.id, editForm);
+                  }
+                  setConfirmFolderSave(false);
+                  setEditFolderCard(null);
+                }}
+                className="rounded-xl bg-[#15803D] py-2 text-xs font-bold text-white"
+              >
+                Yes, Save
+              </button>
+            </div>
           </div>
         </div>
       )}
