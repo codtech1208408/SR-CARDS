@@ -120,6 +120,7 @@ export function AppProvider({ children }) {
     } catch {
       // ignore storage quota errors
     }
+    idbSet('sr_app_selected_template', tpl);
   };
   const [generatedCards, setGeneratedCardsState] = useState(() => {
     try {
@@ -129,6 +130,12 @@ export function AppProvider({ children }) {
       return INITIAL_CARDS;
     }
   });
+
+  useEffect(() => {
+    idbGet('sr_app_selected_template').then((saved) => {
+      if (saved && saved.id) setSelectedTemplateState(saved);
+    });
+  }, []);
 
   useEffect(() => {
     idbGet('sr_app_generated_cards').then((saved) => {
