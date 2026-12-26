@@ -208,7 +208,7 @@ export function AppProvider({ children }) {
   };
 
   const addCard = (card) => {
-    const newCard = { ...card, id: `c_${Date.now()}` };
+    const newCard = { ...card, id: card.id || `c_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` };
     setGeneratedCards((prev) => [newCard, ...prev]);
     return newCard;
   };

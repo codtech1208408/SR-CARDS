@@ -373,8 +373,8 @@ export default function GeneratedCards() {
               }
               const addedIds = [];
               bulkCards.forEach((c) => {
-                const newId = addCard({ ...c, id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, cartOnly: true });
-                addedIds.push(newId);
+                const created = addCard({ ...c, id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, cartOnly: true });
+                addedIds.push(created.id);
               });
               setCartIds((prev) => [...new Set([...prev, ...addedIds])]);
               navigate('/cart');
