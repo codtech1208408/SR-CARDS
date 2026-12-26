@@ -621,8 +621,8 @@ export default function EnterDetails() {
           </button>
         </div>
         {showFolderModal && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">
-            <div className="w-full max-w-[400px] rounded-t-3xl sm:rounded-3xl bg-white p-5 space-y-4 shadow-2xl">
+          <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/40 p-3">
+            <div className="w-full max-w-[330px] rounded-2xl bg-white p-4 space-y-3.5 shadow-2xl">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Folder className="h-5 w-5 text-[#15803D]" />
