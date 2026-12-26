@@ -248,6 +248,13 @@ export function AppProvider({ children }) {
     }
   });
   useEffect(() => {
+    idbGet('sr_app_folders_v1').then((saved) => {
+      if (Array.isArray(saved) && saved.length > 0) setFolders(saved);
+    });
+  }, []);
+
+  useEffect(() => {
+    idbSet('sr_app_folders_v1', folders);
     try {
       localStorage.setItem('sr_app_folders_v1', JSON.stringify(folders));
     } catch {
