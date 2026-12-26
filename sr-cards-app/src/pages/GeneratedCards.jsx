@@ -6,7 +6,7 @@ import IDCardPreview from '../components/IDCardPreview';
 
 export default function GeneratedCards() {
   const navigate = useNavigate();
-  const { generatedCards, addCard, removeCard, cartIds, setCartIds, templates, setSelectedTemplate, folders, createFolder, renameFolder, updateCardInFolder } = useApp();
+  const { generatedCards, addCard, removeCard, cartIds, setCartIds, templates, setSelectedTemplate, folders, createFolder, renameFolder, updateCardInFolder, removeCardFromFolder, removeFolder } = useApp();
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [activeTab, setActiveTab] = useState('cards');
   const [selectedFolderIds, setSelectedFolderIds] = useState([]);
@@ -137,6 +137,14 @@ export default function GeneratedCards() {
                         >
                           <Pencil className="h-4 w-4" />
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget({ ...c, _folderId: opened.id })}
+                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg shrink-0"
+                          title="Delete Card"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
                       </div>
                     ))
                   )}
@@ -200,6 +208,14 @@ export default function GeneratedCards() {
                         title="Rename Folder"
                       >
                         <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget({ id: fld.id, fullName: fld.name, _isFolder: true })}
+                        className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg"
+                        title="Delete Folder"
+                      >
+                        <Trash2 className="h-4 w-4" />
                       </button>
                       <button
                         type="button"
@@ -604,7 +620,14 @@ export default function GeneratedCards() {
               <button
                 type="button"
                 onClick={() => {
-                  removeCard(deleteTarget.id);
+                  if (deleteTarget._isFolder) {
+                    removeFolder(deleteTarget.id);
+                    setSelectedFolderIds((prev) => prev.filter((x) => x !== deleteTarget.id));
+                  } else if (deleteTarget._folderId) {
+                    removeCardFromFolder(deleteTarget._folderId, deleteTarget.id);
+                  } else {
+                    removeCard(deleteTarget.id);
+                  }
                   setDeleteTarget(null);
                 }}
                 className="rounded-xl bg-red-600 py-2.5 text-xs font-bold text-white hover:bg-red-700"

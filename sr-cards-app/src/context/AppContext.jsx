@@ -292,6 +292,14 @@ export function AppProvider({ children }) {
     );
   };
 
+  const removeCardFromFolder = (folderId, cardId) => {
+    setFolders((prev) =>
+      prev.map((f) =>
+        f.id === folderId ? { ...f, cards: (f.cards || []).filter((c) => c.id !== cardId) } : f
+      )
+    );
+  };
+
   const removeFolder = (folderId) => {
     setFolders((prev) => prev.filter((f) => f.id !== folderId));
   };
@@ -324,6 +332,7 @@ export function AppProvider({ children }) {
         renameFolder,
         addCardToFolder,
         updateCardInFolder,
+        removeCardFromFolder,
         removeFolder,
       }}
     >
