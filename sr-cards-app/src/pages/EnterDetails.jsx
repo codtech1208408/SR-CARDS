@@ -32,7 +32,7 @@ export default function EnterDetails() {
   })();
   const sourceData = existingCard || draft;
   const [fields, setFields] = useState(() => {
-    const enabled = selectedTemplate?.enabledFields;
+    const enabled = selectedTemplate?.enabledFields || ['father', 'classOrDesig', 'section', 'phone', 'academicYear', 'idNumber'];
     const custom = (selectedTemplate?.customFields || []).map((cf) => ({
       key: cf.key,
       label: cf.label,
