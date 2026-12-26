@@ -58,13 +58,19 @@ export default function OrderDetails() {
         </div>
 
         <div>
-          <h2 className="text-sm font-bold text-[#172B20] mb-2">Cards Preview</h2>
-          <div className="grid grid-cols-3 gap-2">
-            {(order.cards || generatedCards.slice(0, order.cardCount || 1)).map((card) => (
-              <div key={card.id} className="flex justify-center">
-                <div className="scale-[0.65] origin-top -mb-16">
-                  <IDCardPreview template={order.template || selectedTemplate} cardData={card} compact />
-                </div>
+          <div className="flex items-center justify-between mb-2">
+            <h2 className="text-sm font-bold text-[#172B20]">Cards Preview</h2>
+            <span className="text-[11px] font-semibold text-[#64748B]">
+              Swipe ({(order.cards || generatedCards.slice(0, order.cardCount || 1)).length} Cards)
+            </span>
+          </div>
+          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-2 no-scrollbar">
+            {(order.cards || generatedCards.slice(0, order.cardCount || 1)).map((card, idx) => (
+              <div key={card.id || idx} className="snap-center shrink-0 flex flex-col items-center gap-1">
+                <IDCardPreview template={card.template || order.template || selectedTemplate} cardData={card} />
+                <span className="text-[10px] font-semibold text-[#64748B]">
+                  {idx + 1} / {(order.cards || generatedCards.slice(0, order.cardCount || 1)).length}
+                </span>
               </div>
             ))}
           </div>
