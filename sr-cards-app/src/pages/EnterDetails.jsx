@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Upload, Crop, RotateCw, Home, ShoppingCart } from 'lucide-react';
+import { ArrowLeft, Upload, Crop, RotateCw, Home, ShoppingCart, FolderPlus, Folder, ChevronRight, X, Check } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import IDCardPreview from '../components/IDCardPreview';
 
@@ -19,7 +19,12 @@ const DEFAULT_FIELDS = [
 export default function EnterDetails() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { addCard, updateCard, generatedCards, selectedTemplate, setCartIds } = useApp();
+  const { addCard, updateCard, generatedCards, selectedTemplate, setCartIds, folders, createFolder, addCardToFolder } = useApp();
+  const [showFolderModal, setShowFolderModal] = useState(false);
+  const [folderMode, setFolderMode] = useState('existing');
+  const [selectedFolderId, setSelectedFolderId] = useState('');
+  const [newFolderName, setNewFolderName] = useState('');
+  const [folderToast, setFolderToast] = useState('');
   const editId = searchParams.get('id');
   const existingCard = editId ? generatedCards.find((c) => c.id === editId) : null;
   const draft = (() => {
@@ -577,22 +582,175 @@ export default function EnterDetails() {
         </form>
       </main>
 
-      <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0 grid grid-cols-2 gap-2.5">
+      <div className="p-4 bg-white border-t border-[#E2E8F0] shrink-0 space-y-2.5">
+        {folderToast && (
+          <div className="rounded-xl bg-[#ECFDF5] border border-[#86EFAC] px-3 py-2 text-xs font-bold text-[#15803D] text-center">
+            {folderToast}
+          </div>
+        )}
         <button
           type="button"
-          onClick={() => navigate(-1)}
-          className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-3 text-sm font-bold text-[#172B20] hover:bg-[#F8FAFC] transition-colors"
+          onClick={() => {
+            setFolderMode(folders.length > 0 ? 'existing' : 'new');
+            setSelectedFolderId(folders[0]?.id || '');
+            setShowFolderModal(true);
+          }}
+          className="w-full flex items-center justify-between rounded-xl border border-[#86EFAC] bg-[#F0FDF4] px-3.5 py-2.5 text-sm font-bold text-[#172B20] hover:bg-[#DCFCE7] transition-colors"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Back
+          <span className="flex items-center gap-2">
+            <FolderPlus className="h-4 w-4 text-[#15803D]" />
+            Add to Folder
+          </span>
+          <ChevronRight className="h-4 w-4 text-[#64748B]" />
         </button>
-        <button
-          type="submit"
-          form="details-form"
-          className="w-full rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
-        >
-          {searchParams.get('new') === '1' ? 'Save & Add to Cart' : 'Save & Next →'}
-        </button>
+        <div className="grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-3 text-sm font-bold text-[#172B20] hover:bg-[#F8FAFC] transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back
+          </button>
+          <button
+            type="submit"
+            form="details-form"
+            className="w-full rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
+          >
+            {searchParams.get('new') === '1' ? 'Save & Add to Cart' : 'Save & Next →'}
+          </button>
+        </div>
+        {showFolderModal && (
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">
+            <div className="w-full max-w-[400px] rounded-t-3xl sm:rounded-3xl bg-white p-5 space-y-4 shadow-2xl">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Folder className="h-5 w-5 text-[#15803D]" />
+                  <h3 className="text-base font-bold text-[#172B20]">Add to Folder</h3>
+                </div>
+                <button type="button" onClick={() => setShowFolderModal(false)} className="p-1 text-[#64748B] hover:text-[#172B20]">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setFolderMode('existing')}
+                  className={`flex items-start gap-2 rounded-xl border p-2.5 text-left transition-all ${
+                    folderMode === 'existing' ? 'border-[#15803D] bg-[#F0FDF4]' : 'border-[#E2E8F0] bg-white'
+                  }`}
+                >
+                  <span className={`mt-0.5 h-4 w-4 rounded-full border-2 flex items-center justify-center shrink-0 ${folderMode === 'existing' ? 'border-[#15803D]' : 'border-[#CBD5E1]'}`}>
+                    {folderMode === 'existing' && <span className="h-2 w-2 rounded-full bg-[#15803D]" />}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#172B20]">Add to Existing Folder</p>
+                    <p className="text-[10px] text-[#64748B]">Choose from your folders</p>
+                  </div>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFolderMode('new')}
+                  className={`flex items-start gap-2 rounded-xl border p-2.5 text-left transition-all ${
+                    folderMode === 'new' ? 'border-[#15803D] bg-[#F0FDF4]' : 'border-[#E2E8F0] bg-white'
+                  }`}
+                >
+                  <span className={`mt-0.5 h-4 w-4 rounded-full border-2 flex items-center justify-center shrink-0 ${folderMode === 'new' ? 'border-[#15803D]' : 'border-[#CBD5E1]'}`}>
+                    {folderMode === 'new' && <span className="h-2 w-2 rounded-full bg-[#15803D]" />}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#172B20]">Create New Folder</p>
+                    <p className="text-[10px] text-[#64748B]">Create a new folder name</p>
+                  </div>
+                </button>
+              </div>
+              {folderMode === 'existing' ? (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-xs font-bold text-[#172B20]">
+                    <span>Select Folder</span>
+                    <span className="text-[#64748B] font-semibold">{folders.length} Folders</span>
+                  </div>
+                  <div className="max-h-[200px] overflow-y-auto space-y-2 pr-1">
+                    {folders.length === 0 ? (
+                      <p className="text-xs text-[#64748B] text-center py-4">No folders yet. Switch to Create New Folder.</p>
+                    ) : (
+                      folders.map((fld) => {
+                        const checked = selectedFolderId === fld.id;
+                        return (
+                          <button
+                            key={fld.id}
+                            type="button"
+                            onClick={() => setSelectedFolderId(fld.id)}
+                            className={`w-full flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
+                              checked ? 'border-[#15803D] bg-[#F0FDF4]' : 'border-[#E2E8F0] bg-white'
+                            }`}
+                          >
+                            <span className={`h-5 w-5 rounded-md border flex items-center justify-center shrink-0 ${checked ? 'bg-[#15803D] border-[#15803D] text-white' : 'border-[#CBD5E1] bg-white'}`}>
+                              {checked && <Check className="h-3.5 w-3.5" />}
+                            </span>
+                            <Folder className="h-6 w-6 text-[#F59E0B] fill-[#FBBF24] shrink-0" />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-bold text-[#172B20] truncate">{fld.name}</p>
+                              <p className="text-[11px] text-[#64748B]">{fld.cards?.length || 0} Cards</p>
+                            </div>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[#172B20]">New Folder Name</label>
+                  <input
+                    type="text"
+                    value={newFolderName}
+                    onChange={(e) => setNewFolderName(e.target.value)}
+                    placeholder="e.g. Class 10 - Section A"
+                    className="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-sm text-[#172B20] focus:border-[#15803D] focus:outline-none"
+                  />
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  const dataObj = {};
+                  fields.forEach((f) => {
+                    dataObj[f.key] = f.value;
+                  });
+                  const cardPayload = {
+                    id: `card-${Date.now()}`,
+                    templateId: selectedTemplate?.id,
+                    template: selectedTemplate,
+                    ...dataObj,
+                    photo,
+                    signature,
+                    createdAt: new Date().toISOString(),
+                  };
+                  let targetName = '';
+                  if (folderMode === 'new') {
+                    const created = createFolder(newFolderName);
+                    if (!created) return;
+                    addCardToFolder(created.id, cardPayload);
+                    targetName = created.name;
+                    setNewFolderName('');
+                  } else {
+                    const target = folders.find((f) => f.id === selectedFolderId);
+                    if (!target) return;
+                    addCardToFolder(target.id, cardPayload);
+                    targetName = target.name;
+                  }
+                  setShowFolderModal(false);
+                  setFolderToast(`Added to "${targetName}"`);
+                  setTimeout(() => setFolderToast(''), 2500);
+                }}
+                className="w-full rounded-xl bg-[#15803D] py-3 text-sm font-bold text-white shadow-md hover:bg-[#14532D] transition-colors"
+              >
+                Add to Folder
+              </button>
+            </div>
+          </div>
+        )}
         {pendingSavePayload && (
         <div className="absolute inset-0 z-50 flex items-center justify-center bg-white/90 p-4">
           <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">

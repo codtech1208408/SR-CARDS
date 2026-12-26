@@ -1,12 +1,19 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Bookmark, ShoppingCart, Plus, Trash2, Pencil, Home } from 'lucide-react';
+import { ArrowLeft, Bookmark, ShoppingCart, Plus, Trash2, Pencil, Home, CreditCard, Folder, ChevronRight, Check, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export default function GeneratedCards() {
   const navigate = useNavigate();
-  const { generatedCards, removeCard, cartIds, setCartIds, templates, setSelectedTemplate } = useApp();
+  const { generatedCards, addCard, removeCard, cartIds, setCartIds, templates, setSelectedTemplate, folders, createFolder, renameFolder } = useApp();
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [activeTab, setActiveTab] = useState('cards');
+  const [selectedFolderIds, setSelectedFolderIds] = useState([]);
+  const [openFolderId, setOpenFolderId] = useState(null);
+  const [showCreateFolder, setShowCreateFolder] = useState(false);
+  const [newFolderName, setNewFolderName] = useState('');
+  const [renameTarget, setRenameTarget] = useState(null);
+  const [renameValue, setRenameValue] = useState('');
   const myCards = generatedCards.filter((c) => !c.cartOnly);
 
   const allSelected = myCards.length > 0 && myCards.every((c) => cartIds.includes(c.id));
@@ -36,7 +43,146 @@ export default function GeneratedCards() {
         </button>
       </header>
 
+      <div className="px-4 pt-3 pb-2 bg-white border-b border-[#E2E8F0] shrink-0">
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#F1F5F9] p-1">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('cards');
+              setOpenFolderId(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all ${
+              activeTab === 'cards' ? 'bg-white text-[#172B20] shadow-sm' : 'text-[#64748B]'
+            }`}
+          >
+            <CreditCard className="h-4 w-4" />
+            Cards
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('folders')}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all ${
+              activeTab === 'folders' ? 'bg-[#15803D] text-white shadow-sm' : 'text-[#64748B]'
+            }`}
+          >
+            <Folder className="h-4 w-4" />
+            Folders
+          </button>
+        </div>
+      </div>
+
       <main className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+        {activeTab === 'folders' ? (
+          openFolderId ? (
+            (() => {
+              const opened = folders.find((f) => f.id === openFolderId);
+              if (!opened) return null;
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <button
+                      type="button"
+                      onClick={() => setOpenFolderId(null)}
+                      className="flex items-center gap-1 text-xs font-bold text-[#15803D]"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" /> Back to Folders
+                    </button>
+                    <span className="text-xs font-bold text-[#172B20]">{opened.name} ({opened.cards?.length || 0})</span>
+                  </div>
+                  {(opened.cards || []).length === 0 ? (
+                    <div className="rounded-2xl bg-white p-8 text-center border border-[#E2E8F0]">
+                      <p className="text-xs text-[#64748B]">No cards in this folder yet.</p>
+                    </div>
+                  ) : (
+                    (opened.cards || []).map((c) => (
+                      <div key={c.id} className="rounded-2xl bg-white p-3.5 shadow-sm border border-[#E2E8F0] flex items-center gap-3">
+                        <div className="h-11 w-11 rounded-lg bg-[#E2E8F0] overflow-hidden shrink-0 flex items-center justify-center">
+                          {c.photo ? <img src={c.photo} alt={c.fullName} className="h-full w-full object-cover" /> : <span className="text-[9px] text-[#64748B]">Photo</span>}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-[#172B20] truncate">{c.fullName || 'Unnamed'}</p>
+                          <p className="text-[11px] text-[#64748B] truncate">{c.classOrDesig || ''} {c.idNumber ? `| ${c.idNumber}` : ''}</p>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              );
+            })()
+          ) : (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#172B20]">
+                  <Folder className="h-4 w-4 text-[#15803D]" />
+                  <span>My Folders ({folders.length})</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowCreateFolder(true)}
+                  className="rounded-lg border border-[#15803D] bg-white px-2.5 py-1 text-[11px] font-bold text-[#15803D] hover:bg-[#F0FDF4]"
+                >
+                  + Create Folder
+                </button>
+              </div>
+              {folders.length === 0 ? (
+                <div className="rounded-2xl bg-white p-8 text-center border border-[#E2E8F0]">
+                  <p className="text-xs text-[#64748B]">No folders yet. Click "+ Create Folder" or use "Add to Folder" while creating a card.</p>
+                </div>
+              ) : (
+                folders.map((fld) => {
+                  const checked = selectedFolderIds.includes(fld.id);
+                  return (
+                    <div
+                      key={fld.id}
+                      className={`rounded-2xl border p-3 flex items-center gap-3 transition-all ${
+                        checked ? 'border-[#15803D] bg-[#F0FDF4]' : 'border-[#E2E8F0] bg-white'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedFolderIds((prev) =>
+                            prev.includes(fld.id) ? prev.filter((x) => x !== fld.id) : [...prev, fld.id]
+                          )
+                        }
+                        className={`h-5 w-5 rounded-md border flex items-center justify-center shrink-0 ${
+                          checked ? 'bg-[#15803D] border-[#15803D] text-white' : 'border-[#CBD5E1] bg-white'
+                        }`}
+                      >
+                        {checked && <Check className="h-3.5 w-3.5" />}
+                      </button>
+                      <Folder className="h-7 w-7 text-[#F59E0B] fill-[#FBBF24] shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold text-[#172B20] truncate">{fld.name}</p>
+                        <p className="text-[11px] text-[#64748B]">{fld.cards?.length || 0} Cards</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setRenameTarget(fld);
+                          setRenameValue(fld.name);
+                        }}
+                        className="p-1.5 text-[#15803D] hover:bg-white rounded-lg"
+                        title="Rename Folder"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setOpenFolderId(fld.id)}
+                        className="p-1 text-[#64748B] hover:text-[#172B20]"
+                        title="Open Folder"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )
+        ) : (
+        <>
         <div className="flex items-center justify-between text-xs font-bold text-[#172B20]">
           <span>Total Cards : {generatedCards.length}</span>
           <label className="flex items-center gap-1.5 cursor-pointer">
@@ -119,6 +265,8 @@ export default function GeneratedCards() {
             );
           })}
         </div>
+          </>
+        )}
       </main>
 
       <div className="p-4 bg-white border-t border-[#E2E8F0] space-y-2 shrink-0">
@@ -166,6 +314,22 @@ export default function GeneratedCards() {
         <button
           type="button"
           onClick={() => {
+            if (activeTab === 'folders') {
+              const chosenFolders = folders.filter((f) => selectedFolderIds.includes(f.id));
+              const bulkCards = chosenFolders.flatMap((f) => f.cards || []);
+              if (bulkCards.length === 0) {
+                alert('Please select a folder that has at least one card.');
+                return;
+              }
+              const addedIds = [];
+              bulkCards.forEach((c) => {
+                const newId = addCard({ ...c, id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, cartOnly: true });
+                addedIds.push(newId);
+              });
+              setCartIds((prev) => [...new Set([...prev, ...addedIds])]);
+              navigate('/cart');
+              return;
+            }
             const selectedCount = myCards.filter((c) => cartIds.includes(c.id)).length;
             if (selectedCount === 0) {
               alert('Please select at least one card to add to cart.');
@@ -179,6 +343,68 @@ export default function GeneratedCards() {
           Add to Cart
         </button>
       </div>
+
+      {showCreateFolder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-[#172B20]">Create New Folder</h3>
+              <button type="button" onClick={() => setShowCreateFolder(false)} className="text-[#64748B]">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <input
+              type="text"
+              value={newFolderName}
+              onChange={(e) => setNewFolderName(e.target.value)}
+              placeholder="e.g. Class 10 - Section A"
+              className="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-sm text-[#172B20] focus:border-[#15803D] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (!newFolderName.trim()) return;
+                createFolder(newFolderName);
+                setNewFolderName('');
+                setShowCreateFolder(false);
+              }}
+              className="w-full rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white"
+            >
+              Create Folder
+            </button>
+          </div>
+        </div>
+      )}
+
+      {renameTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-[320px] rounded-2xl bg-white p-5 space-y-4 shadow-xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-[#172B20]">Rename Folder</h3>
+              <button type="button" onClick={() => setRenameTarget(null)} className="text-[#64748B]">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <input
+              type="text"
+              value={renameValue}
+              onChange={(e) => setRenameValue(e.target.value)}
+              className="w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-sm text-[#172B20] focus:border-[#15803D] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (!renameValue.trim()) return;
+                renameFolder(renameTarget.id, renameValue);
+                setRenameTarget(null);
+              }}
+              className="w-full rounded-xl bg-[#15803D] py-2.5 text-xs font-bold text-white"
+            >
+              Save Name
+            </button>
+          </div>
+        </div>
+      )}
 
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">

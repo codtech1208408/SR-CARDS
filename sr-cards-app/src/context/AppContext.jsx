@@ -232,6 +232,46 @@ export function AppProvider({ children }) {
     return newOrder;
   };
 
+  const [folders, setFolders] = useState(() => {
+    try {
+      const saved = localStorage.getItem('sr_app_folders_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem('sr_app_folders_v1', JSON.stringify(folders));
+    } catch {
+      // ignore
+    }
+  }, [folders]);
+
+  const createFolder = (name) => {
+    const trimmed = String(name || '').trim();
+    if (!trimmed) return null;
+    const newFolder = { id: `fld-${Date.now()}`, name: trimmed, cards: [] };
+    setFolders((prev) => [newFolder, ...prev]);
+    return newFolder;
+  };
+
+  const renameFolder = (folderId, newName) => {
+    const trimmed = String(newName || '').trim();
+    if (!trimmed) return;
+    setFolders((prev) => prev.map((f) => (f.id === folderId ? { ...f, name: trimmed } : f)));
+  };
+
+  const addCardToFolder = (folderId, card) => {
+    setFolders((prev) =>
+      prev.map((f) => (f.id === folderId ? { ...f, cards: [...(f.cards || []), card] } : f))
+    );
+  };
+
+  const removeFolder = (folderId) => {
+    setFolders((prev) => prev.filter((f) => f.id !== folderId));
+  };
+
   const cancelOrder = (orderId) => {
     setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: 'Cancelled' } : o)));
   };
@@ -255,6 +295,11 @@ export function AppProvider({ children }) {
         lastOrder,
         placeOrder,
         cancelOrder,
+        folders,
+        createFolder,
+        renameFolder,
+        addCardToFolder,
+        removeFolder,
       }}
     >
       {children}
