@@ -97,7 +97,8 @@ export function AppProvider({ children }) {
         const list = state?.srcards_templates_v2;
         const status = state?.srcards_template_status_v2 || {};
         if (Array.isArray(list) && list.length > 0) {
-          const filtered = list.filter((t) => status[t.id] !== false);
+          const REMOVED_OLD_IDS = new Set(['tpl-01', 'tpl-02', 'tpl-03', 'tpl-04', 'tpl-05', 'tpl-06', 'tpl-07', 'tpl-08', 'tpl-09', 'tpl-10', 'tpl-11', 'tpl-12', 'tpl-13', 'tpl-14', 'tpl-15']);
+          const filtered = list.filter((t) => status[t.id] !== false && !REMOVED_OLD_IDS.has(t.id));
           const builtInExtras = TEMPLATES.filter((t) => (t.svgTemplateId || t.isCustomBuiltIn) && !filtered.some((f) => f.id === t.id));
           setTemplates([...filtered, ...builtInExtras]);
         }
