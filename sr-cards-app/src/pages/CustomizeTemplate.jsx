@@ -511,7 +511,9 @@ export default function CustomizeTemplate() {
                   </div>
                 )}
                 <input
+                  id="signature-label-input"
                   type="text"
+                  required
                   placeholder="Authorized Signatory"
                   value={selectedTemplate.signatureLabel ?? ''}
                   onChange={(e) => setSelectedTemplate({ ...selectedTemplate, signatureLabel: e.target.value })}
@@ -793,12 +795,23 @@ export default function CustomizeTemplate() {
             if (!subOrg || subOrg === 'Enter Sub Title') missing.push('Sub Title');
             if (!selectedTemplate?.logo) missing.push('Logo Image');
             if (!selectedTemplate?.signature) missing.push('Signature Image');
-            if (!selectedTemplate?.signatureLabel?.trim()) missing.push('Authorized Signature Label');
             if (Array.isArray(selectedTemplate?.fields) && selectedTemplate.fields.filter((f) => f.enabled).length === 0) {
               missing.push('At least one Card Field');
             }
             if (missing.length > 0) {
               alert(`Please fill all mandatory details before proceeding:\n• ${missing.join('\n• ')}`);
+              return;
+            }
+            if (!selectedTemplate?.signatureLabel?.trim()) {
+              setActiveTool('logo');
+              setTimeout(() => {
+                const el = document.getElementById('signature-label-input');
+                if (el) {
+                  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  el.focus();
+                  el.reportValidity();
+                }
+              }, 60);
               return;
             }
             navigate('/enter-details');
