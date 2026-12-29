@@ -22,39 +22,14 @@ export default function PreviewCard() {
       </header>
 
       <main className="flex-1 overflow-y-auto no-scrollbar p-4 flex flex-col items-center justify-between gap-4">
-        <div className="my-auto flex flex-col items-center gap-3">
-          <IDCardPreview template={card?.template || selectedTemplate} cardData={card} />
-          <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#15803D]" />
-            <span className="h-2 w-2 rounded-full bg-[#CBD5E1]" />
-            <span className="h-2 w-2 rounded-full bg-[#CBD5E1]" />
+        <div className="my-auto flex flex-col items-center justify-center w-full py-6">
+          <div className={`transform origin-center ${(card?.template?.orientation || selectedTemplate?.orientation) === 'Horizontal' ? 'scale-[1.12]' : 'scale-[1.18]'}`}>
+            <IDCardPreview template={card?.template || selectedTemplate} cardData={card} />
           </div>
         </div>
 
         {viewOnly ? (
           <div className="w-full space-y-3">
-            <button
-              type="button"
-              onClick={() => {
-                if (card?.template) {
-                  setSelectedTemplate(card.template);
-                }
-                try {
-                  sessionStorage.removeItem('sr_cards_draft_details');
-                } catch {
-                  // ignore
-                }
-                navigate('/enter-details?new=1');
-              }}
-              className="w-full flex flex-col items-center justify-center rounded-2xl bg-[#15803D] py-3 px-4 text-white shadow-md hover:bg-[#14532D] transition-colors"
-            >
-              <span className="text-[10px] font-semibold tracking-wider uppercase opacity-90">
-                USING THIS TEMPLATE
-              </span>
-              <span className="text-base font-extrabold tracking-wide uppercase">
-                MAKE MORE CARDS
-              </span>
-            </button>
             <div className="w-full grid grid-cols-2 gap-3">
               <button
                 type="button"
