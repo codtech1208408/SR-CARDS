@@ -754,6 +754,14 @@ export default function EnterDetails() {
                   } else {
                     const target = folders.find((f) => f.id === selectedFolderId);
                     if (!target) return;
+                    const compareKeys = ['fullName', 'father', 'classOrDesig', 'section', 'idNumber', 'phone', 'bloodGroup', 'address'];
+                    const isDup = (target.cards || []).some((c) =>
+                      compareKeys.every((k) => String(c?.[k] || '').trim() === String(cardPayload?.[k] || '').trim())
+                    );
+                    if (isDup) {
+                      alert('This card is already in this folder!');
+                      return;
+                    }
                     addCardToFolder(target.id, cardPayload);
                     targetName = target.name;
                   }

@@ -371,8 +371,19 @@ export default function GeneratedCards() {
                 alert('Please select a folder that has at least one card.');
                 return;
               }
+              const compareKeys = ['fullName', 'father', 'classOrDesig', 'section', 'idNumber', 'phone', 'bloodGroup', 'address'];
+              const cartCards = generatedCards.filter((c) => cartIds.includes(c.id));
+              const newBulkCards = bulkCards.filter((bc) =>
+                !cartCards.some((cc) =>
+                  compareKeys.every((k) => String(cc?.[k] || '').trim() === String(bc?.[k] || '').trim())
+                )
+              );
+              if (newBulkCards.length === 0) {
+                alert('These cards are already in your cart!');
+                return;
+              }
               const addedIds = [];
-              bulkCards.forEach((c) => {
+              newBulkCards.forEach((c) => {
                 const created = addCard({ ...c, id: `card-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, cartOnly: true });
                 addedIds.push(created.id);
               });
