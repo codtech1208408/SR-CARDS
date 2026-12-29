@@ -196,6 +196,16 @@ export default function EnterDetails() {
       template: selectedTemplate ? JSON.parse(JSON.stringify(selectedTemplate)) : null,
       cartOnly: searchParams.get('new') === '1',
     };
+    if (!existingCard) {
+      const compareKeys = ['fullName', 'father', 'classOrDesig', 'section', 'idNumber', 'phone', 'bloodGroup', 'address'];
+      const isDuplicate = generatedCards.some((c) =>
+        compareKeys.every((k) => String(c?.[k] || '').trim() === String(payload?.[k] || '').trim())
+      );
+      if (isDuplicate) {
+        alert('This card is already saved!');
+        return;
+      }
+    }
     setPendingSavePayload(payload);
   };
 
@@ -209,6 +219,13 @@ export default function EnterDetails() {
         setCartIds((prev) => (prev.includes(saved.id) ? prev : [saved.id, ...prev]));
       }
     }
+    try {
+      sessionStorage.removeItem('sr_cards_draft_details');
+    } catch {
+      // ignore
+    }
+    setFields((prev) => prev.map((f) => ({ ...f, value: f.key === 'academicYear' ? '2026-27' : '' })));
+    setPhoto('');
     setPendingSavePayload(null);
     setSaveSuccess(true);
     setTimeout(() => {
