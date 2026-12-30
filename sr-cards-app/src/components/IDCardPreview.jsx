@@ -238,8 +238,8 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             <div className="shrink-0" style={{ width: `${logoSize}px`, height: `${logoSize}px` }} />
           )}
           <div className="min-w-0 flex-1">
-            {org && <p className={`font-extrabold ${[22, 24, 25].includes(tplNum) ? '' : 'text-white drop-shadow'} leading-tight truncate ${orgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: orgFontSize, ...([22, 24, 25].includes(tplNum) ? { color: tplPrimary } : {}) }}>{org}</p>}
-            {subOrg && <p className={`font-semibold ${[22, 24, 25].includes(tplNum) ? 'text-[#475569]' : 'text-white/90 drop-shadow'} leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize }}>{subOrg}</p>}
+            {org && <p className={`font-extrabold ${[22, 24, 25, 28, 29, 30].includes(tplNum) ? '' : 'text-white drop-shadow'} leading-tight truncate ${orgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: orgFontSize, ...([22, 24, 25].includes(tplNum) ? { color: tplPrimary } : [28, 29, 30].includes(tplNum) ? { color: tplPrimary, filter: 'brightness(0.42)' } : {}) }}>{org}</p>}
+            {subOrg && <p className={`font-semibold ${[22, 24, 25, 28, 29, 30].includes(tplNum) ? '' : 'text-white/90 drop-shadow'} leading-tight truncate ${subOrgAlign === 'center' ? 'text-center' : 'text-left'}`} style={{ fontSize: subOrgFontSize, ...([22, 24, 25].includes(tplNum) ? { color: '#475569' } : [28, 29, 30].includes(tplNum) ? { color: tplPrimary, filter: 'brightness(0.5)' } : {}) }}>{subOrg}</p>}
           </div>
         </div>
         {isHoriz ? (
