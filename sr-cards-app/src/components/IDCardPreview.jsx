@@ -366,7 +366,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </div>
         )}
         {(showBarcode && tplNum !== 22 || signature) && (
-          <div className={`relative z-10 shrink-0 flex items-end justify-between px-3 ${isHoriz ? 'pb-2.5' : 'pb-4'}`}>
+          <div className={`relative z-10 shrink-0 flex items-end justify-between px-3 ${isHoriz ? 'pb-4' : 'pb-5'}`}>
             {showBarcode && tplNum !== 22 ? (
               <div className="flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded">
                 {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
@@ -495,7 +495,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </div>
         )}
         {(showBarcode && tplNum !== 22 || signature) && (
-          <div className={`relative z-10 shrink-0 flex items-end justify-between px-3 ${isHoriz ? 'pb-2.5' : 'pb-4'}`}>
+          <div className={`relative z-10 shrink-0 flex items-end justify-between px-3 ${isHoriz ? 'pb-4' : 'pb-5'}`}>
             {showBarcode && tplNum !== 22 ? (
               <div className="flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded">
                 {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
