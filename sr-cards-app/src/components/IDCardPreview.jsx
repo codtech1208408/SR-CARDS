@@ -243,7 +243,7 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
           </div>
         </div>
         {isHoriz ? (
-          <div className="relative z-10 flex-1 flex gap-3 px-3.5 pt-6 items-start">
+          <div className="relative z-10 flex-1 flex gap-3 px-3.5 pt-5 pb-1 items-start overflow-hidden">
             <div className="w-[58px] h-[70px] rounded border-[1.5px] bg-[#F8FAFC] overflow-hidden flex items-center justify-center shrink-0" style={{ borderColor: tplPrimary }}>
               {photo ? <img src={photo} alt={name} className="h-full w-full object-cover" /> : <span className="text-[8px] font-bold text-[#64748B]">Photo</span>}
             </div>
@@ -365,17 +365,21 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             {cardData?.academicYear || '2026-27'}
           </div>
         )}
-        {showBarcode && tplNum !== 22 && (
-          <div className={`absolute ${isHoriz ? 'bottom-5' : 'bottom-7'} left-3 z-10 flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded`}>
-            {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
-              <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
-            ))}
-          </div>
-        )}
-        {signature && (
-          <div className={`absolute ${isHoriz ? 'bottom-[28px]' : 'bottom-[44px]'} right-3 z-10 flex flex-col items-center gap-0.5`}>
-            <img src={signature} alt="Signature" className={`${isHoriz ? 'h-3.5' : 'h-4'} w-11 object-contain`} />
-            <span className="text-[5.5px] font-bold text-[#334155] leading-none">{signatureLabel}</span>
+        {(showBarcode && tplNum !== 22 || signature) && (
+          <div className={`relative z-10 shrink-0 flex items-end justify-between px-3 ${isHoriz ? 'pb-2.5' : 'pb-4'}`}>
+            {showBarcode && tplNum !== 22 ? (
+              <div className="flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded">
+                {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
+                  <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
+                ))}
+              </div>
+            ) : <div />}
+            {signature && (
+              <div className="flex flex-col items-center gap-0.5">
+                <img src={signature} alt="Signature" className={`${isHoriz ? 'h-3.5' : 'h-4'} w-11 object-contain`} />
+                <span className="text-[5.5px] font-bold text-[#334155] leading-none">{signatureLabel}</span>
+              </div>
+            )}
           </div>
         )}
         {/* Clean Glossy Footer */}
@@ -490,17 +494,21 @@ export default function IDCardPreview({ template, cardData, compact = false, sid
             {cardData?.academicYear || '2026-27'}
           </div>
         )}
-        {showBarcode && tplNum !== 22 && (
-          <div className={`absolute ${isHoriz ? 'bottom-5' : 'bottom-7'} left-3 z-10 flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded`}>
-            {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
-              <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
-            ))}
-          </div>
-        )}
-        {signature && (
-          <div className={`absolute ${isHoriz ? 'bottom-[28px]' : 'bottom-[44px]'} right-3 z-10 flex flex-col items-center gap-0.5`}>
-            <img src={signature} alt="Signature" className={`${isHoriz ? 'h-3.5' : 'h-4'} w-11 object-contain`} />
-            <span className="text-[5.5px] font-bold text-[#334155] leading-none">{signatureLabel}</span>
+        {(showBarcode && tplNum !== 22 || signature) && (
+          <div className={`relative z-10 shrink-0 flex items-end justify-between px-3 ${isHoriz ? 'pb-2.5' : 'pb-4'}`}>
+            {showBarcode && tplNum !== 22 ? (
+              <div className="flex gap-[1.5px] h-3 bg-white/95 px-1.5 py-[1px] rounded">
+                {[2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2].map((w, i) => (
+                  <div key={i} className="bg-[#111827] h-full" style={{ width: `${w}px` }} />
+                ))}
+              </div>
+            ) : <div />}
+            {signature && (
+              <div className="flex flex-col items-center gap-0.5">
+                <img src={signature} alt="Signature" className={`${isHoriz ? 'h-3.5' : 'h-4'} w-11 object-contain`} />
+                <span className="text-[5.5px] font-bold text-[#334155] leading-none">{signatureLabel}</span>
+              </div>
+            )}
           </div>
         )}
         <div className="shrink-0">
