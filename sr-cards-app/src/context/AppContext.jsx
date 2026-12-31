@@ -176,22 +176,31 @@ export function AppProvider({ children }) {
       return next;
     });
   };
-  const [orders, setOrdersState] = useState(() => {
-    try {
-      const saved = localStorage.getItem('sr_app_orders');
-      return saved ? JSON.parse(saved) : INITIAL_ORDERS;
-    } catch {
-      return INITIAL_ORDERS;
-    }
-  });
+  const [orders, setOrdersState] = useState(INITIAL_ORDERS);
+  useEffect(() => {
+    idbGet('sr_app_orders').then((saved) => {
+      if (Array.isArray(saved) && saved.length > 0) setOrdersState(saved);
+    });
+    fetch('/api/state', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        const remoteOrders = data?.ok ? data?.state?.srcards_orders_v1 : null;
+        if (Array.isArray(remoteOrders) && remoteOrders.length > 0) {
+          setOrdersState(remoteOrders);
+          idbSet('sr_app_orders', remoteOrders);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const setOrders = (updater) => {
     setOrdersState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
-      try {
-        localStorage.setItem('sr_app_orders', JSON.stringify(next));
-      } catch {
-        // ignore
-      }
+      idbSet('sr_app_orders', next);
+      fetch('/api/state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: 'srcards_orders_v1', value: next }),
+      }).catch(() => {});
       return next;
     });
   };
@@ -236,6 +245,8 @@ export function AppProvider({ children }) {
     };
     setOrders((prev) => [newOrder, ...prev]);
     setLastOrder(newOrder);
+    setCartIds([]);
+    setGeneratedCards((prev) => prev.filter((c) => !cartIds.includes(c.id) || !c.cartOnly));
     return newOrder;
   };
 
