@@ -6,7 +6,7 @@ export default function BottomNav() {
 
   const items = [
     { label: 'Home', path: '/home', icon: Home },
-    { label: 'Templates', path: '/upload-template', icon: LayoutTemplate },
+    { label: 'Upload Cards', path: '/upload-template', icon: LayoutTemplate },
     { label: 'Create', path: '/customize', isCenter: true },
     { label: 'Cart', path: '/cart', icon: ShoppingCart },
     { label: 'Orders', path: '/orders', icon: Package },

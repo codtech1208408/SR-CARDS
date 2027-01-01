@@ -75,7 +75,7 @@ export default function Home() {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0FDF4] text-[#15803D]">
               <LayoutTemplate className="h-5 w-5" />
             </div>
-            <span className="text-xs font-bold text-[#172B20]">Templates</span>
+            <span className="text-xs font-bold text-[#172B20]">Upload Your Cards</span>
           </Link>
 
           <Link
@@ -146,7 +146,7 @@ export default function Home() {
               </div>
               <div className="mt-4 space-y-1 text-sm font-semibold text-[#172B20]">
                 {[
-                  { label: 'Templates', path: '/upload-template', icon: LayoutTemplate },
+                  { label: 'Upload Your Cards', path: '/upload-template', icon: LayoutTemplate },
                   { label: 'Create ID Card', path: '/customize', icon: IdCard },
                   { label: 'My Cards', path: '/generated-cards', icon: CreditCard },
                   { label: 'Cart', path: '/cart', icon: ShoppingCart },
