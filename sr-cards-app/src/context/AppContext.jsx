@@ -103,7 +103,7 @@ export function AppProvider({ children }) {
           setTemplates([...filtered, ...builtInExtras]);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const setSelectedTemplate = (tpl) => {
@@ -190,7 +190,7 @@ export function AppProvider({ children }) {
           idbSet('sr_app_orders', remoteOrders);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
   const setOrders = (updater) => {
     setOrdersState((prev) => {
@@ -200,7 +200,7 @@ export function AppProvider({ children }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key: 'srcards_orders_v1', value: next }),
-      }).catch(() => {});
+      }).catch(() => { });
       return next;
     });
   };

@@ -320,47 +320,46 @@ export default function GeneratedCards() {
       </main>
 
       <div className="p-4 bg-white border-t border-[#E2E8F0] space-y-2 shrink-0">
+        <button
+          type="button"
+          onClick={() => {
+            const selectedIds = myCards.filter((c) => cartIds.includes(c.id)).map((c) => c.id);
+            if (selectedIds.length === 0) {
+              alert('Please select a card first.');
+              return;
+            }
+            if (selectedIds.length > 1) {
+              alert('Please select only one card to make more cards.');
+              return;
+            }
+            const selectedCard = generatedCards.find((c) => c.id === selectedIds[0]);
+            if (selectedCard?.template) {
+              setSelectedTemplate(selectedCard.template);
+            } else if (selectedCard?.templateId && Array.isArray(templates)) {
+              const tpl = templates.find((t) => t.id === selectedCard.templateId);
+              if (tpl) setSelectedTemplate(tpl);
+            }
+            try {
+              sessionStorage.removeItem('sr_cards_draft_details');
+            } catch {
+              // ignore
+            }
+            navigate('/enter-details?new=1');
+          }}
+          className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#15803D] bg-[#F0FDF4] py-3 text-sm font-bold text-[#15803D] hover:bg-[#DCFCE7] transition-colors shadow-sm"
+        >
+          <Plus className="h-4 w-4 shrink-0" />
+          <span>Select to Make More Cards</span>
+        </button>
         <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs font-bold text-[#172B20]"
+            className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-[#E2E8F0] bg-white py-3 text-sm font-bold text-[#172B20]"
           >
-            <ArrowLeft className="h-3.5 w-3.5 text-[#15803D]" />
+            <ArrowLeft className="h-4 w-4 text-[#15803D]" />
             Back
           </button>
-          <button
-            type="button"
-            onClick={() => {
-              const selectedIds = myCards.filter((c) => cartIds.includes(c.id)).map((c) => c.id);
-              if (selectedIds.length === 0) {
-                alert('Please select a card first.');
-                return;
-              }
-              if (selectedIds.length > 1) {
-                alert('Please select only one card to make more cards.');
-                return;
-              }
-              const selectedCard = generatedCards.find((c) => c.id === selectedIds[0]);
-              if (selectedCard?.template) {
-                setSelectedTemplate(selectedCard.template);
-              } else if (selectedCard?.templateId && Array.isArray(templates)) {
-                const tpl = templates.find((t) => t.id === selectedCard.templateId);
-                if (tpl) setSelectedTemplate(tpl);
-              }
-              try {
-                sessionStorage.removeItem('sr_cards_draft_details');
-              } catch {
-                // ignore
-              }
-              navigate('/enter-details?new=1');
-            }}
-            className="w-full flex items-center justify-center gap-1 rounded-xl border border-[#15803D] bg-[#F0FDF4] px-1.5 py-2.5 text-[9.5px] font-bold text-[#15803D] hover:bg-[#DCFCE7] transition-colors shadow-sm whitespace-nowrap overflow-hidden"
-          >
-            <Plus className="h-3.5 w-3.5 shrink-0" />
-            <span>Select to Make More Cards</span>
-          </button>
-        </div>
         <button
           type="button"
           onClick={() => {
@@ -403,6 +402,7 @@ export default function GeneratedCards() {
           <ShoppingCart className="h-4 w-4" />
           Add to Cart
         </button>
+        </div>
       </div>
 
       {showCreateFolder && (
