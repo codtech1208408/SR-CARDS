@@ -6,7 +6,6 @@ import { useApp } from '../context/AppContext';
 export default function UploadTemplate() {
   const navigate = useNavigate();
   const { addCard, setCartIds, selectedTemplate } = useApp();
-  const [title, setTitle] = useState('');
   const [frontImage, setFrontImage] = useState('');
   const [backImage, setBackImage] = useState('');
 
@@ -27,14 +26,14 @@ export default function UploadTemplate() {
     }
     const created = addCard({
       id: `tpl-upload-${Date.now()}`,
-      fullName: title.trim() || 'Custom Uploaded Template',
+      fullName: 'Custom Uploaded Template',
       classOrDesig: 'Custom Template',
       idNumber: `UPL-${String(Date.now()).slice(-4)}`,
       photo: frontImage,
       backImage: backImage || '',
       template: selectedTemplate
-        ? { ...selectedTemplate, cardImage: frontImage, name: title.trim() || 'Custom Uploaded Template' }
-        : { id: 'custom-upload', name: title.trim() || 'Custom Uploaded Template', cardImage: frontImage },
+        ? { ...selectedTemplate, cardImage: frontImage, name: 'Custom Uploaded Template' }
+        : { id: 'custom-upload', name: 'Custom Uploaded Template', cardImage: frontImage },
       cartOnly: true,
     });
     setCartIds((prev) => (prev.includes(created.id) ? prev : [created.id, ...prev]));
@@ -51,17 +50,6 @@ export default function UploadTemplate() {
       </header>
 
       <main className="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
-        <div className="space-y-1.5">
-          <label className="text-xs font-bold text-[#172B20]">Template / Card Name (Optional)</label>
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="e.g. School ID Card Design"
-            className="w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#172B20] focus:border-[#15803D] focus:outline-none"
-          />
-        </div>
-
         <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 space-y-3 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-[#172B20]">Front Side Template *</span>
