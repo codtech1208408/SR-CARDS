@@ -5,6 +5,7 @@ import Splash from './pages/Splash';
 import Login from './pages/Login';
 import Home from './pages/Home';
 import SelectTemplate from './pages/SelectTemplate';
+import UploadTemplate from './pages/UploadTemplate';
 import CustomizeTemplate from './pages/CustomizeTemplate';
 import EnterDetails from './pages/EnterDetails';
 import PreviewCard from './pages/PreviewCard';
@@ -26,6 +27,7 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/home" element={<Home />} />
             <Route path="/templates" element={<SelectTemplate />} />
+            <Route path="/upload-template" element={<UploadTemplate />} />
             <Route path="/customize" element={<CustomizeTemplate />} />
             <Route path="/enter-details" element={<EnterDetails />} />
             <Route path="/preview-card" element={<PreviewCard />} />

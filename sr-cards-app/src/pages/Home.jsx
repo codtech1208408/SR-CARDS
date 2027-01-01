@@ -146,7 +146,7 @@ export default function Home() {
               </div>
               <div className="mt-4 space-y-1 text-sm font-semibold text-[#172B20]">
                 {[
-                  { label: 'Templates', path: '/templates', icon: LayoutTemplate },
+                  { label: 'Templates', path: '/upload-template', icon: LayoutTemplate },
                   { label: 'Create ID Card', path: '/customize', icon: IdCard },
                   { label: 'My Cards', path: '/generated-cards', icon: CreditCard },
                   { label: 'Cart', path: '/cart', icon: ShoppingCart },
