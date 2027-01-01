@@ -608,6 +608,8 @@ export default function EnterDetails() {
         <button
           type="button"
           onClick={() => {
+            const form = document.getElementById('details-form');
+            if (form && !form.reportValidity()) return;
             setFolderMode(folders.length > 0 ? 'existing' : 'new');
             setSelectedFolderId(folders[0]?.id || '');
             setShowFolderModal(true);
